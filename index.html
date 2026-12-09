@@ -284,9 +284,35 @@ body.fs-lock{overflow:hidden}
 .arch-title{max-width:960px;margin:0 auto 19.2px}
 section[id]{scroll-margin-top:64px}
 @media(max-width:560px){.intro-list li{padding-left:0}.intro-list li b{position:static;display:block}}
+/* ==================== 进站加载页：首屏视频整段下载完再进入，避免边下边播卡顿 ==================== */
+.boot{position:fixed;inset:0;z-index:100;background:#050504;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;
+  transition:opacity .7s ease,visibility .7s ease}
+.boot.done{opacity:0;visibility:hidden}
+.boot-mark{display:flex;align-items:center;gap:12px;font-family:var(--mono);font-size:14px;font-weight:600;letter-spacing:3px;color:var(--ink)}
+.boot-mark svg{width:34px;height:20px}
+.boot-bar{width:min(320px,70vw);height:2px;background:rgba(255,255,255,.08);border-radius:2px;overflow:hidden}
+.boot-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent-deep),var(--accent-hi));transition:width .2s linear}
+.boot-txt{font-family:var(--mono);font-size:11px;letter-spacing:1.2px;color:var(--muted);min-height:1em}
+.boot-skip{margin-top:6px;font-size:11px;color:var(--muted);background:none;border:1px solid rgba(255,255,255,.12);border-radius:6px;
+  padding:6px 14px;cursor:pointer;opacity:0;transition:opacity .5s}
+.boot-skip.show{opacity:1}
+.boot-skip:hover{color:var(--ink);border-color:rgba(255,255,255,.3)}
+body.booting{overflow:hidden}
 </style>
 </head>
-<body>
+<body class="booting">
+
+<div class="boot" id="boot" role="status" aria-live="polite">
+  <div class="boot-mark">
+    <svg viewBox="0 0 38 22" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="19" cy="8.5" r="4" fill="#e07a2b"/>
+      <line x1="2" y1="16.5" x2="36" y2="16.5" stroke="#f4f1ea" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>QIMING
+  </div>
+  <div class="boot-bar"><i id="bootBar"></i></div>
+  <div class="boot-txt" id="bootTxt">正在加载</div>
+  <button class="boot-skip" id="bootSkip" type="button">直接进入</button>
+</div>
 
 <header class="nav">
   <a class="brand" href="#top" aria-label="QIMING">
@@ -308,8 +334,8 @@ section[id]{scroll-margin-top:64px}
 
 <section class="hero" id="top">
   <div class="hero-media">
-    <video class="hero-video" src="assets/hero_blender_1080p.mp4" poster="assets/hero_blender_1080p_poster.jpg"
-           autoplay muted loop playsinline preload="auto" aria-hidden="true"></video>
+    <video class="hero-video" data-src="assets/hero_blender_1080p.mp4" poster="assets/hero_blender_1080p_poster.jpg"
+           muted loop playsinline preload="none" aria-hidden="true"></video>
   </div>
   <div class="hero-scrim"></div>
   <div class="hero-foot">
@@ -381,16 +407,47 @@ section[id]{scroll-margin-top:64px}
 </footer>
 
 <script>
-/* 首屏视频：autoplay 被浏览器拦下或网络卡住时补一次 play()，卡顿恢复后继续播 */
+/* 首屏视频：进站时先把整段视频下载到内存（有进度条），下完再进入页面并从头播放，避免边下边播卡顿。
+   下载结果存进 Cache Storage，第二次访问直接从本地读取，几乎瞬间进入。
+   版本号 VER 跟着视频文件走：换视频时改 VER，旧缓存会被清掉。 */
 (function(){
-  const v=document.querySelector('.hero-video');if(!v)return;
+  const VER='hero-v1', v=document.querySelector('.hero-video'), boot=document.getElementById('boot');
+  const bar=document.getElementById('bootBar'), txt=document.getElementById('bootTxt'), skip=document.getElementById('bootSkip');
+  if(!v||!boot)return;
+  const url=new URL(v.dataset.src,location.href).href;
   v.muted=true;
-  const go=()=>{if(v.paused){const p=v.play();if(p&&p.catch)p.catch(()=>{})}};
-  ['loadeddata','canplay','canplaythrough'].forEach(e=>v.addEventListener(e,go));
-  v.addEventListener('stalled',()=>{if(v.readyState<3){v.load();}});
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden)go()});
-  ['pointerdown','touchstart','scroll','keydown'].forEach(e=>addEventListener(e,go,{once:true,passive:true}));
-  go();
+  let entered=false;
+  const play=()=>{if(v.paused){const p=v.play();if(p&&p.catch)p.catch(()=>{})}};
+  const enter=()=>{if(entered)return;entered=true;boot.classList.add('done');document.body.classList.remove('booting');
+    try{v.currentTime=0}catch(e){}play();setTimeout(()=>boot.remove(),900)};
+  const useSrc=src=>{v.src=src;v.load();};
+  /* 降级：直接按普通方式边下边播，并立即进入 */
+  const fallback=()=>{if(!v.src)useSrc(url);v.preload='auto';enter()};
+  skip.addEventListener('click',fallback);
+  setTimeout(()=>skip.classList.add('show'),4000);
+  ['loadeddata','canplay'].forEach(e=>v.addEventListener(e,()=>{if(entered)play()}));
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&entered)play()});
+  /* 用户要求减少动效：不下视频，只显示封面 */
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){enter();return}
+  const mb=n=>(n/1048576).toFixed(1);
+  const show=(got,tot)=>{const k=tot?got/tot:0;bar.style.width=(k*100).toFixed(1)+'%';
+    txt.textContent=tot?`正在加载  ${mb(got)} / ${mb(tot)} MB`:`正在加载  ${mb(got)} MB`};
+  const ready=blob=>{const u=URL.createObjectURL(blob);useSrc(u);bar.style.width='100%';txt.textContent='加载完成';
+    let ok=false;const go=()=>{if(ok)return;ok=true;enter()};
+    v.addEventListener('canplaythrough',go,{once:true});v.addEventListener('loadeddata',()=>setTimeout(go,300),{once:true});setTimeout(go,3000)};
+  (async()=>{
+    let cache=null;
+    try{if('caches' in window){cache=await caches.open(VER);
+      for(const k of await caches.keys())if(k!==VER&&k.startsWith('hero-'))caches.delete(k);
+      const hit=await cache.match(url);if(hit){ready(await hit.blob());return}}}catch(e){cache=null}
+    const res=await fetch(url,{cache:'force-cache'});
+    if(!res.ok||!res.body)throw new Error('http '+res.status);
+    const tot=+res.headers.get('content-length')||0, rd=res.body.getReader(), parts=[];let got=0;
+    for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;show(got,tot)}
+    const blob=new Blob(parts,{type:'video/mp4'});
+    if(cache)cache.put(url,new Response(blob,{headers:{'Content-Type':'video/mp4','Content-Length':String(blob.size)}})).catch(()=>{});
+    ready(blob);
+  })().catch(()=>fallback());
 })();
 </script>
 <script>
