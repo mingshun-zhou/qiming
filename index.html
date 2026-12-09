@@ -429,9 +429,8 @@ body.booting{overflow:hidden}
   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&entered)play()});
   /* 用户要求减少动效：不下视频，只显示封面 */
   if(matchMedia('(prefers-reduced-motion: reduce)').matches){enter();return}
-  const mb=n=>(n/1048576).toFixed(1);
-  const show=(got,tot)=>{const k=tot?got/tot:0;bar.style.width=(k*100).toFixed(1)+'%';
-    txt.textContent=tot?`正在加载  ${mb(got)} / ${mb(tot)} MB`:`正在加载  ${mb(got)} MB`};
+  const show=(got,tot)=>{const k=tot?Math.min(1,got/tot):0;bar.style.width=(k*100).toFixed(1)+'%';
+    txt.textContent=tot?`正在加载  ${Math.floor(k*100)}%`:'正在加载'};
   const ready=blob=>{const u=URL.createObjectURL(blob);useSrc(u);bar.style.width='100%';txt.textContent='加载完成';
     let ok=false;const go=()=>{if(ok)return;ok=true;enter()};
     v.addEventListener('canplaythrough',go,{once:true});v.addEventListener('loadeddata',()=>setTimeout(go,300),{once:true});setTimeout(go,3000)};
