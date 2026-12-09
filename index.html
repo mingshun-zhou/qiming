@@ -354,7 +354,7 @@ body.booting{overflow:hidden}
   <div class="vision-wrap">
     <div class="vision-head intro-head">
       <h2 class="vision-h2">项目介绍</h2>
-      <p class="vision-desc">Qiming-SoC 是一颗从零开始手搓的 RISC-V SoC，使用 SystemVerilog 编写，目标平台为 Xilinx Artix-7 FPGA。芯片集成双发射 RISC-V CPU、AXI/APB 分层总线互联、一组低速外设和一个 Tiny-GPU，可从 BootROM 经 OpenSBI 启动 Linux。开发环境包含 Verilator 仿真平台，以及 Vivado + 正点原子达芬奇 Pro（XC7A100T）上板平台。</p>
+      <p class="vision-desc">Qiming-SoC 是一个从零开始手搓的 RISC-V 软核 SoC，使用 SystemVerilog 编写，运行在 Xilinx Artix-7 FPGA 上。芯片集成双发射 RISC-V CPU、AXI/APB 分层总线互联、一组低速外设和一个 Tiny-GPU，可从 BootROM 经 OpenSBI 启动 Linux。开发环境包含 Verilator 仿真平台，以及 Vivado + 正点原子达芬奇 Pro（XC7A100T）上板平台。</p>
       <ul class="intro-list">
         <li><b>CPU</b>手搓顺序双发射五级流水线，支持 RV32IMA 指令集与 M/S/U 三级特权；片内集成分支预测单元（BTB / BHT / RAS）、Sv32 MMU、L1 I-Cache / D-Cache。</li>
         <li><b>片上互联</b>手搓分层总线拓扑：2 主 4 从的高速 AXI4 交叉开关，经 AXI-APB 桥接入低速 APB 总线，经异步 CDC 跨时钟域接入 DDR 通路。</li>
