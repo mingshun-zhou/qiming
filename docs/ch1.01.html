@@ -1,0 +1,618 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1.01 七级流水线骨架 · QIMING 教程</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230c0b0a'/%3E%3Ccircle cx='16' cy='12' r='4' fill='%23e07a2b'/%3E%3Cline x1='6' y1='20' x2='26' y2='20' stroke='%23f4f1ea' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
+<script>try{if(localStorage.getItem('qm-theme')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}</script>
+<link rel="stylesheet" href="docs.css">
+</head>
+<body>
+
+<aside class="sidebar" id="sidebar">
+  <a class="brand" href="../index.html" aria-label="QIMING 首页">
+    <svg viewBox="0 0 38 22" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="19" cy="8.5" r="4" fill="#e07a2b"/>
+      <line x1="2" y1="16.5" x2="36" y2="16.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <span><b>QIMING</b><small>从零手搓 RISC-V SoC</small></span>
+  </a>
+  <div class="side-ver"><i></i>教程草稿 · 未发布</div>
+  <nav><details class="nav-group" data-g="00"><summary><span>00</span>环境与方法<i class="chev"></i></summary><span class="todo"><em>0</em>开发环境</span></details><details class="nav-group" data-g="01" open><summary><span>01</span>CPU<i class="chev"></i></summary><a href="ch1.00.html"><em>1.00</em>CPU 设计基础</a><a href="ch1.00b.html"><em>1.00b</em>CPU 设计方法</a><a href="ch1.01.html" class="active"><em>1.01</em>七级流水线骨架</a><ul class="ptree"><li class="p2" data-sec="骨架的范围"><div class="prow"><span class="ptog none"></span><a href="#骨架的范围" data-h="骨架的范围">骨架的范围</a></div></li><li class="p2" data-sec="七级流水线"><div class="prow"><span class="ptog none"></span><a href="#七级流水线" data-h="七级流水线">七级流水线</a></div></li><li class="p2" data-sec="取指"><div class="prow"><span class="ptog none"></span><a href="#取指" data-h="取指">取指</a></div></li><li class="p2 has" data-sec="数据冒险与前递"><div class="prow"><button class="ptog" type="button" aria-label="展开或收起"></button><a href="#数据冒险与前递" data-h="数据冒险与前递">数据冒险与前递</a></div><ul class="ptree3"><li><a href="#前递来源" data-h="前递来源">前递来源</a></li><li><a href="#前递选择在id算好" data-h="前递选择在id算好">前递选择在ID算好</a></li><li><a href="#ex停住时的前递" data-h="ex停住时的前递">EX停住时的前递</a></li></ul></li><li class="p2" data-sec="控制冒险与trap"><div class="prow"><span class="ptog none"></span><a href="#控制冒险与trap" data-h="控制冒险与trap">控制冒险与trap</a></div></li><li class="p2 has" data-sec="tcm"><div class="prow"><button class="ptog" type="button" aria-label="展开或收起"></button><a href="#tcm" data-h="tcm">TCM</a></div><ul class="ptree3"><li><a href="#三个口" data-h="三个口">三个口</a></li><li><a href="#store后面的load" data-h="store后面的load">store后面的load</a></li></ul></li><li class="p2" data-sec="验证"><div class="prow"><span class="ptog none"></span><a href="#验证" data-h="验证">验证</a></div></li><li class="p2" data-sec="性能"><div class="prow"><span class="ptog none"></span><a href="#性能" data-h="性能">性能</a></div></li><li class="p2 has" data-sec="时序收敛"><div class="prow"><button class="ptog" type="button" aria-label="展开或收起"></button><a href="#时序收敛" data-h="时序收敛">时序收敛</a></div><ul class="ptree3"><li><a href="#第一次ooc" data-h="第一次ooc">第一次OOC</a></li><li><a href="#根因" data-h="根因">根因：BRAM使能用了精确条件</a></li><li><a href="#改法" data-h="改法">改法：读使能放宽，写使能提前寄存</a></li><li><a href="#收紧以后" data-h="收紧以后">收紧以后</a></li><li><a href="#整片实现" data-h="整片实现">整片实现</a></li></ul></li><li class="p2" data-sec="本节结果"><div class="prow"><span class="ptog none"></span><a href="#本节结果" data-h="本节结果">本节结果</a></div></li></ul><span class="todo"><em>1.02</em>CSR、异常、中断与性能计数器</span><span class="todo"><em>1.03</em>M 扩展：乘除法</span><a href="ch1.04.html"><em>1.04</em>分支预测</a><span class="todo"><em>1.05</em>S/U 特权级与 PMP</span><span class="todo"><em>1.06</em>Sv32 地址转换</span><span class="todo"><em>1.07</em>L1 Cache 与 AXI</span><span class="todo"><em>1.08</em>总线接口 BIU</span><span class="todo"><em>1.09</em>A 扩展：原子指令</span><span class="todo"><em>1.10</em>顺序双发射</span><span class="todo"><em>1.11</em>性能优化</span></details><details class="nav-group" data-g="02"><summary><span>02</span>SoC 集成与外设<i class="chev"></i></summary><span class="todo"><em>2.01</em>最小 SoC 与仿真平台</span><span class="todo"><em>2.02</em>地址映射与 AXI crossbar</span><span class="todo"><em>2.03</em>APB 总线、SYSCON 与 GPIO</span><span class="todo"><em>2.04</em>UART 串口</span><span class="todo"><em>2.05</em>中断：CLINT 与 PLIC</span><span class="todo"><em>2.06</em>跨时钟域与 DDR3</span><span class="todo"><em>2.07</em>SPI：QSPI Flash 与 SD 卡</span></details><details class="nav-group" data-g="03"><summary><span>03</span>Tiny-GPU<i class="chev"></i></summary><span class="todo"><em>3.01</em>SIMT 核与指令集</span><span class="todo"><em>3.02</em>GPU 访存</span><span class="todo"><em>3.03</em>GPU 接入 SoC</span></details><details class="nav-group" data-g="04"><summary><span>04</span>启动 Linux<i class="chev"></i></summary><span class="todo"><em>4.01</em>BootROM</span><span class="todo"><em>4.02</em>OpenSBI 与设备树</span><span class="todo"><em>4.03</em>内核与根文件系统</span><span class="todo"><em>4.04</em>RTL 仿真启动 Linux</span><span class="todo"><em>4.05</em>GPU 驱动与用户程序</span><span class="todo"><em>4.06</em>SD 卡驱动、关机与重启</span></details><details class="nav-group" data-g="05"><summary><span>05</span>固化启动<i class="chev"></i></summary><span class="todo"><em>5.01</em>JTAG 加载</span><span class="todo"><em>5.02</em>从 QSPI Flash 启动</span></details></nav>
+  <div class="side-foot">
+    <a href="../index.html">↗ 项目首页</a>
+    <a href="https://github.com/mingshun-zhou" target="_blank" rel="noreferrer">↗ GitHub</a>
+    <p>Qiming-SoC · Apache-2.0</p>
+  </div>
+</aside>
+
+<header class="topbar">
+  <div class="crumb"><button class="menu-btn" id="menuBtn" type="button" aria-label="收起目录" title="收起目录"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="8.5,4 4.5,8 8.5,12"/><polyline points="12.5,4 8.5,8 12.5,12"/></svg></button><a href="../index.html">QIMING 教程</a><i>/</i>CPU</div>
+  <div class="top-actions">
+    <a href="https://github.com/mingshun-zhou" target="_blank" rel="noreferrer">反馈与讨论</a>
+    <button type="button" id="themeBtn"><span class="theme-dot"></span>阅读外观</button>
+  </div>
+</header>
+
+<div class="shell">
+  <div class="page">
+    <main>
+      <div class="eyebrow">CHAPTER 01<i>/</i><b>1.01</b></div>
+      <h1>1.01 七级流水线骨架</h1>
+      <div class="meta-row"><div><span>tag <code>ch1.01</code></span><span>Verilator + Spike</span></div><a href="https://github.com/mingshun-zhou" target="_blank" rel="noreferrer">查看本节代码 ↗</a></div>
+      <article class="prose">
+<p><a href="ch1.00b.html">1.00b「QM2的总体架构」</a>定下了QM2的级数、每一级做什么和每拍的逻辑级数上限，但还没有一行RTL。本节把这套规格写成第一版能跑的CPU：七级流水线、前递与冒险检查、分支在EX纠正、trap在MEM2判定，程序和数据放在片上存储里。后面每一节都在这条流水线上加部件，本节测出的CPI栈图也是后面各节选方向的起点。</p>
+<h2 id="骨架的范围"><a class="anchor" href="#骨架的范围">#</a>骨架的范围</h2>
+<p>一颗能跑程序的CPU，最少要有三样东西：一套指令，一种特权级和让测试程序跑起来的CSR，一块放程序和数据的存储。本节只做到这三样的最小集合：</p>
+<table>
+<thead>
+<tr>
+<th>部分</th>
+<th>本节做到</th>
+<th>放到哪一节</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>指令</td>
+<td>RV32I，Zicsr，Zifencei</td>
+<td>乘除法1.03，原子指令1.09</td>
+</tr>
+<tr>
+<td>特权级</td>
+<td>M和U</td>
+<td>S模式1.05</td>
+</tr>
+<tr>
+<td>CSR</td>
+<td>trap相关的最少几个：<code>mstatus</code>、<code>mtvec</code>、<code>mepc</code>、<code>mcause</code>、<code>mtval</code>、<code>misa</code>等</td>
+<td>中断与计数器1.02，PMP 1.05</td>
+</tr>
+<tr>
+<td>存储</td>
+<td>片上紧耦合存储TCM，读写固定1拍</td>
+<td>Cache与AXI 1.07</td>
+</tr>
+<tr>
+<td>分支</td>
+<td>一律顺序取指，EX纠正</td>
+<td>分支预测1.04</td>
+</tr>
+</tbody></table>
+<p>特权级没有只做M，是因为riscv-tests的p环境在初始化后用<code>mret</code>进入U模式再跑测试，没有U模式，官方测试一个也跑不了。</p>
+<p>存储用<strong>紧耦合存储TCM</strong>(tightly coupled memory)：一块直接接在流水线上的片上BRAM，读写都是固定1拍，不经过Cache和总线。这样本节的拍数只由流水线本身决定，算出来的每一拍都能和规格对上。</p>
+<p>参考模型Spike也按这个范围配置：<code>--isa=rv32i_zicsr_zifencei</code>、<code>--priv=mu</code>、没有PMP。参考模型的功能如果比实现宽，实现里缺的CSR在Spike上照样能读写，测试程序走的路径就和真实硬件不同，有些错误会被掩盖。本节开发时就遇到过：Spike一开始按全功能配置运行，<code>satp</code>、<code>pmpaddr</code>这些本节不存在的CSR在两边都能访问，Difftest没有报错；按本节范围配置以后，41个rv32ui用例全部报不一致，由此查出<code>csr_unit</code>里本该不存在的CSR被做成了读0写忽略。</p>
+<h2 id="七级流水线"><a class="anchor" href="#七级流水线">#</a>七级流水线</h2>
+<figure class="fig"><img src="img/ch1.00b/pipeline7.svg" alt="图1：QM2的七级流水线(同1.00b图5)。上半是每级的主要部件，红线是分支纠正和trap两条重定向"><figcaption>图1：QM2的七级流水线(同1.00b图5)。上半是每级的主要部件，红线是分支纠正和trap两条重定向</figcaption></figure>
+<p>七个流水级由一组模块实现，每个模块管一级或一件事：</p>
+<table>
+<thead>
+<tr>
+<th>级</th>
+<th>模块</th>
+<th>做什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>IF1、IF2</td>
+<td><code>ifu</code></td>
+<td>IF1选出取指PC、发TCM读；IF2拿到指令，写进取指队列</td>
+</tr>
+<tr>
+<td>ID</td>
+<td><code>idu</code>、<code>decoder</code>、<code>hazard_ctrl</code>、<code>issue</code></td>
+<td>译码、读寄存器堆、冒险检查、算前递选择</td>
+</tr>
+<tr>
+<td>EX</td>
+<td><code>exu</code>、<code>alu</code>、<code>bru</code>、<code>agu</code></td>
+<td>前递选择、ALU运算、分支判定、访存地址</td>
+</tr>
+<tr>
+<td>MEM1、MEM2</td>
+<td><code>lsu</code>、<code>csr_unit</code></td>
+<td>load收数据、store写TCM、CSR读写</td>
+</tr>
+<tr>
+<td>MEM2、WB</td>
+<td><code>wbu</code>、<code>gpr</code></td>
+<td>trap判定、选写回值，WB写寄存器堆</td>
+</tr>
+</tbody></table>
+<p><code>rv32_core</code>只做例化和连线，把这些模块和四组级间寄存器<code>id_ex_q</code>、<code>ex_mem_q</code>、<code>mem1_q</code>、<code>mem2_q</code>连起来。<code>rv_cpu_top</code>再把核和TCM包在一起，是后面SoC唯一例化的CPU顶层。</p>
+<p>下面按指令流动的顺序，看每一级在规格的约束下怎么写。</p>
+<h2 id="取指"><a class="anchor" href="#取指">#</a>取指</h2>
+<p>IF1选下一个取指PC。规格要求选择信号只能来自寄存器，本节的来源只有三个：trap等引起的冲刷<code>flush_q</code>、EX纠正<code>ex_redirect_q</code>和顺序的<code>pc_q</code>。前两个在<code>rv32_core</code>里先合成一个改道请求：</p>
+<figure class="code"><figcaption><span>SystemVerilog</span><button class="copy" type="button" aria-label="复制">复制</button></figcaption><pre><code><span class="hljs-keyword">assign</span> fe_redirect    = flush_q || ex_redirect_q;
+<span class="hljs-keyword">assign</span> fe_redirect_pc = flush_q ? flush_pc_q : ex_redirect_pc_q;   <span class="hljs-comment">// trap 优先</span></code></pre></figure>
+<p><code>ifu</code>拿它选PC：</p>
+<figure class="code"><figcaption><span>SystemVerilog</span><button class="copy" type="button" aria-label="复制">复制</button></figcaption><pre><code><span class="hljs-keyword">assign</span> if1_pc = redirect_i ? redirect_pc_i : pc_q;
+<span class="hljs-comment">// 改道这一拍队列与 IF2 都会被清空，按空队列算</span>
+<span class="hljs-keyword">assign</span> issue  = redirect_i || ((<span class="hljs-number">32</span>&#x27;(cnt_q) + <span class="hljs-number">32</span>&#x27;(if2_v_q)) &lt; FQ_DEPTH);</code></pre></figure>
+<p><code>issue</code>是这一拍发不发读。TCM读出的指令下一拍才到IF2，发出去的读不能撤回，所以只有确定队列放得下时才发：已占的项数加上IF2在途的一条，小于队列深度。</p>
+<p>IF2拿到指令后写进<strong>取指队列</strong>。队列放在IF2和ID之间，ID停顿时IF照样往队列里取，队列满了才停。这样ID的停顿不直接传到IF1的PC选择上，IF1的选择信号就只剩改道请求这一个寄存器。本节队列4项。</p>
+<h2 id="数据冒险与前递"><a class="anchor" href="#数据冒险与前递">#</a>数据冒险与前递</h2>
+<h3 id="前递来源"><a class="anchor" href="#前递来源">#</a>前递来源</h3>
+<p>一条指令在EX需要操作数时，它前面的指令可能还在MEM1、MEM2或WB，结果还没写进寄存器堆。和<a href="ch1.00.html">1.00「数据冒险」</a>里的五级流水线一样，用前递把这些结果直接送到EX，只是来源多了一级：</p>
+<table>
+<thead>
+<tr>
+<th>生产者在哪一级</th>
+<th>前递取自</th>
+<th>选择值</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>MEM1</td>
+<td><code>ex_mem_q.result</code></td>
+<td><code>FWD_MEM1</code></td>
+</tr>
+<tr>
+<td>MEM2</td>
+<td><code>mem1_q.result</code></td>
+<td><code>FWD_MEM2</code></td>
+</tr>
+<tr>
+<td>WB</td>
+<td><code>mem2_q.wdata</code></td>
+<td><code>FWD_WB</code></td>
+</tr>
+<tr>
+<td>已经写回</td>
+<td>寄存器堆读出值</td>
+<td><code>FWD_NONE</code></td>
+</tr>
+</tbody></table>
+<p>规格要求前递只取结果寄存器里已经存好的值，所以四个来源全是寄存器。EX里只剩一个4选1：</p>
+<figure class="code"><figcaption><span>SystemVerilog</span><button class="copy" type="button" aria-label="复制">复制</button></figcaption><pre><code><span class="hljs-keyword">function</span> <span class="hljs-keyword">automatic</span> <span class="hljs-keyword">logic</span> [<span class="hljs-number">31</span>:<span class="hljs-number">0</span>] fwd(<span class="hljs-keyword">input</span> fwd_sel_e s, <span class="hljs-keyword">input</span> <span class="hljs-keyword">logic</span> [<span class="hljs-number">31</span>:<span class="hljs-number">0</span>] reg_val,
+                                    <span class="hljs-keyword">input</span> <span class="hljs-keyword">logic</span> [<span class="hljs-number">31</span>:<span class="hljs-number">0</span>] m1, <span class="hljs-keyword">input</span> <span class="hljs-keyword">logic</span> [<span class="hljs-number">31</span>:<span class="hljs-number">0</span>] m2,
+                                    <span class="hljs-keyword">input</span> <span class="hljs-keyword">logic</span> [<span class="hljs-number">31</span>:<span class="hljs-number">0</span>] wb);
+    <span class="hljs-keyword">unique</span> <span class="hljs-keyword">case</span> (s)
+        FWD_MEM1: <span class="hljs-keyword">return</span> m1;
+        FWD_MEM2: <span class="hljs-keyword">return</span> m2;
+        FWD_WB:   <span class="hljs-keyword">return</span> wb;
+        <span class="hljs-keyword">default</span>:  <span class="hljs-keyword">return</span> reg_val;
+    <span class="hljs-keyword">endcase</span>
+<span class="hljs-keyword">endfunction</span></code></pre></figure>
+<p>正在WB写回的那条不用进前递网络。<code>gpr</code>做成写穿：同一拍写进去的值，同一拍就能读出来，ID读到的就是新值。</p>
+<h3 id="前递选择在id算好"><a class="anchor" href="#前递选择在id算好">#</a>前递选择在ID算好</h3>
+<p>选哪一路，要比较这条指令的源寄存器号和前面几条指令的目的寄存器号。如果放在EX比较，比较器、4选1和ALU就串在同一拍里。所以<code>hazard_ctrl</code>在ID就按「下一拍各条指令会在哪一级」算好选择，随<code>id_ex_q</code>寄存，EX直接用：</p>
+<figure class="code"><figcaption><span>SystemVerilog</span><button class="copy" type="button" aria-label="复制">复制</button></figcaption><pre><code><span class="hljs-comment">// 返回 {停顿源是 CSR, 停顿, 选择[1:0]}；按从新到旧的顺序找，取最年轻的生产者</span>
+<span class="hljs-keyword">if</span> (!en || rs == <span class="hljs-number">5&#x27;d0</span>)       <span class="hljs-keyword">return</span> {<span class="hljs-number">2&#x27;b00</span>, FWD_NONE};
+<span class="hljs-keyword">if</span> (ex_hit_ok &amp;&amp; exr == rs)  <span class="hljs-keyword">return</span> {exl &amp;&amp; exc, exl, FWD_MEM1};   <span class="hljs-comment">// 现在在 EX，下一拍在 MEM1</span>
+<span class="hljs-keyword">if</span> (m1_hit_ok &amp;&amp; m1r == rs)  <span class="hljs-keyword">return</span> {m1l &amp;&amp; m1c, m1l, FWD_MEM2};   <span class="hljs-comment">// 现在在 MEM1，下一拍在 MEM2</span>
+<span class="hljs-keyword">if</span> (m2_hit_ok &amp;&amp; m2r == rs)  <span class="hljs-keyword">return</span> {<span class="hljs-number">2&#x27;b00</span>, FWD_WB};               <span class="hljs-comment">// 现在在 MEM2，下一拍在 WB</span>
+<span class="hljs-keyword">return</span> {<span class="hljs-number">2&#x27;b00</span>, FWD_NONE};</code></pre></figure>
+<p><code>exl</code>、<code>m1l</code>标记生产者是不是load或CSR读。这两类的结果到MEM2末尾才有，生产者如果还在EX或MEM1，下一拍取不到，ID只能停顿。所以紧跟在load后面使用它结果的指令要等2拍，即<strong>load-use延迟2拍</strong>，比五级流水线多1拍，原因是访存多了一级。</p>
+<h3 id="ex停住时的前递"><a class="anchor" href="#ex停住时的前递">#</a>EX停住时的前递</h3>
+<p>前递选择是按「下一拍」算的。如果EX停住了，比如MEM2在等外设应答，冻结了EX、MEM1、MEM2，WB这几拍进的是气泡，原来在WB的生产者已经写回离开了。等冻结结束，ID当初算的选择会指到错误的级。办法是EX停住时，把前递后的操作数写回<code>id_ex_q</code>，同时把选择清成<code>FWD_NONE</code>：</p>
+<figure class="code"><figcaption><span>SystemVerilog</span><button class="copy" type="button" aria-label="复制">复制</button></figcaption><pre><code><span class="hljs-keyword">always_comb</span> <span class="hljs-keyword">begin</span>
+    id_ex_hold         = id_ex_q;
+    id_ex_hold<span class="hljs-variable">.rs1_val</span> = ex_rs1;      <span class="hljs-comment">// 前递后的值</span>
+    id_ex_hold<span class="hljs-variable">.rs2_val</span> = ex_rs2;
+    id_ex_hold<span class="hljs-variable">.fwd1</span>    = FWD_NONE;
+    id_ex_hold<span class="hljs-variable">.fwd2</span>    = FWD_NONE;
+<span class="hljs-keyword">end</span>
+...
+<span class="hljs-keyword">if</span> (freeze)        id_ex_q &lt;= id_ex_hold;
+<span class="hljs-keyword">else</span> <span class="hljs-keyword">if</span> (issue_go) id_ex_q &lt;= id_ex_d;</code></pre></figure>
+<h2 id="控制冒险与trap"><a class="anchor" href="#控制冒险与trap">#</a>控制冒险与trap</h2>
+<p>分支和跳转在EX判定。判定结果不直接驱动前端，而是先寄存：</p>
+<figure class="code"><figcaption><span>SystemVerilog</span><button class="copy" type="button" aria-label="复制">复制</button></figcaption><pre><code>ex_redirect_q    &lt;= ex_go &amp;&amp; ex_br;
+ex_redirect_pc_q &lt;= ex_br_pc;</code></pre></figure>
+<p>下一拍<code>ex_redirect_q</code>冲刷IF2、取指队列和ID，同时让IF1从目标取指。所以一条跳了的分支丢3拍：IF1、IF2、ID三级里的指令都在错误路径上。本节没有分支预测，所有跳了的分支、JAL、JALR都丢3拍，1.04专门处理这件事。</p>
+<p>trap、<code>mret</code>和<code>fence.i</code>只在MEM2判定，结果寄存成<code>flush_q</code>，下一拍冲刷前面所有级。所有异常都带着指令走到MEM2再统一处理，所以trap时比它老的指令都已提交，比它新的都没有改过任何状态，精确异常自然成立。</p>
+<h2 id="tcm"><a class="anchor" href="#tcm">#</a>TCM</h2>
+<h3 id="三个口"><a class="anchor" href="#三个口">#</a>三个口</h3>
+<p>规格要求load在EX发读，不因为前面有store而停顿；store在MEM2写。于是每拍可能同时有三次访问：IF1取指读、EX的load读、MEM2的store写。7系列FPGA的BRAM只有两个口，放不下三个口。可选的做法有三种：</p>
+<ol>
+<li><strong>取指和store共用一个口，store优先</strong>: store那一拍取指停一拍。CoreMark里store约占指令的10%，连续几条store时取指队列会被取空。而且IF1的读使能要看MEM2有没有store，这个信号会串进BRAM的地址和使能路径，规格限定这类路径最多3级逻辑；</li>
+<li><strong>访存一块真双口，取指另用一块只读存储</strong>: <code>fence.i</code>之后取指必须能看到store写进去的新指令，取指那块也得能写，就变成了第3种；</li>
+<li><strong>存两份内容相同的阵列，store同时写两份</strong>: 取指副本一读一写，访存副本一读一写，三个口互不争用，不需要仲裁。</li>
+</ol>
+<p>本节选第3种。代价是BRAM翻倍，板上TCM 128 KiB，两份占256 KiB，XC7A100T片上BRAM约600 KiB，放得下。1.07换成Cache以后TCM整个删除，这份代价只存在到1.06。</p>
+<figure class="code"><figcaption><span>SystemVerilog</span><button class="copy" type="button" aria-label="复制">复制</button></figcaption><pre><code><span class="hljs-keyword">always_ff</span> @(<span class="hljs-keyword">posedge</span> clk_i) <span class="hljs-keyword">if</span> (a_re_i) a_rdata_o &lt;= imem[a_addr_i];   <span class="hljs-comment">// 取指读</span>
+<span class="hljs-keyword">always_ff</span> @(<span class="hljs-keyword">posedge</span> clk_i) <span class="hljs-keyword">if</span> (b_re_i) b_rdata_o &lt;= mem[b_addr_i];    <span class="hljs-comment">// load 读</span>
+<span class="hljs-keyword">always_ff</span> @(<span class="hljs-keyword">posedge</span> clk_i) <span class="hljs-keyword">begin</span>                                      <span class="hljs-comment">// store 同时写两份</span>
+    <span class="hljs-keyword">for</span> (<span class="hljs-keyword">int</span> i = <span class="hljs-number">0</span>; i &lt; <span class="hljs-number">8</span>; i++) <span class="hljs-keyword">if</span> (w_be_i[i]) <span class="hljs-keyword">begin</span>
+        imem[w_addr_i][<span class="hljs-number">8</span>*i +: <span class="hljs-number">8</span>] &lt;= w_wdata_i[<span class="hljs-number">8</span>*i +: <span class="hljs-number">8</span>];
+        mem[w_addr_i][<span class="hljs-number">8</span>*i +: <span class="hljs-number">8</span>]  &lt;= w_wdata_i[<span class="hljs-number">8</span>*i +: <span class="hljs-number">8</span>];
+    <span class="hljs-keyword">end</span>
+<span class="hljs-keyword">end</span></code></pre></figure>
+<h3 id="store后面的load"><a class="anchor" href="#store后面的load">#</a>store后面的load</h3>
+<p>load在EX读，store在MEM2写，load可能读到旧值。load在第t拍发读时，比它老、还没写进TCM的store只可能有两条：第t拍正在MEM2的那条和正在MEM1的那条。</p>
+<p>第一版的做法是让load在EX停一到两拍，等这两条store写完再读。这样做和规格不符：性能模型里store后的load不停顿(<code>STORE_LOAD_WAIT=0</code>)，规格的load-use和CPI都是按这个算的。改成合并：<code>lsu</code>记下最近一次TCM写的字地址、字节使能和数据(<code>last_st_q</code>)，load到MEM1时拿它和此时MEM2里的store比较字地址，命中的字节按新的覆盖旧的合并，寄存进<code>mem1_q</code>；MEM2只再接一级字节选择：</p>
+<figure class="code"><figcaption><span>SystemVerilog</span><button class="copy" type="button" aria-label="复制">复制</button></figcaption><pre><code><span class="hljs-keyword">assign</span> hit_last = last_v_q &amp;&amp; (last_wa_q == m1_i<span class="hljs-variable">.addr</span>[<span class="hljs-number">31</span>:<span class="hljs-number">2</span>]);
+<span class="hljs-keyword">assign</span> hit_m2   = m2_ok_i &amp;&amp; !m2_kill_i &amp;&amp; m2_i<span class="hljs-variable">.tcm</span> &amp;&amp; (m2_i<span class="hljs-variable">.mem_op</span> == MEM_STORE)
+               &amp;&amp; (m2_i<span class="hljs-variable">.addr</span>[<span class="hljs-number">31</span>:<span class="hljs-number">2</span>] == m1_i<span class="hljs-variable">.addr</span>[<span class="hljs-number">31</span>:<span class="hljs-number">2</span>]);
+...
+<span class="hljs-comment">// MEM2：漏读的字节换成 store 数据，再进对齐</span>
+tcm_word[<span class="hljs-number">8</span>*i +: <span class="hljs-number">8</span>] = m2_i<span class="hljs-variable">.fwd_be</span>[i] ? m2_i<span class="hljs-variable">.fwd_data</span>[<span class="hljs-number">8</span>*i +: <span class="hljs-number">8</span>] : m2_i<span class="hljs-variable">.ld_word</span>[<span class="hljs-number">8</span>*i +: <span class="hljs-number">8</span>];</code></pre></figure>
+<p>比较放在MEM1而不放在MEM2，是为了不在MEM2的「BRAM输出 -&gt; 对齐 -&gt; 写回」这条路径上再加比较器。定向测试<code>store_load_fwd.S</code>专门测这件事：store后距离1、2、3的同字load，同字不同字节，相邻字，两条store叠加，合并结果立即使用，共21个用例。</p>
+<h2 id="验证"><a class="anchor" href="#验证">#</a>验证</h2>
+<table>
+<thead>
+<tr>
+<th>测试</th>
+<th>本节</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>riscv-tests rv32ui</td>
+<td>42个通过41个</td>
+<td><code>ma_data</code>是预期失败用例：它测不对齐访问，规范允许硬件报异常</td>
+</tr>
+<tr>
+<td>riscv-tests rv32mi</td>
+<td>16个通过13个</td>
+<td><code>pmpaddr</code>属1.05，<code>zicntr</code>、<code>instret_overflow</code>属1.02</td>
+</tr>
+<tr>
+<td>定向测试</td>
+<td>5/5</td>
+<td><code>hazard</code>、<code>store_defer</code>、<code>trap</code>、<code>csr</code>、<code>store_load_fwd</code></td>
+</tr>
+<tr>
+<td>单元测试</td>
+<td>3/3</td>
+<td><code>tb_gpr</code>、<code>tb_ifu</code>、<code>tb_mmio_axi_bridge</code></td>
+</tr>
+<tr>
+<td>裸机程序</td>
+<td>2/2</td>
+<td><code>hello</code>、<code>coremark_short</code></td>
+</tr>
+</tbody></table>
+<p>riscv-tests和定向测试都经过Difftest，没有不一致。<code>tb_ifu</code>的存储模型故意在不发读的拍填随机值，用来暴露「BRAM不使能时输出保持不变」这种不成立的假设；随机取走和随机改道各跑30万拍，另有2000拍一直取走不改道，要求每拍都出一条。</p>
+<h2 id="性能"><a class="anchor" href="#性能">#</a>性能</h2>
+<p>CoreMark按<code>rv32i</code>编译，乘除法走libgcc的软件例程。<code>coremark_short</code>(30次迭代)计时区段35948448拍、21801907条指令，CPI 1.649，CoreMark/MHz 0.834。Top-Down拆开是：</p>
+<table>
+<thead>
+<tr>
+<th>类别</th>
+<th>占比</th>
+<th>来源</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>retiring</td>
+<td>60.6%</td>
+<td>指令本身</td>
+</tr>
+<tr>
+<td>br_mispred</td>
+<td>35.4%</td>
+<td>每次跳转在EX纠正，丢3拍</td>
+</tr>
+<tr>
+<td>core_bound</td>
+<td>4.0%</td>
+<td>load-use等待</td>
+</tr>
+<tr>
+<td>mem_bound</td>
+<td>0.02%</td>
+<td>MMIO访问</td>
+</tr>
+</tbody></table>
+<p>用Konata打开<code>hazard</code>的日志，可以逐拍看到这两类损失：分支后面三条被冲刷的指令，以及load后面在ID等2拍的指令。</p>
+<p><strong>分支冲刷占了三分之一以上的拍数</strong>，这是1.04分支预测要解决的问题。乘除法目前藏在retiring里：一条乘法被编译成几十条整数指令，1.03加了M扩展以后指令数会大幅下降。</p>
+<p>性能模型qmodel用同样的配置(关掉分支预测，Cache和TLB设为理想，因为TCM没有缺失)跑同一个程序，计时区段35948442拍，比RTL少6拍，占0.00002%。第一次对照时模型少1.14%，按相邻指令离开EX的间隔逐条比，41万处不同全在JAL之后：模型把BTB没命中的JAL算成在ID改道(2拍)，而本节JAL要到EX才纠正(3拍)。这不是模型的错，是对照时要把模型的ID改道代价也设成3拍，表示本节没有ID级改道。</p>
+<h2 id="时序收敛"><a class="anchor" href="#时序收敛">#</a>时序收敛</h2>
+<h3 id="第一次ooc"><a class="anchor" href="#第一次ooc">#</a>第一次OOC</h3>
+<p>功能和性能都对上以后，对<code>rv_cpu_top</code>做OOC实现，100 MHz约束，TCM取板上用的128 KiB。第一次的结果是时序余量 +0.584 ns，按余量换算Fmax约106 MHz。100 MHz能跑，但离新路径要求的1.5 ns差得远。最差的20条路径只有两族，布线都占74%到83%：</p>
+<table>
+<thead>
+<tr>
+<th>族</th>
+<th>条数</th>
+<th>余量</th>
+<th>级数</th>
+<th>起点 -&gt; 终点</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>A</td>
+<td>17</td>
+<td>+0.584 ns</td>
+<td>10</td>
+<td><code>id_ex_q.fwd1</code> -&gt; TCM访存副本的读使能</td>
+</tr>
+<tr>
+<td>B</td>
+<td>3</td>
+<td>+0.922 ns</td>
+<td>6</td>
+<td><code>mem1_q.mem_op</code> -&gt; TCM取指副本的写使能</td>
+</tr>
+</tbody></table>
+<p>规格规定寄存器到BRAM地址或使能最多3级逻辑，两族分别是10级和6级。</p>
+<h3 id="根因"><a class="anchor" href="#根因">#</a>根因: BRAM使能用了精确条件</h3>
+<p>A族的终点是load读使能<code>d_re</code>。收紧前它是：</p>
+<figure class="code"><figcaption><span>SystemVerilog</span><button class="copy" type="button" aria-label="复制">复制</button></figcaption><pre><code><span class="hljs-variable">.ex_load_go_i</span> (ex_go &amp;&amp; (ex_mem_d<span class="hljs-variable">.mem_op</span> == MEM_LOAD) &amp;&amp; ex_mem_d<span class="hljs-variable">.tcm</span>),
+<span class="hljs-keyword">assign</span> d_re_o = ex_load_go_i;</code></pre></figure>
+<p>意思是这条load这一拍确实前进、确实是load、地址确实在TCM里。问题出在<code>ex_mem_d.mem_op</code>：<code>exu</code>在这条指令有异常时把它清成<code>NONE</code>，而异常里包括分支目标不对齐。于是整条路径是：前递选择 -&gt; 分支目标加法(3段进位链) -&gt; 目标不对齐判定 -&gt; 清<code>mem_op</code> -&gt; <code>d_re</code>，再扇出到32块BRAM的使能端。一个读使能等着EX把分支算完。</p>
+<p>B族的终点是store写使能。它经过MEM2的提交判定：MMIO冻结、CSR非法、MMIO错误。对MEM2里访问TCM的store，这三项永远是假的：冻结只在MEM2是MMIO访问时成立，store不读写CSR，MMIO错误只在MMIO访问时出现。但综合工具推不出这层互斥，仍然把整段判定串在写使能前面。</p>
+<p>两族是同一个问题：<strong>BRAM的使能用了「这次访问一定有效」的精确条件</strong>，而精确条件要等本拍的计算做完。</p>
+<h3 id="改法"><a class="anchor" href="#改法">#</a>改法: 读使能放宽，写使能提前寄存</h3>
+<p>读使能放宽成只看寄存器位：EX有效且没被冲刷，ID译码出来是load，没有ID级异常。错误路径上的load、地址不对齐的load多读一次BRAM，没有任何副作用，读出的值没有指令使用：</p>
+<figure class="code"><figcaption><span>SystemVerilog</span><button class="copy" type="button" aria-label="复制">复制</button></figcaption><pre><code><span class="hljs-comment">// BRAM 读使能只看寄存器位；ex_ok 已含冲刷，freeze 期间多读无害</span>
+<span class="hljs-keyword">assign</span> ex_re  = ex_ok &amp;&amp; (id_ex_q<span class="hljs-variable">.dec</span><span class="hljs-variable">.mem_op</span> == MEM_LOAD) &amp;&amp; !id_ex_q<span class="hljs-variable">.exc</span>;
+<span class="hljs-keyword">assign</span> d_re_o = ex_re;</code></pre></figure>
+<p>读出的数据用不用，仍按原来的精确条件决定：<code>lsu</code>里的到达标志<code>rd_arrive_q</code>仍由<code>ex_load_go</code>产生，只有真正发出读的那条load才取BRAM端口的值。</p>
+<p>写使能改成在MEM1进MEM2时提前寄存一位<code>st_q</code>，表示「下一拍MEM2是一条TCM store，而且不会被冲刷」。MEM1之前的异常已经把<code>mem_op</code>清成<code>NONE</code>，冲刷由<code>!flush_i</code>排除，加上前面说的互斥关系，<code>st_q</code>和原来的条件逐拍相同：</p>
+<figure class="code"><figcaption><span>SystemVerilog</span><button class="copy" type="button" aria-label="复制">复制</button></figcaption><pre><code><span class="hljs-keyword">always_ff</span> @(<span class="hljs-keyword">posedge</span> clk_i) <span class="hljs-keyword">begin</span>
+    <span class="hljs-keyword">if</span> (!rst_n_i)      st_q &lt;= <span class="hljs-number">1&#x27;b0</span>;
+    <span class="hljs-keyword">else</span> <span class="hljs-keyword">if</span> (freeze_o) st_q &lt;= <span class="hljs-number">1&#x27;b0</span>;
+    <span class="hljs-keyword">else</span>               st_q &lt;= m1_ok_i &amp;&amp; !flush_i &amp;&amp; m1_i<span class="hljs-variable">.tcm</span> &amp;&amp; (m1_i<span class="hljs-variable">.mem_op</span> == MEM_STORE);
+<span class="hljs-keyword">end</span>
+<span class="hljs-keyword">assign</span> st_go = st_q;</code></pre></figure>
+<p>改完重跑全部回归测试，结果和改前相同；CoreMark计时区段仍是35948448拍。多读的BRAM不改变任何指令的执行拍数。</p>
+<h3 id="收紧以后"><a class="anchor" href="#收紧以后">#</a>收紧以后</h3>
+<p>重跑OOC，时序余量 +0.584 ns -&gt; +1.383 ns，Fmax约116 MHz。A、B两族已经不在最差的20条里，剩下四族：</p>
+<table>
+<thead>
+<tr>
+<th>族</th>
+<th>余量</th>
+<th>级数</th>
+<th>起点 -&gt; 终点</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>T1</td>
+<td>+1.383 ns</td>
+<td>9</td>
+<td><code>id_ex_q.fwd2</code> -&gt; 前递 -&gt; 分支比较 -&gt; 目标不对齐 -&gt; <code>ex_mem_q</code>的复位端</td>
+</tr>
+<tr>
+<td>T2</td>
+<td>+1.865 ns</td>
+<td>6</td>
+<td><code>id_ex_q.fwd1</code> -&gt; 前递 -&gt; 访存地址 -&gt; TCM读地址</td>
+</tr>
+<tr>
+<td>T4</td>
+<td>+2.066 ns</td>
+<td>8</td>
+<td>取指队列读指针 -&gt; 冒险检查 -&gt; <code>id_ex_q</code>的使能</td>
+</tr>
+</tbody></table>
+<p>离1.5 ns还差0.117 ns。打标签的硬条件是余量≥0，所以没有为这0.117 ns再改RTL。T1这一族在1.04加分支预测时会重写EX的分支核对逻辑，到时一起处理；T4在1.04的ID加了逻辑后变紧，1.05用队首寄存器修掉。</p>
+<h3 id="整片实现"><a class="anchor" href="#整片实现">#</a>整片实现</h3>
+<p>带上板级最小顶层<code>fpga_top_mini</code>做整片实现，收紧前 +1.074 ns，收紧后 +1.609 ns，约119 MHz。整片实现的最差族是OOC里没有的：<code>flush_q</code>和<code>ex_redirect_q</code>经过1级LUT，接到32块取指副本BRAM的地址端，布线占93%。64块BRAM在整片上铺开，最远的那块离源寄存器很远，这条路径的延迟几乎全在线上，和逻辑级数无关。1.07删掉TCM以后，这一族随之消失。</p>
+<h2 id="本节结果"><a class="anchor" href="#本节结果">#</a>本节结果</h2>
+<p>所有数字取自tag <code>ch1.01</code>，TCM 128 KiB，<code>rv32i</code>编译。</p>
+<table>
+<thead>
+<tr>
+<th>类别</th>
+<th>结果</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>功能</td>
+<td>Verilator lint无警告；rv32ui 42个通过41个，rv32mi 16个通过13个，定向测试5/5，都经过Difftest；单元测试3/3</td>
+</tr>
+<tr>
+<td>性能</td>
+<td>CoreMark/MHz 0.834，CPI 1.649；retiring 60.6%，br_mispred 35.4%，core_bound 4.0%</td>
+</tr>
+<tr>
+<td>模型校准</td>
+<td>qmodel比RTL少6拍(0.00002%)</td>
+</tr>
+<tr>
+<td>时序</td>
+<td>OOC +1.383 ns(116.0 MHz)，最差族为前递 -&gt; 分支比较 -&gt; <code>ex_mem_q</code>，9级，布线77%；整片 +1.609 ns(约119 MHz)</td>
+</tr>
+<tr>
+<td>资源</td>
+<td>OOC LUT 2233、FF 2328、BRAM 64(TCM两份各32块)、DSP 0</td>
+</tr>
+<tr>
+<td>板上</td>
+<td>100 MHz下CoreMark 1000次迭代11.98 s，83.4分，与仿真的0.834一致</td>
+</tr>
+</tbody></table>
+
+      </article>
+      <nav class="pager"><a class="prev" href="ch1.00b.html"><small>← 上一节</small><strong>1.00b CPU 设计方法</strong></a><span class="next"><small>下一节 →（未写）</small><strong>1.02 CSR、异常、中断与性能计数器</strong></span></nav>
+    </main>
+    <aside class="toc" aria-label="本页内容">
+      <div class="toc-h">本页内容</div>
+      <ul><li class="d2"><a href="#骨架的范围">骨架的范围</a></li><li class="d2"><a href="#七级流水线">七级流水线</a></li><li class="d2"><a href="#取指">取指</a></li><li class="d2"><a href="#数据冒险与前递">数据冒险与前递</a></li><li class="d3"><a href="#前递来源">前递来源</a></li><li class="d3"><a href="#前递选择在id算好">前递选择在ID算好</a></li><li class="d3"><a href="#ex停住时的前递">EX停住时的前递</a></li><li class="d2"><a href="#控制冒险与trap">控制冒险与trap</a></li><li class="d2"><a href="#tcm">TCM</a></li><li class="d3"><a href="#三个口">三个口</a></li><li class="d3"><a href="#store后面的load">store后面的load</a></li><li class="d2"><a href="#验证">验证</a></li><li class="d2"><a href="#性能">性能</a></li><li class="d2"><a href="#时序收敛">时序收敛</a></li><li class="d3"><a href="#第一次ooc">第一次OOC</a></li><li class="d3"><a href="#根因">根因: BRAM使能用了精确条件</a></li><li class="d3"><a href="#改法">改法: 读使能放宽，写使能提前寄存</a></li><li class="d3"><a href="#收紧以后">收紧以后</a></li><li class="d3"><a href="#整片实现">整片实现</a></li><li class="d2"><a href="#本节结果">本节结果</a></li></ul>
+      <div class="toc-note">每节对应一个 Git 标签，<br>checkout 后即可复现本页输出。</div>
+    </aside>
+  </div>
+</div>
+
+<footer class="footer"><span>QIMING · 开源 RISC-V SoC 教程</span><span><a href="../index.html">项目首页</a> · Apache-2.0</span></footer>
+
+<script>
+// 实验台：卡片可展开到全屏；正文里的实验链接在当前页弹出全屏实验台，载入对应的实验。
+// Esc 或"收起"回到原来的阅读位置。实验台在 iframe 里按 Esc 时，会通过 postMessage 通知这里。
+(() => {
+  let cur = null;
+  const lock = on => { document.documentElement.classList.toggle('lab-lock', on); };
+  const collapse = () => {
+    if (!cur) return;
+    if (cur.classList.contains('lab-pop')) { ro && ro.unobserve(cur.querySelector('.lab-view')); cur.remove(); }
+    else { cur.classList.remove('lab-full'); cur.querySelector('.lab-exp').textContent = '展开'; fit(cur.querySelector('.lab-view')); }
+    cur = null; lock(false);
+  };
+  const expand = card => {
+    collapse();
+    card.classList.add('lab-full'); card.querySelector('.lab-exp').textContent = '收起';
+    cur = card; lock(true); fit(card.querySelector('.lab-view'));
+  };
+  // 缩放比只看外层尺寸，不依赖 iframe 里的内容。设计宽是 CSS 变量 --lab-w。
+  // 未展开：--lab-s = 卡片宽 / 设计宽；全屏：--lab-fs = min(1, 视口宽 / 设计宽)，窄屏也保持三栏
+  const fit = view => {
+    const card = view.closest('.lab-card');
+    const w = parseFloat(getComputedStyle(card).getPropertyValue('--lab-w')) || 1280;
+    if (!view.clientWidth) return;
+    if (card.classList.contains('lab-full')) card.style.setProperty('--lab-fs', Math.min(1, view.clientWidth / w).toFixed(4));
+    else card.style.setProperty('--lab-s', (view.clientWidth / w).toFixed(4));
+  };
+  const ro = 'ResizeObserver' in window ? new ResizeObserver(es => es.forEach(e => fit(e.target))) : null;
+  document.querySelectorAll('.lab-card .lab-view').forEach(v => { fit(v); ro && ro.observe(v); });
+  document.querySelectorAll('.lab-card .lab-exp').forEach(b => b.addEventListener('click', () => {
+    const card = b.closest('.lab-card');
+    card === cur ? collapse() : expand(card);
+  }));
+  document.querySelectorAll('.prose a[href^="../lab/"]:not(.lab-acts a)').forEach(a => {
+    a.classList.add('lab-link');
+    a.addEventListener('click', e => {
+      if (e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;   // 想开新标签页的照旧
+      e.preventDefault();
+      const href = a.getAttribute('href');
+      const src = href + (href.includes('?') ? '&' : '?') + 'embed=1';
+      const card = document.createElement('div');
+      card.className = 'lab-card lab-pop';
+      card.innerHTML = '<div class="lab-bar"><span class="lab-title"></span><span class="lab-acts">'
+        + '<button class="lab-exp" type="button">收起</button><a target="_blank" rel="noreferrer">新窗口 ↗</a></span></div><div class="lab-view"><iframe></iframe></div>';
+      card.querySelector('.lab-title').textContent = '实验：' + a.textContent.trim();
+      card.querySelector('.lab-acts a').href = href;
+      card.querySelector('.lab-exp').addEventListener('click', collapse);
+      card.querySelector('iframe').src = src;
+      document.body.append(card);
+      ro && ro.observe(card.querySelector('.lab-view'));
+      expand(card);
+    });
+  });
+  addEventListener('keydown', e => { if (e.key === 'Escape') collapse(); });
+  addEventListener('message', e => { if (e.data === 'qm-lab-close') collapse(); });
+})();
+document.querySelectorAll('figure.code .copy').forEach(b => b.addEventListener('click', () => {
+  const code = b.closest('figure').querySelector('code').innerText.replace(/^\$ /gm, '');
+  navigator.clipboard.writeText(code).then(() => { b.textContent = '已复制'; setTimeout(() => b.textContent = '复制', 1200); });
+}));
+// 滚动高亮：右栏目录和浮动面板里指向同一小节的条目一起亮起
+const links = [...document.querySelectorAll('.toc a')];
+const map = new Map(), all = [];
+const track = a => { const k = decodeURIComponent(a.getAttribute('href').slice(1)); all.push(a); if (!map.has(k)) map.set(k, []); map.get(k).push(a); };
+links.forEach(track);
+let onMark = null;
+const mark = id => { all.forEach(a => a.classList.remove('on')); (map.get(id) || []).forEach(a => a.classList.add('on')); if (onMark) onMark(id); };
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) mark(e.target.id); }), { rootMargin: '-80px 0px -70% 0px' });
+document.querySelectorAll('.prose h2[id], .prose h3[id]').forEach(h => io.observe(h));
+document.getElementById('themeBtn').addEventListener('click', () => {
+  const d = document.documentElement, dark = d.dataset.theme !== 'dark';
+  if (dark) d.dataset.theme = 'dark'; else delete d.dataset.theme;
+  try { localStorage.setItem('qm-theme', dark ? 'dark' : 'light'); } catch (e) {}
+});
+// 左栏章节分组：展开/收起状态记在浏览器里；当前章节总是展开
+(() => {
+  let st = {}; try { st = JSON.parse(localStorage.getItem('qm-nav') || '{}'); } catch (e) {}
+  document.querySelectorAll('.nav-group').forEach(d => {
+    const g = d.dataset.g, cur = !!d.querySelector('a.active');
+    if (!cur && g in st) d.open = st[g];
+    d.addEventListener('toggle', () => { st[g] = d.open; try { localStorage.setItem('qm-nav', JSON.stringify(st)); } catch (e) {} });
+  });
+})();
+// 左栏本页标题树：点箭头展开或收起；滚动时高亮当前小节，并自动展开它所在的二级标题
+(() => {
+  const tree = document.querySelector('.ptree'); if (!tree) return;
+  tree.querySelectorAll('.ptog:not(.none)').forEach(b => b.addEventListener('click', e => { e.preventDefault(); b.closest('.p2').classList.toggle('open'); }));
+  const links = [...tree.querySelectorAll('a[data-h]')];
+  const byId = new Map(links.map(a => [a.dataset.h, a]));
+  let auto = null;
+  const mark = id => {
+    const a = byId.get(id); if (!a) return;
+    links.forEach(x => x.classList.toggle('on', x === a));
+    const sec = a.closest('.p2');
+    if (sec && sec.classList.contains('has') && !sec.classList.contains('open')) {
+      if (auto && auto !== sec) auto.classList.remove('open');
+      sec.classList.add('open'); auto = sec;
+    }
+  };
+  const hs = [...document.querySelectorAll('.prose h2[id], .prose h3[id]')];
+  const io2 = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) mark(e.target.id); }), { rootMargin: '-80px 0px -70% 0px' });
+  hs.forEach(h => io2.observe(h));
+})();
+// 目录栏开关：宽屏收起/展开整栏并记住状态；窄屏作为抽屉弹出
+(() => {
+  const btn = document.getElementById('menuBtn'), side = document.getElementById('sidebar');
+  const narrow = () => matchMedia('(max-width:900px)').matches;
+  try { if (localStorage.getItem('qm-side') === 'off') document.body.classList.add('side-off'); } catch (e) {}
+  const label = () => {
+    const shown = narrow() ? side.classList.contains('open') : !document.body.classList.contains('side-off');
+    const t = shown ? '收起目录' : '展开目录';
+    btn.title = t; btn.setAttribute('aria-label', t);
+  };
+  btn.addEventListener('click', () => {
+    if (narrow()) {
+      document.body.classList.toggle('drawer-open', side.classList.toggle('open'));
+    } else {
+      const off = document.body.classList.toggle('side-off');
+      try { localStorage.setItem('qm-side', off ? 'off' : 'on'); } catch (e) {}
+    }
+    label();
+  });
+  addEventListener('resize', label);
+  label();
+})();
+// 层次（本页大纲）：按钮放在左上角目录开关旁边，只在左栏收起时出现；点开后占住左侧一栏并一直显示，
+// 展开目录树时收起。列表从右栏 .toc 克隆，接上同一套滚动高亮
+(() => {
+  const src = document.querySelector('.toc ul');
+  const menuBtn = document.getElementById('menuBtn');
+  if (!src || !src.querySelector('a') || !menuBtn) return;
+  const btn = document.createElement('button');
+  btn.type = 'button'; btn.id = 'outlineBtn'; btn.className = 'outline-fab';
+  btn.title = '本页内容'; btn.setAttribute('aria-label', '本页内容'); btn.setAttribute('aria-expanded', 'false'); btn.setAttribute('aria-controls', 'outlinePanel');
+  btn.innerHTML = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><circle cx="3" cy="4" r=".9" fill="currentColor" stroke="none"/><line x1="5.5" y1="4" x2="13.5" y2="4"/><circle cx="5" cy="8" r=".9" fill="currentColor" stroke="none"/><line x1="7.5" y1="8" x2="13.5" y2="8"/><circle cx="7" cy="12" r=".9" fill="currentColor" stroke="none"/><line x1="9.5" y1="12" x2="13.5" y2="12"/></svg>';
+  const panel = document.createElement('nav');
+  panel.id = 'outlinePanel'; panel.className = 'outline-panel'; panel.hidden = true; panel.setAttribute('aria-label', '本页内容');
+  const head = document.createElement('div'); head.className = 'outline-h'; head.textContent = '本页内容';
+  panel.append(head, src.cloneNode(true));
+  menuBtn.after(btn);
+  document.body.append(panel);
+  const links = [...panel.querySelectorAll('a')];
+  links.forEach(track);
+  // 让当前小节的条目留在面板可见范围内（只滚动面板，不动页面）
+  const reveal = () => {
+    const on = panel.querySelector('a.on'); if (!on) return;
+    const top = on.offsetTop, bot = top + on.offsetHeight;
+    if (top < panel.scrollTop + 4) panel.scrollTop = Math.max(0, top - 4);
+    else if (bot > panel.scrollTop + panel.clientHeight - 4) panel.scrollTop = bot - panel.clientHeight + 4;
+  };
+  const set = open => {
+    panel.hidden = !open;
+    document.body.classList.toggle('outline-open', open);
+    btn.classList.toggle('on', open); btn.setAttribute('aria-expanded', String(open));
+    if (!open) return;
+    const cur = document.querySelector('.toc a.on');
+    if (cur) { const h = cur.getAttribute('href'); links.forEach(a => a.classList.toggle('on', a.getAttribute('href') === h)); }
+    else if (!panel.querySelector('a.on')) links[0].classList.add('on'); // 还没滚到任何小节：先亮第一项
+    reveal();
+  };
+  onMark = () => { if (!panel.hidden) reveal(); };
+  // 按钮常显：点一下，左边就是本页大纲。目录树开着时先收起目录树再显示大纲；再点一次收起大纲。
+  btn.addEventListener('click', () => {
+    if (!panel.hidden) { set(false); return; }
+    const side = document.getElementById('sidebar');
+    const drawerOpen = matchMedia('(max-width:900px)').matches && side.classList.contains('open');
+    if (drawerOpen || !document.body.classList.contains('side-off')) menuBtn.click();
+    set(true);
+  });
+  // 展开目录树时收起层次面板；点面板里的条目只跳转，不收起
+  menuBtn.addEventListener('click', () => set(false));
+})();
+// 阅读进度条：页面顶部一条细线，按滚动进度变长
+(() => {
+  const bar = document.createElement('div'); bar.className = 'progress'; bar.setAttribute('aria-hidden', 'true');
+  document.body.append(bar);
+  const upd = () => {
+    const max = document.documentElement.scrollHeight - innerHeight;
+    bar.style.width = (max > 0 ? Math.min(1, Math.max(0, scrollY / max)) : 0) * 100 + '%';
+  };
+  addEventListener('scroll', upd, { passive: true });
+  addEventListener('resize', upd);
+  upd();
+})();
+</script>
+</body>
+</html>

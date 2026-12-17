@@ -1,0 +1,274 @@
+/* QIMING 教程页样式：参照 cs336.wiki 的版式（浅色、左侧整栏目录、顶部面包屑、右侧本页目录、上下章翻页） */
+:root{
+  --bg:#fff;--surface:#f7f8fa;--surface-2:#f0f2f6;
+  --ink:#202735;--ink-2:#454d5b;--muted:#6d7583;--faint:#9299a5;--line:#e6e9ed;
+  --accent:#b8611f;--accent-soft:#fbefe4;
+  --code-bg:#f3f4f6;--pre-bg:#f7f8fa;
+  --ok:#2f8a4a;--bad:#c4402f;
+  --sans:Inter,-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei",sans-serif;
+  --serif:Georgia,"Songti SC","Noto Serif CJK SC",serif;
+  --mono:"SFMono-Regular","JetBrains Mono",Consolas,"Liberation Mono","Noto Sans Mono CJK SC",monospace;
+  --side-w:274px;--top-h:67px;
+  color-scheme:light;
+}
+:root[data-theme=dark]{
+  --bg:#171b22;--surface:#1c212b;--surface-2:#242b37;
+  --ink:#e0e5ed;--ink-2:#c3cad6;--muted:#a0aabb;--faint:#7d899d;--line:#303947;
+  --accent:#f0a865;--accent-soft:#3a2c20;
+  --code-bg:#252d39;--pre-bg:#1c212b;
+  --ok:#7fcf8f;--bad:#f08a7a;
+  color-scheme:dark;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-padding-top:calc(var(--top-h) + 20px)}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+
+/* ---------------- 左栏 ---------------- */
+.sidebar{position:fixed;inset:0 auto 0 0;width:var(--side-w);background:var(--surface);border-right:1px solid var(--line);
+  padding:31px 21px 20px;display:flex;flex-direction:column;z-index:30}
+.brand{display:flex;align-items:center;gap:13px;padding:0 9px;color:var(--ink);text-decoration:none!important}
+.brand svg{width:34px;height:22px;flex:none}
+.brand b{display:block;font-family:var(--mono);font-size:17px;letter-spacing:2.6px;font-weight:650}
+.brand small{display:block;font-size:11px;color:var(--muted);margin-top:3px;letter-spacing:.3px}
+.side-ver{display:flex;align-items:center;gap:7px;margin:22px 9px 24px;font-size:11px;color:var(--muted)}
+.side-ver i{width:6px;height:6px;border-radius:50%;background:#58a06a}
+.sidebar nav{flex:1;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--line) transparent;padding:0 3px}
+.nav-group{margin-bottom:6px}
+.nav-group[open]{margin-bottom:14px}
+.nav-group summary{list-style:none;display:flex;align-items:center;font-size:12px;font-weight:650;color:var(--ink);padding:8px 9px;border-radius:4px;cursor:pointer;user-select:none}
+.nav-group summary::-webkit-details-marker{display:none}
+.nav-group summary:hover{background:var(--surface-2)}
+.nav-group summary>span{font-family:var(--mono);font-size:10px;color:var(--faint);font-weight:400;margin-right:10px}
+.nav-group .chev{margin-left:auto;width:6px;height:6px;border-right:1.5px solid var(--faint);border-bottom:1.5px solid var(--faint);transform:rotate(-45deg);transition:transform .15s}
+.nav-group[open] .chev{transform:rotate(45deg)}
+.sidebar nav a,.sidebar nav .todo{display:flex;align-items:baseline;gap:10px;font-size:12.5px;line-height:1.45;padding:8px 9px;border-radius:4px;color:var(--muted)}
+.sidebar nav a:hover{background:var(--surface-2);color:var(--ink);text-decoration:none}
+.sidebar nav a.active{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.sidebar nav .todo{color:var(--faint);cursor:default}
+.sidebar nav em{font-style:normal;font-family:var(--mono);font-size:10px;color:var(--faint);min-width:24px}
+.sidebar nav a.active em{color:var(--accent)}
+.ptree,.ptree3{list-style:none;margin:0;padding:0}
+.ptree{margin:2px 0 8px 18px;border-left:1px solid var(--line)}
+.ptree .prow{display:flex;align-items:flex-start}
+.ptree .ptog{flex:none;width:16px;height:22px;margin:4px 0 0 2px;background:none;border:0;cursor:pointer;position:relative}
+.ptree .ptog::before{content:"";position:absolute;left:5px;top:8px;width:5px;height:5px;border-right:1.4px solid var(--faint);border-bottom:1.4px solid var(--faint);transform:rotate(-45deg);transition:transform .15s}
+.ptree .p2.open>.prow .ptog::before{transform:rotate(45deg);top:6px}
+.ptree .ptog.none{cursor:default}
+.ptree .ptog.none::before{display:none}
+.sidebar nav .ptree a{display:block;flex:1;padding:4px 8px 4px 2px;font-size:12px;line-height:1.5;color:var(--muted);border-radius:4px}
+.sidebar nav .ptree a:hover{background:var(--surface-2);color:var(--ink)}
+.sidebar nav .ptree a.on{color:var(--accent);font-weight:600}
+.ptree3{display:none;margin-left:18px}
+.ptree .p2.open>.ptree3{display:block}
+.sidebar nav .ptree3 a{font-size:11.5px;padding:3px 8px}
+.side-foot{border-top:1px solid var(--line);margin-top:12px;padding:16px 11px 0}
+.side-foot a{display:block;font-size:11px;color:var(--muted);margin:6px 0}
+.side-foot p{font-size:10px;color:var(--faint);margin-top:10px}
+
+/* ---------------- 顶栏 ---------------- */
+.topbar{position:fixed;top:0;left:var(--side-w);right:0;height:var(--top-h);z-index:20;display:flex;align-items:center;justify-content:space-between;
+  padding:0 54px 0 46px;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.crumb{display:flex;align-items:center;font-size:11.5px;color:var(--muted)}
+.crumb a{color:var(--muted)}
+.crumb i{font-style:normal;color:var(--faint);margin:0 12px}
+.top-actions{display:flex;align-items:center;gap:26px;font-size:11.5px}
+.top-actions a,.top-actions button{color:var(--muted);background:none;border:0;font:inherit;cursor:pointer;display:flex;align-items:center;gap:7px}
+.top-actions a:hover,.top-actions button:hover{color:var(--ink);text-decoration:none}
+.theme-dot{width:13px;height:13px;border-radius:50%;border:1.5px solid currentColor;background:linear-gradient(90deg,currentColor 50%,transparent 50%)}
+.menu-btn{display:flex;align-items:center;justify-content:center;width:28px;height:28px;background:none;border:1px solid var(--line);border-radius:5px;color:var(--muted);margin-right:14px;cursor:pointer;transition:color .15s,border-color .15s}
+.menu-btn:hover{color:var(--ink);border-color:var(--faint)}
+.menu-btn svg{width:16px;height:16px;transition:transform .2s}
+/* « 表示收起，» 表示展开：目录收起时把箭头翻过来 */
+body.side-off .menu-btn svg{transform:rotate(180deg)}
+/* 桌面端收起整个左栏 */
+.sidebar,.topbar,.shell,.footer{transition:transform .2s,left .2s,margin-left .2s}
+body.side-off .sidebar{transform:translateX(-100%)}
+body.side-off .topbar{left:0}
+body.side-off .shell,body.side-off .footer{margin-left:0}
+body.side-off .page{max-width:1440px;grid-template-columns:minmax(0,1fr);margin:0 auto;padding-left:64px;padding-right:64px}
+
+/* ---------------- 主体 ---------------- */
+.shell{margin-left:var(--side-w);padding-top:var(--top-h)}
+.page{display:grid;grid-template-columns:minmax(0,740px);justify-content:center;gap:54px;max-width:1080px;padding:50px 54px 80px 61px}
+.eyebrow{font-size:10px;letter-spacing:1.9px;font-weight:650;color:var(--muted);text-transform:uppercase}
+.eyebrow i{font-style:normal;color:var(--faint);margin:0 10px}
+.eyebrow b{color:var(--accent);font-weight:650}
+.page h1{font-size:34px;line-height:1.45;letter-spacing:-1px;font-weight:650;margin:14px 0 18px}
+.meta-row{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--muted);padding-bottom:22px;border-bottom:1px solid var(--line)}
+.meta-row span+span::before{content:"·";margin:0 7px;color:var(--faint)}
+
+/* ---------------- 正文 ---------------- */
+.prose{font-size:16px;line-height:1.95;color:var(--ink)}
+.prose h2{font-size:21px;line-height:1.5;font-weight:650;margin:46px 0 14px;letter-spacing:-.3px;position:relative}
+.prose h2 .h-sub{font-weight:400;color:var(--muted);font-size:15px;margin-left:12px}
+.prose h3{font-size:17px;font-weight:650;margin:34px 0 10px;position:relative}
+.prose .anchor{position:absolute;left:-20px;color:var(--faint);opacity:0;font-weight:400}
+.prose h2:hover .anchor,.prose h3:hover .anchor{opacity:1;text-decoration:none}
+.prose p{margin:14px 0}
+.prose strong{font-weight:650}
+.prose em{font-style:normal}
+.prose strong em,.prose em strong{color:var(--accent)}
+.prose ul,.prose ol{margin:14px 0;padding-left:1.6em}
+.prose li{margin:7px 0}
+.prose li::marker{color:var(--faint)}
+.prose hr{border:0;border-top:1px solid var(--line);margin:44px 0}
+.prose :not(pre)>code{font-family:var(--mono);font-size:.84em;color:var(--accent);background:var(--code-bg);padding:2px 4px;border-radius:3px;margin:0 2px;overflow-wrap:anywhere}
+.prose p.ref{font-size:12px;color:var(--muted);margin-top:20px}
+.prose p.ref::before{content:"参考";font-size:10px;letter-spacing:1px;color:var(--faint);border:1px solid var(--line);border-radius:3px;padding:1px 5px;margin-right:8px}
+.prose p.ref strong,.prose p.ref em{color:var(--ink-2);font-weight:600}
+.prose p.aside{font-size:13px;color:var(--muted)}
+.prose table{border-collapse:collapse;margin:20px 0;font-size:13px;width:100%}
+.prose th,.prose td{border:1px solid var(--line);padding:7px 10px;text-align:left}
+.prose th{background:var(--surface);font-weight:600}
+.prose tr.tcap th{text-align:center;font-weight:700}
+
+/* 提示块：左侧竖线 + 浅底，和 cs336.wiki 的「关于这个版本」「练习」框一致 */
+.callout{margin:24px 0;padding:16px 20px;border-left:2px solid var(--line);font-size:14px;line-height:1.85;color:var(--ink-2)}
+.callout p{margin:4px 0}
+.callout.meta{border-left:3px solid var(--accent);background:var(--surface);border-radius:0 6px 6px 0}
+.callout.meta strong{color:var(--ink)}
+.callout.source{border-left-color:#83b6bd;background:#eef6f7;border-radius:0 6px 6px 0}
+:root[data-theme=dark] .callout.source{background:#202f34}
+
+/* 插图 */
+.prose figure.fig{margin:26px 0 30px;text-align:center}
+.prose figure.fig img{max-width:100%;height:auto;border:1px solid var(--line);border-radius:6px;background:#fff}
+.prose figure.fig figcaption{margin-top:10px;font-size:13px;line-height:1.7;color:var(--muted);text-align:center}
+
+/* 代码块 */
+figure.code{position:relative;margin:20px 0;border:1px solid var(--line);border-radius:5px;background:var(--pre-bg)}
+figure.code figcaption{position:absolute;top:0;right:0;display:flex;gap:10px;align-items:center;padding:6px 10px;font-size:10px;color:var(--faint);font-family:var(--mono);letter-spacing:.5px}
+figure.code .copy{background:none;border:0;font:inherit;color:var(--faint);cursor:pointer;opacity:0;transition:opacity .15s}
+figure.code:hover .copy{opacity:1}
+figure.code .copy:hover{color:var(--ink)}
+figure.code pre{margin:0;padding:16px 18px;overflow-x:auto}
+figure.code code{font-family:var(--mono);font-size:12.5px;line-height:1.8;color:var(--ink);white-space:pre}
+figure.code.term .prompt{color:var(--faint);user-select:none}
+figure.code.out code{color:var(--ink-2)}
+figure.code.plain code{color:var(--ink)}
+.prose a.lab-link::after{content:" ↗";font-size:.8em}
+.o-ok{color:var(--ok)}
+.o-bad{color:var(--bad)}
+.o-exp{color:var(--ok)}
+.o-act{color:var(--bad)}
+b.o-ok,b.o-bad{font-weight:700}
+.hl-op{color:#a3501a}
+.hl-reg{color:#3158a2}
+.hl-num{color:#7a3fb0}
+.hl-lbl{color:#a3501a}
+.hl-cmt{color:var(--faint)}
+.hljs-keyword,.hljs-built_in{color:#a3501a}
+.hljs-type{color:#8a6100}
+.hljs-number{color:#7a3fb0}
+.hljs-string{color:#2f7a3f}
+.hljs-comment{color:var(--faint)}
+.hljs-meta,.hljs-variable,.hljs-attr{color:#3158a2}
+:root[data-theme=dark] .hl-op,:root[data-theme=dark] .hl-lbl,:root[data-theme=dark] .hljs-keyword,:root[data-theme=dark] .hljs-built_in{color:#f0a865}
+:root[data-theme=dark] .hl-reg,:root[data-theme=dark] .hljs-meta,:root[data-theme=dark] .hljs-variable{color:#9ab9f4}
+:root[data-theme=dark] .hl-num,:root[data-theme=dark] .hljs-number{color:#c7a3f0}
+:root[data-theme=dark] .hljs-type{color:#e5c07b}
+
+/* 翻页 */
+.pager{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:56px;padding-top:34px;border-top:1px solid var(--line)}
+.pager a,.pager span{display:block;padding:18px;border:1px solid var(--line);border-radius:5px;color:var(--ink)}
+.pager a:hover{border-color:var(--accent);text-decoration:none}
+.pager span{color:var(--faint);border-style:dashed}
+.pager small{display:block;font-size:10px;color:var(--muted);margin-bottom:10px}
+.pager strong{font-size:13px;font-weight:550}
+.pager .next{text-align:right}
+
+/* ---------------- 右栏：本页目录 ---------------- */
+.toc{position:sticky;top:calc(var(--top-h) + 50px);align-self:start;border-left:1px solid var(--line);padding-left:18px;max-height:calc(100vh - var(--top-h) - 80px);overflow:auto}
+.toc-h{font-size:11.5px;font-weight:650;color:var(--ink);margin-bottom:16px}
+.toc ul{list-style:none}
+.toc li a{display:block;font-size:10.5px;line-height:1.5;color:var(--muted);padding:5px 0}
+.toc li.d3 a{padding-left:10px}
+.toc li a:hover{color:var(--ink);text-decoration:none}
+.toc li a.on{color:var(--accent)}
+.toc-note{margin-top:18px;padding-top:18px;border-top:1px solid var(--line);font-size:10px;line-height:1.9;color:var(--faint)}
+
+/* ---------------- 层次：本页大纲（按钮在左上角目录开关旁，只在左栏收起时出现；点开后占住左侧一栏） ---------------- */
+body{--ol-w:240px}
+.outline-fab,.outline-panel{--ol-ink:#646a73;--ol-hover:#f2f3f5;--ol-on-bg:#e1eaff;--ol-on-ink:#3370ff;--ol-head:#8f959e}
+:root[data-theme=dark] .outline-fab,:root[data-theme=dark] .outline-panel{--ol-ink:#a6aeb8;--ol-hover:#2b3038;--ol-on-bg:#24345c;--ol-on-ink:#7da6ff;--ol-head:#8a9099}
+.outline-fab{display:flex;align-items:center;justify-content:center;width:28px;height:28px;margin-right:14px;background:none;border:1px solid var(--line);border-radius:5px;
+  color:var(--muted);cursor:pointer;transition:color .15s,border-color .15s,background .15s}
+.outline-fab:hover{color:var(--ink);border-color:var(--faint)}
+.outline-fab.on{color:var(--ol-on-ink);background:var(--ol-on-bg);border-color:var(--ol-on-bg)}
+.outline-fab svg{width:16px;height:16px;display:block}
+.outline-panel{position:fixed;top:var(--top-h);left:0;bottom:0;z-index:19;width:var(--ol-w);overflow-y:auto;scrollbar-width:thin;
+  padding:10px 8px 24px;background:var(--surface);border-right:1px solid var(--line)}
+.outline-panel[hidden]{display:none}
+.outline-h{padding:6px 12px 8px;font-size:11.5px;line-height:1.5;color:var(--ol-head)}
+.outline-panel ul{list-style:none}
+.outline-panel a{display:block;font-size:13px;line-height:1.5;color:var(--ol-ink);padding:6px 12px;border-radius:6px;overflow-wrap:anywhere}
+.outline-panel li.d3 a{padding-left:28px}
+.outline-panel a:hover{background:var(--ol-hover);color:var(--ol-ink);text-decoration:none}
+.outline-panel a.on{background:var(--ol-on-bg);color:var(--ol-on-ink);font-weight:500}
+/* 按钮常显：点一下，左边就是本页大纲（目录树开着时先收起目录树） */
+body.side-off.outline-open .topbar{left:var(--ol-w)}
+body.side-off.outline-open .shell,body.side-off.outline-open .footer{margin-left:var(--ol-w)}
+/* 面板打开时左边已经有一份本页大纲：右栏那份收起来，网格改单列（否则隐藏后第二列的空轨道还占 190px，正文被挤窄、右边空一块）；
+   正文列上限 900px 并水平居中，可用宽度不到 900px（平板、窄屏）时 width:100% 照常铺满 */
+/* 右侧"本页内容"栏取消：本页大纲统一由左侧层次面板提供 */
+.toc{display:none}
+body.side-off .page>main{max-width:900px;margin:0 auto}
+/* 阅读进度条：页面顶部一条细线 */
+.progress{position:fixed;top:0;left:0;z-index:30;height:3px;width:0;background:var(--accent);pointer-events:none}
+
+.footer{margin-left:var(--side-w);border-top:1px solid var(--line);padding:26px 48px;display:flex;justify-content:space-between;font-size:10px;color:var(--faint)}
+.footer a{color:var(--muted)}
+
+/* ---------------- 窄屏 ---------------- */
+@media(max-width:1180px){
+  .page{grid-template-columns:minmax(0,740px);padding-right:40px}
+  /* 右栏隐藏后，第二列的空轨道还占着 190px 加间距，左栏收起时正文被挤窄、右边空一大块：改成单列铺满 */
+  body.side-off .page{grid-template-columns:minmax(0,1fr)}
+  .toc{display:none}
+}
+@media(max-width:900px){
+  .sidebar{transform:translateX(-100%);transition:transform .2s;width:295px}
+  .sidebar.open,body.side-off .sidebar.open{transform:none;box-shadow:0 18px 90px #11182725}
+  .menu-btn svg,body.side-off .menu-btn svg{transform:rotate(180deg)}
+  body.drawer-open .menu-btn svg,body.side-off.drawer-open .menu-btn svg{transform:none}
+  .topbar,.shell,.footer{left:0;margin-left:0}
+  .topbar{padding:0 18px}
+  .top-actions a{display:none}
+  .page{padding:32px 20px 60px}
+  .page h1{font-size:28px}
+  .prose{font-size:15.5px}
+  .prose .anchor{display:none}
+  .pager{gap:12px}
+  .footer{padding:20px;flex-direction:column;gap:8px}
+  /* 窄屏：左栏是抽屉，抽屉没打开就算收起；抽屉打开时按钮让位。层次面板当抽屉用，不挤正文 */
+  .outline-fab{display:flex}
+  body.drawer-open .outline-fab{display:none}
+  .outline-panel{width:min(280px,82vw);box-shadow:0 18px 90px #11182725}
+  body.side-off.outline-open .topbar{left:0}
+  body.side-off.outline-open .shell,body.side-off.outline-open .footer{margin-left:0}
+}
+
+/* ---------------- 实验台卡片：正文内嵌，可展开到全屏 ---------------- */
+.lab-card{margin:26px 0 30px;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--surface)}
+.lab-bar{display:flex;align-items:center;gap:12px;height:40px;padding:0 10px 0 16px;border-bottom:1px solid var(--line);font-size:13px}
+.lab-title{font-weight:600;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lab-acts{margin-left:auto;display:flex;align-items:center;gap:6px;flex:none}
+.lab-acts button,.lab-acts a{font:inherit;font-size:12.5px;line-height:26px;padding:0 10px;border-radius:5px;border:1px solid var(--line);
+  background:var(--bg);color:var(--ink-2);cursor:pointer;text-decoration:none}
+.lab-acts button:hover,.lab-acts a:hover{border-color:var(--accent);color:var(--accent);text-decoration:none}
+/* 未展开：iframe 按设计尺寸（--lab-w × --lab-h，保证实验台是三栏布局）渲染，再整体等比缩小到卡片宽度。
+   缩放比 --lab-s = 卡片宽 / --lab-w，由 docs_template.html 里的脚本按卡片实际宽度计算；默认值对应 740px 正文宽 */
+.lab-card{--lab-w:1280px;--lab-h:690px;--lab-s:.578}
+.lab-view{position:relative;overflow:hidden;height:calc(var(--lab-h) * var(--lab-s));background:#f5f6f8}
+.lab-view iframe{position:absolute;left:0;top:0;display:block;width:var(--lab-w);height:var(--lab-h);border:0;background:#f5f6f8;
+  transform:scale(var(--lab-s));transform-origin:0 0}
+/* 全屏：盖住整页，iframe 占满标题栏以下的空间，不受卡片的 --lab-h/--lab-s 影响。
+   视口宽 >= --lab-w 时 --lab-fs=1，按实际尺寸铺满；更窄时按 --lab-w 渲染（保持三栏）再等比缩小到视口宽，
+   iframe 高度相应放大到 100%/--lab-fs，缩小后正好铺满，内容在 iframe 内滚动。--lab-fs 由脚本计算 */
+.lab-card.lab-full{--lab-fs:1;position:fixed;inset:0;z-index:60;margin:0;border:0;border-radius:0;display:flex;flex-direction:column}
+.lab-card.lab-full .lab-view{flex:1;height:auto}
+.lab-card.lab-full .lab-view iframe{width:calc(100% / var(--lab-fs));height:calc(100% / var(--lab-fs));transform:scale(var(--lab-fs))}
+html.lab-lock,html.lab-lock body{overflow:hidden}
+.prose a.lab-link::after{content:" ⤢";font-size:.85em}

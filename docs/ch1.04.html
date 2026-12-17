@@ -1,0 +1,862 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1.04 分支预测 · QIMING 教程</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230c0b0a'/%3E%3Ccircle cx='16' cy='12' r='4' fill='%23e07a2b'/%3E%3Cline x1='6' y1='20' x2='26' y2='20' stroke='%23f4f1ea' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
+<script>try{if(localStorage.getItem('qm-theme')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}</script>
+<link rel="stylesheet" href="docs.css">
+</head>
+<body>
+
+<aside class="sidebar" id="sidebar">
+  <a class="brand" href="../index.html" aria-label="QIMING 首页">
+    <svg viewBox="0 0 38 22" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="19" cy="8.5" r="4" fill="#e07a2b"/>
+      <line x1="2" y1="16.5" x2="36" y2="16.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <span><b>QIMING</b><small>从零手搓 RISC-V SoC</small></span>
+  </a>
+  <div class="side-ver"><i></i>教程草稿 · 未发布</div>
+  <nav><details class="nav-group" data-g="00"><summary><span>00</span>环境与方法<i class="chev"></i></summary><span class="todo"><em>0</em>开发环境</span></details><details class="nav-group" data-g="01" open><summary><span>01</span>CPU<i class="chev"></i></summary><a href="ch1.00.html"><em>1.00</em>CPU 设计基础</a><a href="ch1.00b.html"><em>1.00b</em>CPU 设计方法</a><a href="ch1.01.html"><em>1.01</em>七级流水线骨架</a><span class="todo"><em>1.02</em>CSR、异常、中断与性能计数器</span><span class="todo"><em>1.03</em>M 扩展：乘除法</span><a href="ch1.04.html" class="active"><em>1.04</em>分支预测</a><ul class="ptree"><li class="p2 has" data-sec="为什么需要分支预测"><div class="prow"><button class="ptog" type="button" aria-label="展开或收起"></button><a href="#为什么需要分支预测" data-h="为什么需要分支预测">为什么需要分支预测</a></div><ul class="ptree3"><li><a href="#控制冒险" data-h="控制冒险">控制冒险</a></li><li><a href="#七级流水线上的损失" data-h="七级流水线上的损失">七级流水线上的损失</a></li><li><a href="#ch1.03的实测" data-h="ch1.03的实测">ch1.03的实测</a></li><li><a href="#完美分支预测的收益" data-h="完美分支预测的收益">完美分支预测的收益</a></li></ul></li><li class="p2 has" data-sec="分支预测方案"><div class="prow"><button class="ptog" type="button" aria-label="展开或收起"></button><a href="#分支预测方案" data-h="分支预测方案">分支预测方案</a></div><ul class="ptree3"><li><a href="#静态预测" data-h="静态预测">静态预测</a></li><li><a href="#动态预测" data-h="动态预测">动态预测</a></li></ul></li><li class="p2 has" data-sec="预测器的选择"><div class="prow"><button class="ptog" type="button" aria-label="展开或收起"></button><a href="#预测器的选择" data-h="预测器的选择">预测器的选择</a></div><ul class="ptree3"><li><a href="#评估工具与指标" data-h="评估工具与指标">评估工具与指标</a></li><li><a href="#预测器类型" data-h="预测器类型">预测器类型</a></li><li><a href="#表的规模" data-h="表的规模">表的规模</a></li></ul></li><li class="p2 has" data-sec="流水线中的预测器"><div class="prow"><button class="ptog" type="button" aria-label="展开或收起"></button><a href="#流水线中的预测器" data-h="流水线中的预测器">流水线中的预测器</a></div><ul class="ptree3"><li><a href="#预测时机" data-h="预测时机">预测时机</a></li><li><a href="#取指宽度" data-h="取指宽度">取指宽度</a></li><li><a href="#id级回退" data-h="id级回退">ID级回退</a></li><li><a href="#表的更新" data-h="表的更新">表的更新</a></li><li><a href="#最终配置" data-h="最终配置">最终配置</a></li></ul></li><li class="p2 has" data-sec="rtl实现"><div class="prow"><button class="ptog" type="button" aria-label="展开或收起"></button><a href="#rtl实现" data-h="rtl实现">RTL实现</a></div><ul class="ptree3"><li><a href="#取指加宽" data-h="取指加宽">取指加宽</a></li><li><a href="#预测器bpu" data-h="预测器bpu">预测器bpu</a></li><li><a href="#id级回退与ex核对" data-h="id级回退与ex核对">ID级回退与EX核对</a></li></ul></li><li class="p2 has" data-sec="时序收敛"><div class="prow"><button class="ptog" type="button" aria-label="展开或收起"></button><a href="#时序收敛" data-h="时序收敛">时序收敛</a></div><ul class="ptree3"><li><a href="#串行化的并行判断" data-h="串行化的并行判断">串行化的并行判断</a></li><li><a href="#大扇出使能上的控制位与记账逻辑" data-h="大扇出使能上的控制位与记账逻辑">大扇出使能上的控制位与记账逻辑</a></li><li><a href="#lutram推断" data-h="lutram推断">LUTRAM推断</a></li><li><a href="#未采用的方案" data-h="未采用的方案">未采用的方案</a></li><li><a href="#btb相联度" data-h="btb相联度">BTB相联度</a></li><li><a href="#遗留路径" data-h="遗留路径">遗留路径</a></li></ul></li><li class="p2" data-sec="本节结果"><div class="prow"><span class="ptog none"></span><a href="#本节结果" data-h="本节结果">本节结果</a></div></li></ul><span class="todo"><em>1.05</em>S/U 特权级与 PMP</span><span class="todo"><em>1.06</em>Sv32 地址转换</span><span class="todo"><em>1.07</em>L1 Cache 与 AXI</span><span class="todo"><em>1.08</em>总线接口 BIU</span><span class="todo"><em>1.09</em>A 扩展：原子指令</span><span class="todo"><em>1.10</em>顺序双发射</span><span class="todo"><em>1.11</em>性能优化</span></details><details class="nav-group" data-g="02"><summary><span>02</span>SoC 集成与外设<i class="chev"></i></summary><span class="todo"><em>2.01</em>最小 SoC 与仿真平台</span><span class="todo"><em>2.02</em>地址映射与 AXI crossbar</span><span class="todo"><em>2.03</em>APB 总线、SYSCON 与 GPIO</span><span class="todo"><em>2.04</em>UART 串口</span><span class="todo"><em>2.05</em>中断：CLINT 与 PLIC</span><span class="todo"><em>2.06</em>跨时钟域与 DDR3</span><span class="todo"><em>2.07</em>SPI：QSPI Flash 与 SD 卡</span></details><details class="nav-group" data-g="03"><summary><span>03</span>Tiny-GPU<i class="chev"></i></summary><span class="todo"><em>3.01</em>SIMT 核与指令集</span><span class="todo"><em>3.02</em>GPU 访存</span><span class="todo"><em>3.03</em>GPU 接入 SoC</span></details><details class="nav-group" data-g="04"><summary><span>04</span>启动 Linux<i class="chev"></i></summary><span class="todo"><em>4.01</em>BootROM</span><span class="todo"><em>4.02</em>OpenSBI 与设备树</span><span class="todo"><em>4.03</em>内核与根文件系统</span><span class="todo"><em>4.04</em>RTL 仿真启动 Linux</span><span class="todo"><em>4.05</em>GPU 驱动与用户程序</span><span class="todo"><em>4.06</em>SD 卡驱动、关机与重启</span></details><details class="nav-group" data-g="05"><summary><span>05</span>固化启动<i class="chev"></i></summary><span class="todo"><em>5.01</em>JTAG 加载</span><span class="todo"><em>5.02</em>从 QSPI Flash 启动</span></details></nav>
+  <div class="side-foot">
+    <a href="../index.html">↗ 项目首页</a>
+    <a href="https://github.com/mingshun-zhou" target="_blank" rel="noreferrer">↗ GitHub</a>
+    <p>Qiming-SoC · Apache-2.0</p>
+  </div>
+</aside>
+
+<header class="topbar">
+  <div class="crumb"><button class="menu-btn" id="menuBtn" type="button" aria-label="收起目录" title="收起目录"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="8.5,4 4.5,8 8.5,12"/><polyline points="12.5,4 8.5,8 12.5,12"/></svg></button><a href="../index.html">QIMING 教程</a><i>/</i>CPU</div>
+  <div class="top-actions">
+    <a href="https://github.com/mingshun-zhou" target="_blank" rel="noreferrer">反馈与讨论</a>
+    <button type="button" id="themeBtn"><span class="theme-dot"></span>阅读外观</button>
+  </div>
+</header>
+
+<div class="shell">
+  <div class="page">
+    <main>
+      <div class="eyebrow">CHAPTER 01<i>/</i><b>1.04</b></div>
+      <h1>1.04 分支预测</h1>
+      <div class="meta-row"><div><span>tag <code>ch1.04</code></span><span>Verilator + Spike</span></div><a href="https://github.com/mingshun-zhou" target="_blank" rel="noreferrer">查看本节代码 ↗</a></div>
+      <article class="prose">
+<h2 id="为什么需要分支预测"><a class="anchor" href="#为什么需要分支预测">#</a>为什么需要分支预测</h2>
+<h3 id="控制冒险"><a class="anchor" href="#控制冒险">#</a>控制冒险</h3>
+<p>取指级每一拍都要给出下一拍的取指地址<code>next_pc</code>。对普通指令，<code>next_pc</code>就是<code>pc+4</code>，取指级自己就能算出来。对改变控制流的指令，下一条从哪里取，取决于两个问题：跳不跳，跳到哪。RISC-V的控制流指令分三类，这两个问题的答案在流水线里出来的时间不同：</p>
+<table>
+<thead>
+<tr>
+<th>类别</th>
+<th>指令</th>
+<th>跳不跳</th>
+<th>跳到哪</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>无条件直接跳转</td>
+<td><code>jal</code></td>
+<td>一定跳</td>
+<td><code>pc+imm</code>，ID译码后就能算出</td>
+</tr>
+<tr>
+<td>条件分支</td>
+<td><code>beq</code>、<code>bne</code>、<code>blt</code>等</td>
+<td>要比较<code>rs1</code>和<code>rs2</code>，在EX确定</td>
+<td><code>pc+imm</code>，ID译码后就能算出</td>
+</tr>
+<tr>
+<td>间接跳转</td>
+<td><code>jalr</code>(含函数返回<code>ret</code>)</td>
+<td>一定跳</td>
+<td><code>rs1+imm</code>，要读寄存器，在EX确定</td>
+</tr>
+</tbody></table>
+<p>三类指令有一个共同点：取指级取到它们的时候，还不知道它们是控制流指令，更不知道跳不跳、跳到哪。最早的<code>jal</code>也要到ID译码以后才知道目标。<strong>控制冒险本质上是取指级必须立刻决定<code>next_pc</code>，而决定<code>next_pc</code>所需的信息要到后面的流水级才算出来。</strong></p>
+<p>在这之前，取指级只能按<code>pc+4</code>顺序往下取。如果这条指令最后真的跳了，顺序取进来的那几条都在错误路径上，要冲刷掉，再从目标重新取指。</p>
+<h3 id="七级流水线上的损失"><a class="anchor" href="#七级流水线上的损失">#</a>七级流水线上的损失</h3>
+<p><a href="ch1.00.html">1.00「控制冒险」</a>在流水线实验台的五级流水线上看过这件事：</p>
+<figure class="fig"><img src="img/ch1.00/branch-ex.svg" alt="图1：控制冒险(同1.00图9)。beq在第4拍的EX级确定跳转，此时I3、I4已经进入流水线，被冲刷(斜线格子)，第5拍从跳转目标L重新取指"><figcaption>图1：控制冒险(同1.00图9)。beq在第4拍的EX级确定跳转，此时I3、I4已经进入流水线，被冲刷(斜线格子)，第5拍从跳转目标L重新取指</figcaption></figure>
+<p>五级流水线在EX确定分支，EX前面有IF、ID两级，所以错误路径上有两条指令，每次跳转丢2拍。在流水线实验台上打开 <a href="../lab/?case=branch">这个实验</a>，六条指令里只有四条提交，一共11拍；把「分支预测」改成「理想」，<a href="../lab/?case=branch&bp=ideal">同一段程序</a> 只用9拍。</p>
+<p>QM2是七级流水线：IF1、IF2、ID、EX、MEM1、MEM2、WB。条件分支跳不跳同样在EX确定，但EX前面有IF1、IF2、ID三级，错误路径上有三条指令，<strong>每次跳转丢3拍</strong>。EX确定以后，纠正请求先寄存进<code>ex_redirect_q</code>，下一拍才冲刷前端、让IF1从目标取指。<code>ex_redirect_q</code>要驱动前端每一级的冲刷和IF1的PC选择，扇出有几百，不能再串在EX的比较逻辑后面。</p>
+<p><code>jal</code>的目标在ID就能算出，可以在ID改道，丢2拍；但ch1.03没有这条路径，三类指令一律在EX纠正，都丢3拍。</p>
+<p>一般地，设控制流指令在第k级确定<code>next_pc</code>，取指在第1级，每次跳转就要丢k-1拍。流水线越深，k越大，损失越大。</p>
+<h3 id="ch1.03的实测"><a class="anchor" href="#ch1.03的实测">#</a>ch1.03的实测</h3>
+<p>放到真实程序上，损失有多大，可以从ch1.02加的Top-Down计数器直接读出来。ch1.03没有分支预测，CoreMark计时区段的CPI是1.469，拆开是：</p>
+<table>
+<thead>
+<tr>
+<th>类别</th>
+<th>每条指令的拍数</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>retiring</td>
+<td>1.000</td>
+<td>指令本身</td>
+</tr>
+<tr>
+<td>br_mispred</td>
+<td>0.300</td>
+<td>跳转后冲刷丢掉的拍</td>
+</tr>
+<tr>
+<td>core_bound</td>
+<td>0.168</td>
+<td>load-use 0.165，乘除法 0.004</td>
+</tr>
+</tbody></table>
+<p>0.300除以3等于0.1，即平均每10条指令就有1条控制流指令真的跳了。这一项占CPI的20%，是ch1.03最大的一项损失。</p>
+<h3 id="完美分支预测的收益"><a class="anchor" href="#完美分支预测的收益">#</a>完美分支预测的收益</h3>
+<p>如果取指级能提前知道每条控制流指令跳不跳、跳到哪，这0.300拍就能全部省掉。在性能模型qmodel里把分支预测器换成完美模型：每条都猜对，猜跳也不丢拍。qmodel用Spike执行指令，按七级流水线的拍位逐拍推算拍数，跑一次CoreMark约1秒。</p>
+<table>
+<thead>
+<tr>
+<th>配置</th>
+<th>CPI</th>
+<th>CoreMark/MHz</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>ch1.03，不预测(RTL实测)</td>
+<td>1.469</td>
+<td>2.355</td>
+</tr>
+<tr>
+<td>完美分支预测(模型)</td>
+<td>1.169</td>
+<td>2.960</td>
+</tr>
+</tbody></table>
+<p>完美分支预测把CPI降低0.300，CoreMark/MHz提高26%。这是分支预测能拿到的上限，后面每种方案都和它比，看拿回了多少。</p>
+<h2 id="分支预测方案"><a class="anchor" href="#分支预测方案">#</a>分支预测方案</h2>
+<p>要省掉这3拍，IF1在控制流指令后面那一拍取指时就得决定从哪里取。这时它刚进IF2，还没有译码，前端只有它的PC。所以分支预测要回答三个问题：这条是不是跳转，跳不跳，跳到哪。各种方案的区别就在于用什么信息回答这三个问题。</p>
+<h3 id="静态预测"><a class="anchor" href="#静态预测">#</a>静态预测</h3>
+<p>不记任何运行历史，按固定规则猜，这叫<strong>静态预测</strong>。</p>
+<ul>
+<li><strong>总是猜不跳</strong>: 按顺序往下取，就是ch1.03现在的做法，损失0.300 CPI；</li>
+<li><strong>BTFN</strong>(backward taken, forward not taken): 向后跳的猜跳，向前跳的猜不跳。循环的回边都是向后跳，所以它对循环有效。但它要看出偏移量的正负，必须先译码，最早只能在ID改道，猜对了也要丢2拍；</li>
+<li><strong>编译器提示</strong>: 有的指令集在分支指令里留一位，由编译器告诉硬件跳的可能性大不大。RISC-V的分支指令没有这一位。</li>
+</ul>
+<h3 id="动态预测"><a class="anchor" href="#动态预测">#</a>动态预测</h3>
+<p>在运行时记住每条分支过去的表现，按历史猜，这叫<strong>动态预测</strong>。它分成三个部件，各回答一个问题。</p>
+<p><strong>是不是跳转、跳到哪</strong>: 用一张按PC查的小表，每项记住「这个地址上有一条跳过的跳转，类型是什么，上次跳到哪」。这叫<strong>分支目标缓冲BTB</strong>(Branch Target Buffer)。取指时查到了，不用译码就知道这是跳转和它的目标。BTB只有几十项，不能存完整的PC，只存一段PC作为标签。别的地址可能碰巧标签相同，被误当成跳转，这叫<strong>别名</strong>(aliasing)。</p>
+<p><strong>跳不跳</strong>: 最简单的是记住上次跳没跳，下次照做。看一个循环：</p>
+<figure class="code"><figcaption><span>RISC-V</span><button class="copy" type="button" aria-label="复制">复制</button></figcaption><pre><code><span class="hl-lbl">loop:</span>
+    <span class="hl-op">addi</span> <span class="hl-reg">a0</span>, <span class="hl-reg">a0</span>, <span class="hl-num">4</span>
+    <span class="hl-op">addi</span> <span class="hl-reg">a2</span>, <span class="hl-reg">a2</span>, -<span class="hl-num">1</span>
+    <span class="hl-op">add</span>  <span class="hl-reg">a4</span>, <span class="hl-reg">a4</span>, <span class="hl-reg">a0</span>
+    <span class="hl-op">bnez</span> <span class="hl-reg">a2</span>, loop        <span class="hl-cmt"># 回边：除了最后一次，每次都跳</span></code></pre></figure>
+<p>循环的最后一次<code>bnez</code>不跳，记成不跳；下次再进这个循环，第一次<code>bnez</code>又猜不跳。一个循环每走一遍，在出口和下次入口各错一次。改成2位计数器，跳一次加1、不跳一次减1，到3和0就不再变，计数器≥2猜跳。循环最后一次不跳，计数器从3降到2，下次进来仍然猜跳，每走一遍只错一次。这叫<strong>2位饱和计数器</strong>。计数器放在哪里、用什么作索引，有几种做法：</p>
+<ul>
+<li><strong>计数器放在BTB表项里</strong>: 只有BTB命中的分支才有计数器；</li>
+<li><strong>bimodal</strong>: 单独一张按PC索引的计数器表，叫<strong>方向表</strong>(BHT)。BTB没命中的分支也能查到计数器；</li>
+<li><strong>gshare</strong>: 用PC和最近几条分支的跳与不跳异或作索引，同一条分支在不同上下文里用不同的计数器，能学到分支之间的关联；</li>
+<li><strong>tournament、TAGE</strong>等: 同时用几种预测器再选一个，或者用多段长度不同的历史。它们猜得更准，存储也要几万位以上，本项目没有考虑。</li>
+</ul>
+<p><strong><code>ret</code>跳到哪</strong>: 函数<code>f</code>从两个地方被调用，<code>ret</code>第一次回到调用点A的下一条，第二次回到B的下一条。BTB记住的是上次的目标，从B调用时就猜错了。返回地址是后进先出的，所以用一个栈：调用时压入返回地址，<code>ret</code>时弹出栈顶作为预测目标。这叫<strong>返回地址栈RAS</strong>(Return Address Stack)。哪些指令算调用、算返回，RISC-V规范有约定：<code>rd</code>是x1或x5的JAL、JALR是调用，<code>rd</code>是x0、<code>rs1</code>是x1或x5的JALR是返回。</p>
+<p>无论哪种方案，猜错了都由EX按真实结果纠正，和ch1.03一样丢3拍。所以<strong>预测器只影响性能，不影响正确性</strong>。</p>
+<h2 id="预测器的选择"><a class="anchor" href="#预测器的选择">#</a>预测器的选择</h2>
+<h3 id="评估工具与指标"><a class="anchor" href="#评估工具与指标">#</a>评估工具与指标</h3>
+<p>比较用两个工具，各管一段：</p>
+<ul>
+<li><strong>bpsim</strong>(<code>tools/bptrace/bpsim</code>): 只模拟预测器。先用Spike跑出程序的分支轨迹，再让不同的预测器配置猜同一份轨迹，数出每种配置猜错多少次，按「EX纠正3拍、ID改道2拍」折算成CPI损失。一种配置几秒钟，适合扫几百种组合；</li>
+<li><strong>qmodel</strong>: 模拟整条流水线，逐拍推算，算出总拍数和Top-Down各项。比bpsim慢，但能反映取指气泡、队列吸收这些和流水线有关的效果，用来确认bpsim选出来的配置，后面还要和RTL逐拍对照。</li>
+</ul>
+<p>比较的指标是三个：分支CPI损失(每条指令因分支丢多少拍)，MPKI(每千条指令猜错几次)，存储位数(LUT和触发器的开销)。负载除了CoreMark，还看dhrystone、qsort等9个程序的均值，防止选出一个只对CoreMark有效的配置。</p>
+<h3 id="预测器类型"><a class="anchor" href="#预测器类型">#</a>预测器类型</h3>
+<p>bpsim扫描了222种组合，横轴是存储位数，纵轴是CoreMark上的分支CPI损失：</p>
+<figure class="fig"><img src="img/ch1.04/bp_scan.png" alt="图2：CoreMark上预测器存储位数与分支CPI损失。点线是静态BTFN，虚线是理想预测"><figcaption>图2：CoreMark上预测器存储位数与分支CPI损失。点线是静态BTFN，虚线是理想预测</figcaption></figure>
+<p>先看几类方案之间的差别：</p>
+<table>
+<thead>
+<tr>
+<th>方案</th>
+<th>存储位</th>
+<th>CoreMark</th>
+<th>dhrystone</th>
+<th>qsort</th>
+<th>9负载均值</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>总是猜不跳(ch1.03，RTL实测)</td>
+<td>0</td>
+<td>0.300</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+</tr>
+<tr>
+<td>静态BTFN</td>
+<td>0</td>
+<td>0.329</td>
+<td>0.378</td>
+<td>0.751</td>
+<td>0.381</td>
+</tr>
+<tr>
+<td>BTB 16项，计数器在表项里 + RAS 4项</td>
+<td>813</td>
+<td>0.070</td>
+<td>0.255</td>
+<td>0.263</td>
+<td>0.128</td>
+</tr>
+<tr>
+<td>BTB 64项 + bimodal 256项 + RAS 4项</td>
+<td>3261</td>
+<td>0.049</td>
+<td>0.110</td>
+<td>0.249</td>
+<td>0.107</td>
+</tr>
+<tr>
+<td>BTB 64项 + gshare 4096项(历史12位) + RAS 4项</td>
+<td>10953</td>
+<td>0.045</td>
+<td>0.102</td>
+<td>0.337</td>
+<td>0.091</td>
+</tr>
+</tbody></table>
+<p>静态BTFN在QM2上比不预测还差，因为它猜对了也要在ID丢2拍。计数器放在16项BTB表项里的结构只有813位，CoreMark上已经降到0.070，但dhrystone是0.255：BTB只有16项，dhrystone的分支多，装不下。bimodal把计数器从BTB里拿出来单独成表，BTB加到64项，各负载都降下来了。gshare的存储是bimodal的3倍，CoreMark只再省0.004，qsort反而从0.249变差到0.337，所以不用gshare。</p>
+<p><strong>动态预测，BTB加bimodal方向表加RAS</strong>，是这几类里最划算的。</p>
+<h3 id="表的规模"><a class="anchor" href="#表的规模">#</a>表的规模</h3>
+<p>方案定了，再在它附近扫每个部件的大小，一次只改一项：</p>
+<table>
+<thead>
+<tr>
+<th>配置</th>
+<th>存储位</th>
+<th>CoreMark</th>
+<th>dhrystone</th>
+<th>qsort</th>
+<th>9负载均值</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>起点: BTB 64、方向表256、RAS 4</strong></td>
+<td>3261</td>
+<td>0.049</td>
+<td>0.110</td>
+<td>0.249</td>
+<td>0.107</td>
+</tr>
+<tr>
+<td>BTB 32项</td>
+<td>1949</td>
+<td>0.053</td>
+<td>0.167</td>
+<td>0.259</td>
+<td>0.116</td>
+</tr>
+<tr>
+<td>BTB 128项</td>
+<td>5885</td>
+<td>0.043</td>
+<td>0.094</td>
+<td>0.248</td>
+<td>0.105</td>
+</tr>
+<tr>
+<td>BTB 64项2路组相联</td>
+<td>3293</td>
+<td>0.043</td>
+<td>0.089</td>
+<td>0.248</td>
+<td>0.103</td>
+</tr>
+<tr>
+<td>方向表1024项</td>
+<td>4797</td>
+<td>0.051</td>
+<td>0.110</td>
+<td>0.249</td>
+<td>0.107</td>
+</tr>
+<tr>
+<td>RAS 2项</td>
+<td>3199</td>
+<td>0.049</td>
+<td>0.112</td>
+<td>0.249</td>
+<td>0.107</td>
+</tr>
+<tr>
+<td>RAS 8项</td>
+<td>3383</td>
+<td>0.049</td>
+<td>0.110</td>
+<td>0.249</td>
+<td>0.107</td>
+</tr>
+</tbody></table>
+<ul>
+<li>BTB从32项加到64项，dhrystone从0.167降到0.110；再翻到128项，存储多80%，CoreMark只再省0.006。取64项。</li>
+<li>方向表加到1024项没有收益，取256项。</li>
+<li>RAS从2项到8项几乎不变，取4项。</li>
+<li>BTB标签取8位：8位与全标签结果相同，降到4位时CoreMark的损失翻倍(0.049 → 0.094)。</li>
+<li>BTB 2路组相联只多32位，CoreMark省0.006，看上去划算。但它要在IF2多比一组标签再选路，约多2级逻辑，能不能放进这一拍要看时序。这一项留到时序收敛以后用实测定，见后面「BTB相联度」。</li>
+</ul>
+<p>选完以后，CoreMark上剩下的损失几乎都是条件分支方向猜错，每千条指令12.2次；BTB目标错只剩每千条0.04次。</p>
+<h2 id="流水线中的预测器"><a class="anchor" href="#流水线中的预测器">#</a>流水线中的预测器</h2>
+<h3 id="预测时机"><a class="anchor" href="#预测时机">#</a>预测时机</h3>
+<p>最直接的做法是在IF1一拍里做完：用取指PC读BTB，比较标签，看方向表跳不跳，选出目标，再选进下一拍的取指PC。猜跳的话下一拍就从目标取指，一拍都不丢。</p>
+<p>这样做的问题在时序。查表、比较标签、选目标、选下一PC是串行的，每一步都要等上一步的结果，全部串在一拍里，再接到IF1的PC寄存器和存储器读地址上，这一拍跑不到100 MHz。QM2的规则是，IF1选下一个PC的信号只能来自寄存器，所以把这条路拆到三拍：</p>
+<figure class="code out"><figcaption><span>输出</span><button class="copy" type="button" aria-label="复制">复制</button></figcaption><pre><code>拍        做什么                                                   估计级数
+IF1       选出取指PC，用它读BTB和方向表，读出值寄存(btb_rd_q)       2 + LUTRAM 1
+IF2       btb_rd_q比较标签，判断跳不跳，选目标，寄存(if_redirect_q)  2 + 1 + 2
+下一IF1   if_redirect_q作为选下一PC的一个来源                       2 + 地址</code></pre></figure>
+<p>代价是<strong>预测对了也丢1拍</strong>：分支在IF2查出要跳，IF1那一拍已经按顺序取了分支后面那一块，要作废。</p>
+<h3 id="取指宽度"><a class="anchor" href="#取指宽度">#</a>取指宽度</h3>
+<p>这1拍可以靠取指加宽吸收。IF1一拍取一个8字节块，即两条指令，ID每拍只拿一条，多出来的放进取指队列。队列平时是满的，前端空1拍，ID照样有指令可拿。用bpsim的取指时序模型量这1拍的代价：</p>
+<table>
+<thead>
+<tr>
+<th>前端</th>
+<th>预测跳转那1拍的CoreMark代价</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>每拍取1条，队列4项</td>
+<td>0.087 CPI</td>
+</tr>
+<tr>
+<td>每拍取2条，队列4项</td>
+<td>0.003 CPI</td>
+</tr>
+</tbody></table>
+<p>取两条以后，这1拍几乎不用付了。所以定为每拍取2条，1拍气泡不再去优化。</p>
+<p>取指队列从4项加到8项。队列的流控只看寄存器：已占项数，加上IF2在途的一块，再加本拍要发的一整块，不超过深度才发读。上表的估算没有考虑这条流控规则。按这条规则，4项队列在每拍要留出一整块的空位，实际只能维持每拍1条，没有余量吸收空拍；8项是够用的最小2的幂。</p>
+<h3 id="id级回退"><a class="anchor" href="#id级回退">#</a>ID级回退</h3>
+<p>BTB只记跳过的指令。第一次遇到的跳转，或者被别名挤掉的，IF2都按顺序取下去，要等EX纠正，丢3拍。可是这些指令到了ID就已经译码，ID知道是JAL还是条件分支，也能用立即数算出目标<code>pc+imm</code>。所以在ID再看一次，下面几种情况直接改道，丢2拍，比EX少1拍。这叫<strong>ID级回退</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>情况</th>
+<th>ID的做法</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>预测不跳的JAL</td>
+<td>改道到<code>pc+imm</code></td>
+</tr>
+<tr>
+<td>BTB未命中的条件分支，方向表计数器≥2</td>
+<td>改道到<code>pc+imm</code></td>
+</tr>
+<tr>
+<td>非跳转指令被预测跳转(别名)</td>
+<td>改道回<code>pc+4</code></td>
+</tr>
+<tr>
+<td>返回，RAS栈顶与预测目标不同</td>
+<td>改道到栈顶</td>
+</tr>
+<tr>
+<td>返回，RAS为空</td>
+<td>不改道，交给EX</td>
+</tr>
+</tbody></table>
+<p>第二行要用到方向表的计数器，这正是选bimodal而不是把计数器放在BTB表项里的原因之一。按bpsim估算，ID不按方向表回退时，dhrystone的损失从0.110升到0.120；返回只在BTB未命中时才在ID核对，dhrystone升到0.136。</p>
+<p>到这里，IF1的下一个PC有五个来源，每个都是寄存器，越靠后的级越可靠，优先级越高：</p>
+<figure class="code out"><figcaption><span>输出</span><button class="copy" type="button" aria-label="复制">复制</button></figcaption><pre><code>trap(trap_q) &gt; EX纠正(ex_redirect_q) &gt; ID改道(id_redirect_q) &gt; IF2预测(if_redirect_q) &gt; 顺序</code></pre></figure>
+<p>三种情况丢的拍数是：IF2预测跳转1拍(大多被队列吸收)，ID改道2拍，EX纠正3拍。</p>
+<h3 id="表的更新"><a class="anchor" href="#表的更新">#</a>表的更新</h3>
+<p>最直接的做法是EX算出结果当拍写表。但写使能要等EX的分支比较，又要扇出到整张表，会拖长EX这一拍。所以EX的结果先寄存成<code>bp_upd_q</code>，下一拍(MEM1)再写BTB和方向表。代价是更新晚一拍，后面紧跟的几条指令看不到这次更新；bpsim估算比立即可见只多0.001 CPI(CoreMark 0.048 → 0.049)。</p>
+<p>RAS在EX拍压栈弹栈。一条指令是不是调用、是不是返回只看译码，所以写使能和写数据取自<code>id_ex_q</code>里ID寄存好的译码位，不依赖EX的计算。RAS也可以放到MEM1写，bpsim估算CPI相同，但ID核对返回时要按EX、MEM1两条指令修正栈顶，多1级逻辑，所以不这样做。分支猜错时，错误路径上的指令最远只到ID，到不了EX，所以永远改不到RAS，不需要给RAS做检查点。</p>
+<h3 id="最终配置"><a class="anchor" href="#最终配置">#</a>最终配置</h3>
+<figure class="code out"><figcaption><span>输出</span><button class="copy" type="button" aria-label="复制">复制</button></figcaption><pre><code>部件      配置                                  存储
+BTB       64项直接映射，8位标签，按pc[2]分两体    LUTRAM 2560位，有效位64个寄存器
+方向表    bimodal 256项，2位计数器                LUTRAM 512位
+RAS       4项                                   寄存器125位
+取指      每拍8字节两条，取指队列8项
+拍位      IF1读表，IF2出预测，ID回退，EX纠正，MEM1写表</code></pre></figure>
+<p>把这套配置放进qmodel，CoreMark的CPI是1.221，比不预测的1.469少0.248，拿回了上限0.300的83%。</p>
+<h2 id="rtl实现"><a class="anchor" href="#rtl实现">#</a>RTL实现</h2>
+<h3 id="取指加宽"><a class="anchor" href="#取指加宽">#</a>取指加宽</h3>
+<p>一拍取两条是预测跳转气泡能被吸收的前提。<code>ifu</code>的IF1读地址按8字节块对齐，PC的bit2决定从块内第几条开始；跳转目标落在块的第二条时，第一条不进队列。取指队列从4项加到8项，流控只看寄存器：</p>
+<figure class="code"><figcaption><span>SystemVerilog</span><button class="copy" type="button" aria-label="复制">复制</button></figcaption><pre><code><span class="hljs-comment">// IF2 这一块最多写进队列的条数（只由寄存器算出，流控用）</span>
+<span class="hljs-keyword">assign</span> if2_n  = (if2_v_q &amp;&amp; !if_redirect_q) ? (if2_pc_q[<span class="hljs-number">2</span>] ? <span class="hljs-number">2&#x27;d1</span> : <span class="hljs-number">2&#x27;d2</span>) : <span class="hljs-number">2&#x27;d0</span>;
+<span class="hljs-keyword">assign</span> issue  = kill || ((<span class="hljs-number">32</span>&#x27;(cnt_q) + <span class="hljs-number">32</span>&#x27;(if2_n) + <span class="hljs-number">32&#x27;d2</span>) &lt;= FQ_DEPTH);</code></pre></figure>
+<p>已占项数，加上IF2在途的这一块，再加上本拍要发的一整块，不超过深度才发读。4项时队列只能维持每拍1条，没有余量吸收预测跳转的空拍。</p>
+<p>下一取指PC按前面那张优先级表从寄存器里选：</p>
+<figure class="code"><figcaption><span>SystemVerilog</span><button class="copy" type="button" aria-label="复制">复制</button></figcaption><pre><code><span class="hljs-keyword">assign</span> kill = redirect_i || id_redirect_i;     <span class="hljs-comment">// trap 或 EX 纠正，以及 ID 改道：清空 IF2 和队列</span>
+<span class="hljs-keyword">always_comb</span> <span class="hljs-keyword">begin</span>
+    <span class="hljs-keyword">if</span> (redirect_i)         if1_pc = redirect_pc_i;
+    <span class="hljs-keyword">else</span> <span class="hljs-keyword">if</span> (id_redirect_i) if1_pc = id_redirect_pc_i;
+    <span class="hljs-keyword">else</span> <span class="hljs-keyword">if</span> (if_redirect_q) if1_pc = {if_redirect_pc_q, <span class="hljs-number">2&#x27;b00</span>};
+    <span class="hljs-keyword">else</span>                    if1_pc = pc_q;
+<span class="hljs-keyword">end</span></code></pre></figure>
+<p><code>if_redirect_q</code>有效的那一拍，IF2里是按顺序多取的一块，用<code>if2_live</code>把它作废，这就是那1拍气泡：</p>
+<figure class="code"><figcaption><span>SystemVerilog</span><button class="copy" type="button" aria-label="复制">复制</button></figcaption><pre><code><span class="hljs-keyword">assign</span> if2_live = if2_v_q &amp;&amp; !if_redirect_q;
+<span class="hljs-keyword">assign</span> pred_go  = if2_live &amp;&amp; !kill &amp;&amp; pred_taken_i;   <span class="hljs-comment">// 同拍有更高优先级的改道就不用</span>
+
+<span class="hljs-keyword">always_ff</span> @(<span class="hljs-keyword">posedge</span> clk_i) <span class="hljs-keyword">begin</span>
+    if_redirect_q    &lt;= pred_go;
+    if_redirect_pc_q &lt;= pred_tgt_i;
+<span class="hljs-keyword">end</span></code></pre></figure>
+<h3 id="预测器bpu"><a class="anchor" href="#预测器bpu">#</a>预测器bpu</h3>
+<p>块内两条指令按<code>pc[2]</code>各查一个存储体，每个存储体只要一个读口。BTB每项是8位标签、目标<code>pc[31:2]</code>和2位类型(条件分支、跳转、返回)，方向计数器不放在BTB里，一律查方向表。有效位单独放寄存器，因为<code>fence.i</code>要在一拍内清掉整个BTB，LUTRAM做不到。</p>
+<p>IF1用本拍选出的取指PC读表，读出值直接寄存，IF2的标签比较从寄存器出发：</p>
+<figure class="code"><figcaption><span>SystemVerilog</span><button class="copy" type="button" aria-label="复制">复制</button></figcaption><pre><code><span class="hljs-keyword">always_ff</span> @(<span class="hljs-keyword">posedge</span> clk_i) <span class="hljs-keyword">begin</span>
+    pc_q &lt;= if1_pc_i;          <span class="hljs-comment">// 预测器单独的一份 IF2 地址：读地址扇出大，源头复制</span>
+    <span class="hljs-keyword">for</span> (<span class="hljs-keyword">int</span> b = <span class="hljs-number">0</span>; b &lt; <span class="hljs-number">2</span>; b++) <span class="hljs-keyword">begin</span>
+        <span class="hljs-keyword">for</span> (<span class="hljs-keyword">int</span> w = <span class="hljs-number">0</span>; w &lt; <span class="hljs-keyword">int</span>&#x27;(WAYS); w++) btb_rd_q[b][w] &lt;= btb_mem[b][w][rd_row];
+        bht_rd_q[b] &lt;= bht_mem[b][rd_hrow];
+    <span class="hljs-keyword">end</span>
+<span class="hljs-keyword">end</span></code></pre></figure>
+<p>IF2比较标签，给出块内两条各自的预测。跳转和返回恒跳，条件分支看计数器的高位；返回且RAS非空时目标取栈顶。块内第一条预测跳转的指令决定改道：</p>
+<figure class="code"><figcaption><span>SystemVerilog</span><button class="copy" type="button" aria-label="复制">复制</button></figcaption><pre><code><span class="hljs-keyword">for</span> (<span class="hljs-keyword">int</span> b = <span class="hljs-number">0</span>; b &lt; <span class="hljs-number">2</span>; b++) <span class="hljs-keyword">begin</span>
+    hit[b] = <span class="hljs-number">1&#x27;b0</span>;
+    <span class="hljs-keyword">for</span> (<span class="hljs-keyword">int</span> w = <span class="hljs-number">0</span>; w &lt; <span class="hljs-keyword">int</span>&#x27;(WAYS); w++)
+        <span class="hljs-keyword">if</span> (btb_vrd_q[b][w] &amp;&amp; (btb_rd_q[b][w]<span class="hljs-variable">.tag</span> == tag2)) <span class="hljs-keyword">begin</span>
+            hit[b] = <span class="hljs-number">1&#x27;b1</span>;
+            ent[b] = btb_rd_q[b][w];
+        <span class="hljs-keyword">end</span>
+    hit[b]   = hit[b] &amp;&amp; HAS_BTB &amp;&amp; !bp_off_i;
+    taken[b] = hit[b] &amp;&amp; ((ent[b]<span class="hljs-variable">.typ</span> != BT_COND) || bht_rd_q[b][<span class="hljs-number">1</span>]);
+<span class="hljs-keyword">end</span>
+pred_slot_o  = !(slot0_ok &amp;&amp; taken[<span class="hljs-number">0</span>]);
+pred_taken_o = (slot0_ok &amp;&amp; taken[<span class="hljs-number">0</span>]) || taken[<span class="hljs-number">1</span>];</code></pre></figure>
+<p>MEM1写表的写使能和写数据只来自<code>bp_upd_q</code>。BTB只在实际跳了时写，方向表写所有条件分支。方向表的旧计数器用写口地址上的组合读出(LUTRAM的写口本来就带一个异步读口)，饱和加减后写回；不用取指时带来的计数器，因为同一条分支在流水线里同时有几份时，带来的值已经过时：</p>
+<figure class="code"><figcaption><span>SystemVerilog</span><button class="copy" type="button" aria-label="复制">复制</button></figcaption><pre><code><span class="hljs-keyword">assign</span> old_cnt = bht_mem[ub][uhrow];
+<span class="hljs-keyword">always_comb</span> <span class="hljs-keyword">begin</span>
+    new_cnt = old_cnt;
+    <span class="hljs-keyword">if</span> ( upd_i<span class="hljs-variable">.taken</span> &amp;&amp; old_cnt != <span class="hljs-number">2&#x27;b11</span>) new_cnt = old_cnt + <span class="hljs-number">2&#x27;d1</span>;
+    <span class="hljs-keyword">if</span> (!upd_i<span class="hljs-variable">.taken</span> &amp;&amp; old_cnt != <span class="hljs-number">2&#x27;b00</span>) new_cnt = old_cnt - <span class="hljs-number">2&#x27;d1</span>;
+<span class="hljs-keyword">end</span>
+<span class="hljs-keyword">assign</span> btb_we = upd_i<span class="hljs-variable">.v</span> &amp;&amp; upd_i<span class="hljs-variable">.taken</span> &amp;&amp; HAS_BTB;
+<span class="hljs-keyword">assign</span> bht_we = upd_i<span class="hljs-variable">.v</span> &amp;&amp; upd_i<span class="hljs-variable">.is_cond</span>;</code></pre></figure>
+<p>RAS是寄存器实现的4项循环栈，满了继续压就覆盖最旧的一项。分支误预测时，比改道指令年轻的指令都还没到EX，永远改不到RAS，所以不需要检查点。</p>
+<h3 id="id级回退与ex核对"><a class="anchor" href="#id级回退与ex核对">#</a>ID级回退与EX核对</h3>
+<p>返回指令在ID时，比它老、还没改RAS的指令至多一条，就在EX。所以<code>idu</code>取RAS栈顶后，再按EX里那一条本拍压不压、弹不弹修正一次，得到准确的栈顶：</p>
+<figure class="code"><figcaption><span>SystemVerilog</span><button class="copy" type="button" aria-label="复制">复制</button></figcaption><pre><code><span class="hljs-keyword">always_comb</span> <span class="hljs-keyword">begin</span>
+    top   = ras_top_i;
+    top_v = (ras_cnt_i != <span class="hljs-number">3&#x27;d0</span>);
+    <span class="hljs-keyword">if</span> (ex_ras_push_i) <span class="hljs-keyword">begin</span>
+        top   = ex_link_i;
+        top_v = <span class="hljs-number">1&#x27;b1</span>;
+    <span class="hljs-keyword">end</span> <span class="hljs-keyword">else</span> <span class="hljs-keyword">if</span> (ex_ras_pop_i) <span class="hljs-keyword">begin</span>
+        top   = ras_second_i;
+        top_v = (ras_cnt_i &gt; <span class="hljs-number">3&#x27;d1</span>);
+    <span class="hljs-keyword">end</span>
+<span class="hljs-keyword">end</span></code></pre></figure>
+<p>改道判定按前面那张表逐条写出：</p>
+<figure class="code"><figcaption><span>SystemVerilog</span><button class="copy" type="button" aria-label="复制">复制</button></figcaption><pre><code><span class="hljs-keyword">always_comb</span> <span class="hljs-keyword">begin</span>
+    ctl    = dec<span class="hljs-variable">.is_branch</span> || dec<span class="hljs-variable">.is_jal</span> || dec<span class="hljs-variable">.is_jalr</span>;
+    fix    = <span class="hljs-number">1&#x27;b0</span>;
+    fix_pc = pc_imm;
+    <span class="hljs-keyword">if</span> (dec<span class="hljs-variable">.is_jal</span>)          fix = !p<span class="hljs-variable">.taken</span>;
+    <span class="hljs-keyword">else</span> <span class="hljs-keyword">if</span> (dec<span class="hljs-variable">.is_branch</span>)  fix = ID_FALLBACK &amp;&amp; !p<span class="hljs-variable">.hit</span> &amp;&amp; p<span class="hljs-variable">.cnt</span>[<span class="hljs-number">1</span>];
+    <span class="hljs-keyword">else</span> <span class="hljs-keyword">if</span> (ras_pop) <span class="hljs-keyword">begin</span>
+        fix    = top_v &amp;&amp; (!p<span class="hljs-variable">.taken</span> || (p<span class="hljs-variable">.tgt</span> != top));
+        fix_pc = top;
+    <span class="hljs-keyword">end</span> <span class="hljs-keyword">else</span> <span class="hljs-keyword">if</span> (!ctl) <span class="hljs-keyword">begin</span>
+        fix    = p<span class="hljs-variable">.taken</span>;           <span class="hljs-comment">// 非跳转指令被误命中</span>
+        fix_pc = pc_4;
+    <span class="hljs-keyword">end</span>
+    <span class="hljs-keyword">if</span> (fq_head_i<span class="hljs-variable">.fault</span> || dec<span class="hljs-variable">.illegal</span> || dec<span class="hljs-variable">.ebreak</span> || bp_off_i) fix = <span class="hljs-number">1&#x27;b0</span>;
+<span class="hljs-keyword">end</span></code></pre></figure>
+<p><code>fix</code>是组合信号，<code>rv32_core</code>只在这条指令离开ID那一拍把它寄存成<code>id_redirect_q</code>，所以一条指令只改道一次。改道过的指令把ID的预测写进<code>id_ex_q</code>，替换IF2的预测，EX按新的预测核对。</p>
+<p>EX核对时不能串「前递 -&gt; 加法 -&gt; 比较」。B和JAL的<code>pc+imm</code>在ID算好随<code>id_ex_q</code>带来，EX只比较两个寄存器；JALR在ID预先算出「预测目标 - imm」，EX只比较前递后的<code>rs1</code>和它是否相等，真实目标<code>rs1+imm</code>照常算，只进纠正目标：</p>
+<figure class="code"><figcaption><span>SystemVerilog</span><button class="copy" type="button" aria-label="复制">复制</button></figcaption><pre><code><span class="hljs-keyword">assign</span> tgt_ok    = is_jalr_i ? (rs1_i == jalr_cmp_i) : (pred_i<span class="hljs-variable">.tgt</span> == br_tgt_i);
+<span class="hljs-keyword">assign</span> fix_dir_o = taken_o != pred_i<span class="hljs-variable">.taken</span>;
+<span class="hljs-keyword">assign</span> fix_o     = fix_dir_o || (taken_o &amp;&amp; !tgt_ok);
+<span class="hljs-keyword">assign</span> fix_pc_o  = taken_o ? target_o : {link_i, <span class="hljs-number">2&#x27;b00</span>};</code></pre></figure>
+<p><code>mqctl</code>(0x7C0)的bit1可以关掉预测，关掉后IF2一律给「未命中、不跳」，ID不回退，与ch1.03的拍数相同。</p>
+<p>这一版RTL的验证结果：riscv-tests rv32ui 42个通过41个(<code>ma_data</code>是预期失败用例)，rv32um 8个全部通过，都经过Difftest，没有不一致；定向测试用例14个全部通过，新加的<code>bp.S</code>、<code>bp_dyn.S</code>覆盖BTB命中、别名、方向翻转和RAS溢出。性能模型与RTL的计时区段拍数只差2拍，相邻指令离开EX的间隔逐条相同。</p>
+<table>
+<thead>
+<tr>
+<th>配置(BTB 1路)</th>
+<th>拍数</th>
+<th>CoreMark/MHz</th>
+<th>CPI</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>ch1.03</td>
+<td>12738716</td>
+<td>2.355</td>
+<td>1.469</td>
+</tr>
+<tr>
+<td>本节，<code>mqctl.BP_OFF=1</code></td>
+<td>12738625</td>
+<td>2.355</td>
+<td>1.469</td>
+</tr>
+<tr>
+<td>本节，打开预测</td>
+<td>10561889</td>
+<td>2.840</td>
+<td>1.218</td>
+</tr>
+</tbody></table>
+<p>br_mispred从0.300降到0.047，与扫描时的估算0.049一致。</p>
+<h2 id="时序收敛"><a class="anchor" href="#时序收敛">#</a>时序收敛</h2>
+<p>上面的RTL跑通了全部回归测试，接下来要看它能不能跑到100 MHz。把<code>rv_cpu_top</code>单独拿去综合和布局布线，这叫OOC实现(out-of-context)，结果是时序余量 +0.839 ns。余量是正的，100 MHz能跑；但ch1.03是 +1.136 ns，加了预测器以后少了0.3 ns。</p>
+<p>余量为正只是能用。后面几节还要往这颗核里加Cache、MMU、双发射，整片实现时布局也比OOC差，今天的余量就是以后的余地。所以每一节新加的路径要求余量至少1.5 ns，不够就要改到够。</p>
+<p>先看最差的那条路径。起点是取指队列读指针<code>rd_ptr_q</code>，它要驱动约190个负载；终点是<code>id_ex_q.jalr_cmp</code>，中间14级逻辑，布线占62%。改掉它，再跑一次实现，看下一条最差的是谁，这样一轮一轮地改。本节一共跑了16轮。每轮改完都重跑全部回归测试，CoreMark计时区段始终是10561978拍(1路)或10510318拍(2路)，<strong>所有改动都不改拍数</strong>。</p>
+<figure class="code out"><figcaption><span>输出</span><button class="copy" type="button" aria-label="复制">复制</button></figcaption><pre><code>轮  路数  时序余量  最差路径族(起点 -&gt; 终点)                 级数  布线
+1   1     +0.839    rd_ptr_q -&gt; id_ex_q.jalr_cmp              14    62%
+2   1     +0.703    rd_ptr_q -&gt; id_ex_q.bp.tgt                15    68%
+3   1     +0.783    flush_q -&gt; td_rec_kind_q 使能             11    75%
+4   1     +0.564    m2_v_q -&gt; id_ex_q.bp.tgt                  14    71%
+5   1     +0.780    rd_ptr_q -&gt; id_ex_q.bp.tgt                8     82%
+6   1     +0.925    mem1_q.csr_addr -&gt; mem2_q.wdata           8     86%
+7   1     +0.836    id_ex_q.fwd1 -&gt; td_rec_kind_q 使能        10    73%
+8   1     +1.122    mqctl_q -&gt; 取指队列项使能                 5     89%
+9   1     +0.957    rd_ptr_q -&gt; rd_ptr_q                      8     80%
+10  1     +0.941    mem1_q.csr_addr -&gt; mscratch_q             8     79%
+11  1     +1.141    id_ex_q.fwd2 -&gt; ex_mem_q.csr_op 复位      9     73%
+12  2     +0.505    mem1_q.csr_addr -&gt; mscratch_q             8     81%
+13  1     +0.938    mem1_q.csr_addr -&gt; mtval_q                8     79%
+14  2     +1.077    mem2_q.wdata -&gt; TCM访存阵列读地址         5     83%
+15  2     +0.985    mem1_q.csr_addr -&gt; mtvec_q                8     82%
+16  1     +0.971    rd_ptr_q -&gt; 冒险检查 -&gt; id_ex_q 使能      7     83%</code></pre></figure>
+<p>余量在前4轮不升反降，第4轮到了最低点 +0.564 ns。原因是ID这一拍从取指队列读出开始，译码、改道判定、目标选择、写<code>id_ex_q</code>全在一拍里；拿掉最差的一条依赖，排在第二的另一条依赖就成了最差。<strong>ID这一拍要一次把所有不必要的串联找出来，只改最差的一条不够。</strong></p>
+<p>16轮里的问题按根因归成三类。</p>
+<h3 id="串行化的并行判断"><a class="anchor" href="#串行化的并行判断">#</a>串行化的并行判断</h3>
+<p>第1轮的路径是：队列读出 -&gt; RAS栈顶30位比较(3段CARRY4) -&gt; 改道判定<code>fix</code> -&gt; 选目标 -&gt; 32位减法(4段CARRY4) -&gt; <code>jalr_cmp</code>。功能版本按改道之后的预测目标算「预测目标 - imm」：</p>
+<figure class="code"><figcaption><span>SystemVerilog</span><button class="copy" type="button" aria-label="复制">复制</button></figcaption><pre><code><span class="hljs-keyword">if</span> (fix) <span class="hljs-keyword">begin</span>
+    id_ex_o<span class="hljs-variable">.bp</span><span class="hljs-variable">.taken</span> = ctl;
+    id_ex_o<span class="hljs-variable">.bp</span><span class="hljs-variable">.tgt</span>   = fix_pc;
+<span class="hljs-keyword">end</span>
+id_ex_o<span class="hljs-variable">.jalr_cmp</span> = {id_ex_o<span class="hljs-variable">.bp</span><span class="hljs-variable">.tgt</span>, <span class="hljs-number">2&#x27;b00</span>} - dec<span class="hljs-variable">.imm</span>;</code></pre></figure>
+<p>改道之后<code>bp.tgt</code>其实只有两种取值。栈顶有效的返回，改道了目标就是栈顶，没改道说明预测目标本来就等于栈顶，两种情况都可以直接用栈顶；其他JALR在ID不改道，用IF2的预测目标。所以两个差值可以和比较并行算。第一次改成在ID里按译码位二选一(第2轮)，选择条件和32位减法仍串在一起，到第6轮还是16级。最后把两个差值都寄存进<code>id_ex_q</code>，二选一挪到EX，放在EX的32位相等比较前面，EX这条路原来有 +2.4 ns以上的余量：</p>
+<figure class="code"><figcaption><span>SystemVerilog</span><button class="copy" type="button" aria-label="复制">复制</button></figcaption><pre><code><span class="hljs-comment">// idu：两个差值都算好寄存</span>
+<span class="hljs-keyword">assign</span> jcmp_top  = {top,   <span class="hljs-number">2&#x27;b00</span>} - dec<span class="hljs-variable">.imm</span>;
+<span class="hljs-keyword">assign</span> jcmp_pred = {p<span class="hljs-variable">.tgt</span>, <span class="hljs-number">2&#x27;b00</span>} - dec<span class="hljs-variable">.imm</span>;
+id_ex_o<span class="hljs-variable">.jalr_cmp</span>     = jcmp_pred;
+id_ex_o<span class="hljs-variable">.jalr_cmp_top</span> = jcmp_top;
+id_ex_o<span class="hljs-variable">.jalr_use_top</span> = use_top &amp;&amp; !bp_off_i;
+
+<span class="hljs-comment">// exu：EX 再二选一</span>
+<span class="hljs-variable">.jalr_cmp_i</span> (id_ex_i<span class="hljs-variable">.jalr_use_top</span> ? id_ex_i<span class="hljs-variable">.jalr_cmp_top</span> : id_ex_i<span class="hljs-variable">.jalr_cmp</span>),</code></pre></figure>
+<p>代价是<code>id_ex_q</code>多33位。同一类问题还有三处：</p>
+<ul>
+<li><strong>立即数等译码器</strong>(第2轮)：ID的<code>pc+imm</code>用译码器的<code>dec.imm</code>，要等操作码译完、非法判定算完，再从五种立即数格式里选一种。<code>pc+imm</code>只给B和JAL用，两者操作码只差bit3，改成按这一位从指令字直接取两种格式，加法前省掉约5级。</li>
+<li><strong>栈顶修正等冻结判定</strong>(第4轮)：修正栈顶要看EX里那一条本拍压不压、弹不弹，这两个信号含<code>ex_go</code>，而<code>ex_go</code>含MEM2的MMIO冻结判定。于是MEM2判定 -&gt; <code>ex_go</code> -&gt; 栈顶修正 -&gt; 30位比较 -&gt; 改道目标串在一拍里。ID的结果只在<code>issue_go</code>那拍被采用，那一拍冻结一定为0，所以给ID的那一份压弹信号去掉冻结条件。</li>
+<li><strong>改道判定等非法判定</strong>(第5轮)：<code>dec.is_jal</code>这些位在非法指令时被译码器清0，所以要等非法判定。改成直接看操作码和funct3。非法指令即使被BTB误命中、在ID改道回<code>pc+4</code>，照样在MEM2进trap，结果不变。</li>
+</ul>
+<h3 id="大扇出使能上的控制位与记账逻辑"><a class="anchor" href="#大扇出使能上的控制位与记账逻辑">#</a>大扇出使能上的控制位与记账逻辑</h3>
+<p>第8轮的最差路径只有5级，布线却占89%。<code>mqctl</code>的BP_OFF位在IF2的命中判定里与了一次，于是这个CSR寄存器串在标签比较、预测跳转判定后面，去驱动取指队列8项的写使能。改法是在IF1末把读出的有效位按BP_OFF清0，IF2的判定里不再出现<code>mqctl</code>：</p>
+<figure class="code"><figcaption><span>SystemVerilog</span><button class="copy" type="button" aria-label="复制">复制</button></figcaption><pre><code><span class="hljs-comment">// 改前：IF2 判定里再与一次</span>
+hit[b] = hit[b] &amp;&amp; HAS_BTB &amp;&amp; !bp_off_i;
+
+<span class="hljs-comment">// 改后：IF1 末寄存有效位读出时就清 0</span>
+<span class="hljs-keyword">always_ff</span> @(<span class="hljs-keyword">posedge</span> clk_i) <span class="hljs-keyword">begin</span>
+    <span class="hljs-keyword">if</span> (!rst_n_i || clear_i || bp_off_i) btb_vrd_q &lt;= &#x27;<span class="hljs-number">0</span>;
+    <span class="hljs-keyword">else</span> ...
+<span class="hljs-keyword">end</span>
+hit[b] = hit[b] &amp;&amp; HAS_BTB;</code></pre></figure>
+<p>BP_OFF因此晚一拍生效。写<code>mqctl</code>的指令提交时会冲刷流水线，晚一拍不影响行为。</p>
+<p>第14轮的最差路径是同一个模式：BTB读出 -&gt; 两路标签比较 -&gt; 预测跳转 -&gt; 「第二条不进队列」 -&gt; 队列8项的写使能(扇出102)。改法是写使能只看<code>if2_live</code>，块内第一条预测跳转时，第二条照样写进<code>wr_ptr_q+1</code>，但<code>cnt_q</code>和<code>wr_ptr_q</code>只加1，那一项在有效范围之外，等于没写。流控保证队列至少空着一整块，所以不会覆盖有效项。</p>
+<p>第3、7轮的终点<code>td_rec_kind_q</code>是Top-Down记账用的寄存器，记「冲刷后的恢复期属于哪一类」。它的使能接在ID的组合改道判定和EX的预测核对后面。记账晚一拍没有关系，改成由已经寄存的<code>id_redirect_q</code>和<code>ex_redirect_q</code>触发，计数器的每一类数字与改前逐拍相同。</p>
+<h3 id="lutram推断"><a class="anchor" href="#lutram推断">#</a>LUTRAM推断</h3>
+<p>第9轮查资源时发现，<code>bpu</code>用了2171个LUT、3239个触发器，BTB和方向表都被做成了触发器。前9轮的路径和LUT数都受这件事影响。原因有三层，用只综合连查了三次：</p>
+<ol>
+<li>写下标里带变量存储体号<code>upd_i.pc[2]</code>，Vivado不推断成RAM。改成按存储体、路generate出独立数组，体与路的选择放进写使能。方向表这一步就推断成了<code>RAM128X1D</code>。</li>
+<li>BTB的元素是结构体，结构体数组也不推断RAM。改成平铺的位向量后，又因为读出紧接着寄存，被当成同步读推断进BRAM；32×40位要占一整块BRAM，读地址还要走到BRAM列。</li>
+<li>加上综合属性<code>ram_style = &quot;distributed&quot;</code>，推断成<code>RAM32M</code>。</li>
+</ol>
+<figure class="code"><figcaption><span>SystemVerilog</span><button class="copy" type="button" aria-label="复制">复制</button></figcaption><pre><code><span class="hljs-keyword">for</span> (<span class="hljs-keyword">genvar</span> b = <span class="hljs-number">0</span>; b &lt; <span class="hljs-number">2</span>; b++) <span class="hljs-keyword">begin</span> : g_bank
+    <span class="hljs-keyword">for</span> (<span class="hljs-keyword">genvar</span> w = <span class="hljs-number">0</span>; w &lt; <span class="hljs-keyword">int</span>&#x27;(WAYS); w++) <span class="hljs-keyword">begin</span> : g_way
+        <span class="hljs-keyword">localparam</span> <span class="hljs-keyword">int</span> <span class="hljs-keyword">unsigned</span> EW = <span class="hljs-built_in">$bits</span>(btb_e_t);
+        (* ram_style = <span class="hljs-string">&quot;distributed&quot;</span> *) <span class="hljs-keyword">logic</span> [EW-<span class="hljs-number">1</span>:<span class="hljs-number">0</span>] btb_mem [BROWS];
+        <span class="hljs-keyword">always_ff</span> @(<span class="hljs-keyword">posedge</span> clk_i) <span class="hljs-keyword">begin</span>
+            <span class="hljs-keyword">if</span> (btb_we &amp;&amp; ub == <span class="hljs-number">1</span>&#x27;(b) &amp;&amp; uway == <span class="hljs-number">1</span>&#x27;(w))
+                btb_mem[urow] &lt;= {utag, upd_i<span class="hljs-variable">.tgt</span>, upd_i<span class="hljs-variable">.typ</span>};
+            btb_rd_q[b][w] &lt;= btb_e_t&#x27;(btb_mem[rd_row]);
+        <span class="hljs-keyword">end</span>
+    <span class="hljs-keyword">end</span>
+<span class="hljs-keyword">end</span></code></pre></figure>
+<p>改完<code>bpu</code>降到643个LUT(其中LUTRAM 132个)、167个触发器，整核LUT从6884降到5384。</p>
+<h3 id="未采用的方案"><a class="anchor" href="#未采用的方案">#</a>未采用的方案</h3>
+<p>最直接的办法是把ID改道推迟一拍，ID这一拍的逻辑就全部松开。代价是每次ID改道多丢1拍，CoreMark上每千条指令2.4次，约0.2%的CPI。上面的改动都只拿掉「本来不必等的依赖」，拍数一拍不变，所以没有走这条路。</p>
+<h3 id="btb相联度"><a class="anchor" href="#btb相联度">#</a>BTB相联度</h3>
+<p>扫描里BTB 2路组相联只多32位，CoreMark省0.006 CPI；代价是IF2要多比一组标签再选路，约多2级。时序收敛做完后，用同一份RTL各跑一次OOC：</p>
+<table>
+<thead>
+<tr>
+<th>项目</th>
+<th>BTB 1路</th>
+<th>BTB 2路</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>时序余量 / 保持余量</td>
+<td>+0.971 / +0.071 ns</td>
+<td>+0.985 / +0.082 ns</td>
+</tr>
+<tr>
+<td>Fmax</td>
+<td>110.8 MHz</td>
+<td>110.9 MHz</td>
+</tr>
+<tr>
+<td>CoreMark/MHz</td>
+<td>2.840</td>
+<td>2.854</td>
+</tr>
+<tr>
+<td>绝对分数(CoreMark/MHz × Fmax)</td>
+<td>314.5</td>
+<td>316.6</td>
+</tr>
+<tr>
+<td>LUT / FF</td>
+<td>5194 / 4382</td>
+<td>5350 / 4504</td>
+</tr>
+<tr>
+<td>最差路径族</td>
+<td><code>rd_ptr_q</code> -&gt; 冒险检查 -&gt; <code>id_ex_q</code>使能</td>
+<td>CSR读改写 -&gt; <code>mtvec_q</code></td>
+</tr>
+</tbody></table>
+<p>两者Fmax相同，差0.014 ns，在布局的随机范围内。2路的ID改道从每千条5.4次降到2.4次，绝对分数高0.7%，代价是156个LUT。默认取2路。2路新加的路径(两路标签比较 -&gt; 选路 -&gt; 预测跳转)最差一条 +2.801 ns，没有成为最差路径。</p>
+<h3 id="遗留路径"><a class="anchor" href="#遗留路径">#</a>遗留路径</h3>
+<p>本节新加的路径只剩一条低于1.5 ns：2路时ID改道到<code>id_redirect_q</code>，+1.330 ns。它的起点是取指队列读指针<code>rd_ptr_q</code>，与第16轮的最差族同源：队列读出直接接冒险检查，这个结构从1.01就有，本节ID加了逻辑后更紧。</p>
+<p>另外两族低于1.5 ns的路径不是本节加的：CSR写路径(读改写后扇出到各CSR，+0.985 ns，是OOC的最差族)，以及前递 -&gt; AGU -&gt; TCM访存阵列读地址(+1.077 ns)。这两族在1.07换成Cache时随访存路径一起重写。</p>
+<p>整片实现(<code>fpga_top_mini</code>，CoreMark在板上BRAM里跑)的时序余量是 +1.220 ns，最差族同样是<code>rd_ptr_q</code> -&gt; <code>id_ex_q</code>。</p>
+<h2 id="本节结果"><a class="anchor" href="#本节结果">#</a>本节结果</h2>
+<p>所有数字是tag <code>ch1.04</code>(BTB 64项2路组相联、bimodal 256项、RAS 4项，TCM 128 KiB)。</p>
+<table>
+<thead>
+<tr>
+<th>类别</th>
+<th>结果</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>功能</td>
+<td>Verilator lint静态检查无警告；rv32ui 42个通过41个(<code>ma_data</code>预期失败)，rv32um 8/8，rv32mi 16个通过15个(<code>pmpaddr</code>属1.05)，都经过Difftest；定向测试用例14/14；单元测试4/4</td>
+</tr>
+<tr>
+<td>性能</td>
+<td>CoreMark/MHz 2.355 → <strong>2.854</strong>(+21.2%)，CPI 1.469 → 1.212；br_mispred 0.300 → 0.041；Embench计时区段几何平均快1.184倍</td>
+</tr>
+<tr>
+<td>模型对比</td>
+<td>qmodel与RTL计时区段差2拍；板上、Verilator、qmodel三方的9个计数器，板上与Verilator逐位相等，模型差16拍</td>
+</tr>
+<tr>
+<td>时序</td>
+<td>OOC +0.985 ns(110.9 MHz)，比ch1.03少0.151 ns；整片 +1.220 ns(113.9 MHz)，比ch1.03多0.108 ns</td>
+</tr>
+<tr>
+<td>资源</td>
+<td>OOC LUT 5350(LUTRAM 244)、FF 4504、BRAM 64、DSP 4</td>
+</tr>
+<tr>
+<td>板上</td>
+<td>CoreMark 3500次迭代12.26 s，100 MHz下285.4分</td>
+</tr>
+</tbody></table>
+<p>Embench里变化最大的是crc32(1.391倍，循环回边全部预测对)，最小的是nettle-aes(1.027倍)和nsichneu(1.051倍)。nsichneu是大段顺序的条件判断，每条分支只执行一两次，BTB和方向表帮不上。</p>
+
+      </article>
+      <nav class="pager"><span class="prev"><small>← 上一节（未写）</small><strong>1.03 M 扩展：乘除法</strong></span><span class="next"><small>下一节 →（未写）</small><strong>1.05 S/U 特权级与 PMP</strong></span></nav>
+    </main>
+    <aside class="toc" aria-label="本页内容">
+      <div class="toc-h">本页内容</div>
+      <ul><li class="d2"><a href="#为什么需要分支预测">为什么需要分支预测</a></li><li class="d3"><a href="#控制冒险">控制冒险</a></li><li class="d3"><a href="#七级流水线上的损失">七级流水线上的损失</a></li><li class="d3"><a href="#ch1.03的实测">ch1.03的实测</a></li><li class="d3"><a href="#完美分支预测的收益">完美分支预测的收益</a></li><li class="d2"><a href="#分支预测方案">分支预测方案</a></li><li class="d3"><a href="#静态预测">静态预测</a></li><li class="d3"><a href="#动态预测">动态预测</a></li><li class="d2"><a href="#预测器的选择">预测器的选择</a></li><li class="d3"><a href="#评估工具与指标">评估工具与指标</a></li><li class="d3"><a href="#预测器类型">预测器类型</a></li><li class="d3"><a href="#表的规模">表的规模</a></li><li class="d2"><a href="#流水线中的预测器">流水线中的预测器</a></li><li class="d3"><a href="#预测时机">预测时机</a></li><li class="d3"><a href="#取指宽度">取指宽度</a></li><li class="d3"><a href="#id级回退">ID级回退</a></li><li class="d3"><a href="#表的更新">表的更新</a></li><li class="d3"><a href="#最终配置">最终配置</a></li><li class="d2"><a href="#rtl实现">RTL实现</a></li><li class="d3"><a href="#取指加宽">取指加宽</a></li><li class="d3"><a href="#预测器bpu">预测器bpu</a></li><li class="d3"><a href="#id级回退与ex核对">ID级回退与EX核对</a></li><li class="d2"><a href="#时序收敛">时序收敛</a></li><li class="d3"><a href="#串行化的并行判断">串行化的并行判断</a></li><li class="d3"><a href="#大扇出使能上的控制位与记账逻辑">大扇出使能上的控制位与记账逻辑</a></li><li class="d3"><a href="#lutram推断">LUTRAM推断</a></li><li class="d3"><a href="#未采用的方案">未采用的方案</a></li><li class="d3"><a href="#btb相联度">BTB相联度</a></li><li class="d3"><a href="#遗留路径">遗留路径</a></li><li class="d2"><a href="#本节结果">本节结果</a></li></ul>
+      <div class="toc-note">每节对应一个 Git 标签，<br>checkout 后即可复现本页输出。</div>
+    </aside>
+  </div>
+</div>
+
+<footer class="footer"><span>QIMING · 开源 RISC-V SoC 教程</span><span><a href="../index.html">项目首页</a> · Apache-2.0</span></footer>
+
+<script>
+// 实验台：卡片可展开到全屏；正文里的实验链接在当前页弹出全屏实验台，载入对应的实验。
+// Esc 或"收起"回到原来的阅读位置。实验台在 iframe 里按 Esc 时，会通过 postMessage 通知这里。
+(() => {
+  let cur = null;
+  const lock = on => { document.documentElement.classList.toggle('lab-lock', on); };
+  const collapse = () => {
+    if (!cur) return;
+    if (cur.classList.contains('lab-pop')) { ro && ro.unobserve(cur.querySelector('.lab-view')); cur.remove(); }
+    else { cur.classList.remove('lab-full'); cur.querySelector('.lab-exp').textContent = '展开'; fit(cur.querySelector('.lab-view')); }
+    cur = null; lock(false);
+  };
+  const expand = card => {
+    collapse();
+    card.classList.add('lab-full'); card.querySelector('.lab-exp').textContent = '收起';
+    cur = card; lock(true); fit(card.querySelector('.lab-view'));
+  };
+  // 缩放比只看外层尺寸，不依赖 iframe 里的内容。设计宽是 CSS 变量 --lab-w。
+  // 未展开：--lab-s = 卡片宽 / 设计宽；全屏：--lab-fs = min(1, 视口宽 / 设计宽)，窄屏也保持三栏
+  const fit = view => {
+    const card = view.closest('.lab-card');
+    const w = parseFloat(getComputedStyle(card).getPropertyValue('--lab-w')) || 1280;
+    if (!view.clientWidth) return;
+    if (card.classList.contains('lab-full')) card.style.setProperty('--lab-fs', Math.min(1, view.clientWidth / w).toFixed(4));
+    else card.style.setProperty('--lab-s', (view.clientWidth / w).toFixed(4));
+  };
+  const ro = 'ResizeObserver' in window ? new ResizeObserver(es => es.forEach(e => fit(e.target))) : null;
+  document.querySelectorAll('.lab-card .lab-view').forEach(v => { fit(v); ro && ro.observe(v); });
+  document.querySelectorAll('.lab-card .lab-exp').forEach(b => b.addEventListener('click', () => {
+    const card = b.closest('.lab-card');
+    card === cur ? collapse() : expand(card);
+  }));
+  document.querySelectorAll('.prose a[href^="../lab/"]:not(.lab-acts a)').forEach(a => {
+    a.classList.add('lab-link');
+    a.addEventListener('click', e => {
+      if (e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;   // 想开新标签页的照旧
+      e.preventDefault();
+      const href = a.getAttribute('href');
+      const src = href + (href.includes('?') ? '&' : '?') + 'embed=1';
+      const card = document.createElement('div');
+      card.className = 'lab-card lab-pop';
+      card.innerHTML = '<div class="lab-bar"><span class="lab-title"></span><span class="lab-acts">'
+        + '<button class="lab-exp" type="button">收起</button><a target="_blank" rel="noreferrer">新窗口 ↗</a></span></div><div class="lab-view"><iframe></iframe></div>';
+      card.querySelector('.lab-title').textContent = '实验：' + a.textContent.trim();
+      card.querySelector('.lab-acts a').href = href;
+      card.querySelector('.lab-exp').addEventListener('click', collapse);
+      card.querySelector('iframe').src = src;
+      document.body.append(card);
+      ro && ro.observe(card.querySelector('.lab-view'));
+      expand(card);
+    });
+  });
+  addEventListener('keydown', e => { if (e.key === 'Escape') collapse(); });
+  addEventListener('message', e => { if (e.data === 'qm-lab-close') collapse(); });
+})();
+document.querySelectorAll('figure.code .copy').forEach(b => b.addEventListener('click', () => {
+  const code = b.closest('figure').querySelector('code').innerText.replace(/^\$ /gm, '');
+  navigator.clipboard.writeText(code).then(() => { b.textContent = '已复制'; setTimeout(() => b.textContent = '复制', 1200); });
+}));
+// 滚动高亮：右栏目录和浮动面板里指向同一小节的条目一起亮起
+const links = [...document.querySelectorAll('.toc a')];
+const map = new Map(), all = [];
+const track = a => { const k = decodeURIComponent(a.getAttribute('href').slice(1)); all.push(a); if (!map.has(k)) map.set(k, []); map.get(k).push(a); };
+links.forEach(track);
+let onMark = null;
+const mark = id => { all.forEach(a => a.classList.remove('on')); (map.get(id) || []).forEach(a => a.classList.add('on')); if (onMark) onMark(id); };
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) mark(e.target.id); }), { rootMargin: '-80px 0px -70% 0px' });
+document.querySelectorAll('.prose h2[id], .prose h3[id]').forEach(h => io.observe(h));
+document.getElementById('themeBtn').addEventListener('click', () => {
+  const d = document.documentElement, dark = d.dataset.theme !== 'dark';
+  if (dark) d.dataset.theme = 'dark'; else delete d.dataset.theme;
+  try { localStorage.setItem('qm-theme', dark ? 'dark' : 'light'); } catch (e) {}
+});
+// 左栏章节分组：展开/收起状态记在浏览器里；当前章节总是展开
+(() => {
+  let st = {}; try { st = JSON.parse(localStorage.getItem('qm-nav') || '{}'); } catch (e) {}
+  document.querySelectorAll('.nav-group').forEach(d => {
+    const g = d.dataset.g, cur = !!d.querySelector('a.active');
+    if (!cur && g in st) d.open = st[g];
+    d.addEventListener('toggle', () => { st[g] = d.open; try { localStorage.setItem('qm-nav', JSON.stringify(st)); } catch (e) {} });
+  });
+})();
+// 左栏本页标题树：点箭头展开或收起；滚动时高亮当前小节，并自动展开它所在的二级标题
+(() => {
+  const tree = document.querySelector('.ptree'); if (!tree) return;
+  tree.querySelectorAll('.ptog:not(.none)').forEach(b => b.addEventListener('click', e => { e.preventDefault(); b.closest('.p2').classList.toggle('open'); }));
+  const links = [...tree.querySelectorAll('a[data-h]')];
+  const byId = new Map(links.map(a => [a.dataset.h, a]));
+  let auto = null;
+  const mark = id => {
+    const a = byId.get(id); if (!a) return;
+    links.forEach(x => x.classList.toggle('on', x === a));
+    const sec = a.closest('.p2');
+    if (sec && sec.classList.contains('has') && !sec.classList.contains('open')) {
+      if (auto && auto !== sec) auto.classList.remove('open');
+      sec.classList.add('open'); auto = sec;
+    }
+  };
+  const hs = [...document.querySelectorAll('.prose h2[id], .prose h3[id]')];
+  const io2 = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) mark(e.target.id); }), { rootMargin: '-80px 0px -70% 0px' });
+  hs.forEach(h => io2.observe(h));
+})();
+// 目录栏开关：宽屏收起/展开整栏并记住状态；窄屏作为抽屉弹出
+(() => {
+  const btn = document.getElementById('menuBtn'), side = document.getElementById('sidebar');
+  const narrow = () => matchMedia('(max-width:900px)').matches;
+  try { if (localStorage.getItem('qm-side') === 'off') document.body.classList.add('side-off'); } catch (e) {}
+  const label = () => {
+    const shown = narrow() ? side.classList.contains('open') : !document.body.classList.contains('side-off');
+    const t = shown ? '收起目录' : '展开目录';
+    btn.title = t; btn.setAttribute('aria-label', t);
+  };
+  btn.addEventListener('click', () => {
+    if (narrow()) {
+      document.body.classList.toggle('drawer-open', side.classList.toggle('open'));
+    } else {
+      const off = document.body.classList.toggle('side-off');
+      try { localStorage.setItem('qm-side', off ? 'off' : 'on'); } catch (e) {}
+    }
+    label();
+  });
+  addEventListener('resize', label);
+  label();
+})();
+// 层次（本页大纲）：按钮放在左上角目录开关旁边，只在左栏收起时出现；点开后占住左侧一栏并一直显示，
+// 展开目录树时收起。列表从右栏 .toc 克隆，接上同一套滚动高亮
+(() => {
+  const src = document.querySelector('.toc ul');
+  const menuBtn = document.getElementById('menuBtn');
+  if (!src || !src.querySelector('a') || !menuBtn) return;
+  const btn = document.createElement('button');
+  btn.type = 'button'; btn.id = 'outlineBtn'; btn.className = 'outline-fab';
+  btn.title = '本页内容'; btn.setAttribute('aria-label', '本页内容'); btn.setAttribute('aria-expanded', 'false'); btn.setAttribute('aria-controls', 'outlinePanel');
+  btn.innerHTML = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><circle cx="3" cy="4" r=".9" fill="currentColor" stroke="none"/><line x1="5.5" y1="4" x2="13.5" y2="4"/><circle cx="5" cy="8" r=".9" fill="currentColor" stroke="none"/><line x1="7.5" y1="8" x2="13.5" y2="8"/><circle cx="7" cy="12" r=".9" fill="currentColor" stroke="none"/><line x1="9.5" y1="12" x2="13.5" y2="12"/></svg>';
+  const panel = document.createElement('nav');
+  panel.id = 'outlinePanel'; panel.className = 'outline-panel'; panel.hidden = true; panel.setAttribute('aria-label', '本页内容');
+  const head = document.createElement('div'); head.className = 'outline-h'; head.textContent = '本页内容';
+  panel.append(head, src.cloneNode(true));
+  menuBtn.after(btn);
+  document.body.append(panel);
+  const links = [...panel.querySelectorAll('a')];
+  links.forEach(track);
+  // 让当前小节的条目留在面板可见范围内（只滚动面板，不动页面）
+  const reveal = () => {
+    const on = panel.querySelector('a.on'); if (!on) return;
+    const top = on.offsetTop, bot = top + on.offsetHeight;
+    if (top < panel.scrollTop + 4) panel.scrollTop = Math.max(0, top - 4);
+    else if (bot > panel.scrollTop + panel.clientHeight - 4) panel.scrollTop = bot - panel.clientHeight + 4;
+  };
+  const set = open => {
+    panel.hidden = !open;
+    document.body.classList.toggle('outline-open', open);
+    btn.classList.toggle('on', open); btn.setAttribute('aria-expanded', String(open));
+    if (!open) return;
+    const cur = document.querySelector('.toc a.on');
+    if (cur) { const h = cur.getAttribute('href'); links.forEach(a => a.classList.toggle('on', a.getAttribute('href') === h)); }
+    else if (!panel.querySelector('a.on')) links[0].classList.add('on'); // 还没滚到任何小节：先亮第一项
+    reveal();
+  };
+  onMark = () => { if (!panel.hidden) reveal(); };
+  // 按钮常显：点一下，左边就是本页大纲。目录树开着时先收起目录树再显示大纲；再点一次收起大纲。
+  btn.addEventListener('click', () => {
+    if (!panel.hidden) { set(false); return; }
+    const side = document.getElementById('sidebar');
+    const drawerOpen = matchMedia('(max-width:900px)').matches && side.classList.contains('open');
+    if (drawerOpen || !document.body.classList.contains('side-off')) menuBtn.click();
+    set(true);
+  });
+  // 展开目录树时收起层次面板；点面板里的条目只跳转，不收起
+  menuBtn.addEventListener('click', () => set(false));
+})();
+// 阅读进度条：页面顶部一条细线，按滚动进度变长
+(() => {
+  const bar = document.createElement('div'); bar.className = 'progress'; bar.setAttribute('aria-hidden', 'true');
+  document.body.append(bar);
+  const upd = () => {
+    const max = document.documentElement.scrollHeight - innerHeight;
+    bar.style.width = (max > 0 ? Math.min(1, Math.max(0, scrollY / max)) : 0) * 100 + '%';
+  };
+  addEventListener('scroll', upd, { passive: true });
+  addEventListener('resize', upd);
+  upd();
+})();
+</script>
+</body>
+</html>

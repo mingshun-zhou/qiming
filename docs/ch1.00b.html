@@ -1,0 +1,604 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1.00b CPU 设计方法 · QIMING 教程</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230c0b0a'/%3E%3Ccircle cx='16' cy='12' r='4' fill='%23e07a2b'/%3E%3Cline x1='6' y1='20' x2='26' y2='20' stroke='%23f4f1ea' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
+<script>try{if(localStorage.getItem('qm-theme')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}</script>
+<link rel="stylesheet" href="docs.css">
+</head>
+<body>
+
+<aside class="sidebar" id="sidebar">
+  <a class="brand" href="../index.html" aria-label="QIMING 首页">
+    <svg viewBox="0 0 38 22" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="19" cy="8.5" r="4" fill="#e07a2b"/>
+      <line x1="2" y1="16.5" x2="36" y2="16.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <span><b>QIMING</b><small>从零手搓 RISC-V SoC</small></span>
+  </a>
+  <div class="side-ver"><i></i>教程草稿 · 未发布</div>
+  <nav><details class="nav-group" data-g="00"><summary><span>00</span>环境与方法<i class="chev"></i></summary><span class="todo"><em>0</em>开发环境</span></details><details class="nav-group" data-g="01" open><summary><span>01</span>CPU<i class="chev"></i></summary><a href="ch1.00.html"><em>1.00</em>CPU 设计基础</a><a href="ch1.00b.html" class="active"><em>1.00b</em>CPU 设计方法</a><ul class="ptree"><li class="p2" data-sec="性能指标"><div class="prow"><span class="ptog none"></span><a href="#性能指标" data-h="性能指标">性能指标</a></div></li><li class="p2 has" data-sec="开发平台与工具"><div class="prow"><button class="ptog" type="button" aria-label="展开或收起"></button><a href="#开发平台与工具" data-h="开发平台与工具">开发平台与工具</a></div><ul class="ptree3"><li><a href="#运行平台" data-h="运行平台">运行平台</a></li><li><a href="#负载程序" data-h="负载程序">负载程序</a></li><li><a href="#test工具" data-h="test工具">test工具</a></li></ul></li><li class="p2 has" data-sec="开发流程"><div class="prow"><button class="ptog" type="button" aria-label="展开或收起"></button><a href="#开发流程" data-h="开发流程">开发流程</a></div><ul class="ptree3"><li><a href="#1.瓶颈定位" data-h="1.瓶颈定位">1.瓶颈定位</a></li><li><a href="#2.模型评估" data-h="2.模型评估">2.模型评估</a></li><li><a href="#3.时序预估" data-h="3.时序预估">3.时序预估</a></li><li><a href="#4.功能实现与验证" data-h="4.功能实现与验证">4.功能实现与验证</a></li><li><a href="#5.测量、校准与取舍" data-h="5.测量、校准与取舍">5.测量、校准与取舍</a></li></ul></li><li class="p2 has" data-sec="qm2的微架构"><div class="prow"><button class="ptog" type="button" aria-label="展开或收起"></button><a href="#qm2的微架构" data-h="qm2的微架构">QM2的微架构</a></div><ul class="ptree3"><li><a href="#目标" data-h="目标">目标</a></li><li><a href="#为什么是七级" data-h="为什么是七级">为什么是七级</a></li><li><a href="#同步电路的时序约束" data-h="同步电路的时序约束">同步电路的时序约束</a></li><li><a href="#延迟与代价" data-h="延迟与代价">延迟与代价</a></li></ul></li><li class="p2" data-sec="每节的评估结果"><div class="prow"><span class="ptog none"></span><a href="#每节的评估结果" data-h="每节的评估结果">每节的评估结果</a></div></li></ul><a href="ch1.01.html"><em>1.01</em>七级流水线骨架</a><span class="todo"><em>1.02</em>CSR、异常、中断与性能计数器</span><span class="todo"><em>1.03</em>M 扩展：乘除法</span><a href="ch1.04.html"><em>1.04</em>分支预测</a><span class="todo"><em>1.05</em>S/U 特权级与 PMP</span><span class="todo"><em>1.06</em>Sv32 地址转换</span><span class="todo"><em>1.07</em>L1 Cache 与 AXI</span><span class="todo"><em>1.08</em>总线接口 BIU</span><span class="todo"><em>1.09</em>A 扩展：原子指令</span><span class="todo"><em>1.10</em>顺序双发射</span><span class="todo"><em>1.11</em>性能优化</span></details><details class="nav-group" data-g="02"><summary><span>02</span>SoC 集成与外设<i class="chev"></i></summary><span class="todo"><em>2.01</em>最小 SoC 与仿真平台</span><span class="todo"><em>2.02</em>地址映射与 AXI crossbar</span><span class="todo"><em>2.03</em>APB 总线、SYSCON 与 GPIO</span><span class="todo"><em>2.04</em>UART 串口</span><span class="todo"><em>2.05</em>中断：CLINT 与 PLIC</span><span class="todo"><em>2.06</em>跨时钟域与 DDR3</span><span class="todo"><em>2.07</em>SPI：QSPI Flash 与 SD 卡</span></details><details class="nav-group" data-g="03"><summary><span>03</span>Tiny-GPU<i class="chev"></i></summary><span class="todo"><em>3.01</em>SIMT 核与指令集</span><span class="todo"><em>3.02</em>GPU 访存</span><span class="todo"><em>3.03</em>GPU 接入 SoC</span></details><details class="nav-group" data-g="04"><summary><span>04</span>启动 Linux<i class="chev"></i></summary><span class="todo"><em>4.01</em>BootROM</span><span class="todo"><em>4.02</em>OpenSBI 与设备树</span><span class="todo"><em>4.03</em>内核与根文件系统</span><span class="todo"><em>4.04</em>RTL 仿真启动 Linux</span><span class="todo"><em>4.05</em>GPU 驱动与用户程序</span><span class="todo"><em>4.06</em>SD 卡驱动、关机与重启</span></details><details class="nav-group" data-g="05"><summary><span>05</span>固化启动<i class="chev"></i></summary><span class="todo"><em>5.01</em>JTAG 加载</span><span class="todo"><em>5.02</em>从 QSPI Flash 启动</span></details></nav>
+  <div class="side-foot">
+    <a href="../index.html">↗ 项目首页</a>
+    <a href="https://github.com/mingshun-zhou" target="_blank" rel="noreferrer">↗ GitHub</a>
+    <p>Qiming-SoC · Apache-2.0</p>
+  </div>
+</aside>
+
+<header class="topbar">
+  <div class="crumb"><button class="menu-btn" id="menuBtn" type="button" aria-label="收起目录" title="收起目录"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="8.5,4 4.5,8 8.5,12"/><polyline points="12.5,4 8.5,8 12.5,12"/></svg></button><a href="../index.html">QIMING 教程</a><i>/</i>CPU</div>
+  <div class="top-actions">
+    <a href="https://github.com/mingshun-zhou" target="_blank" rel="noreferrer">反馈与讨论</a>
+    <button type="button" id="themeBtn"><span class="theme-dot"></span>阅读外观</button>
+  </div>
+</header>
+
+<div class="shell">
+  <div class="page">
+    <main>
+      <div class="eyebrow">CHAPTER 01<i>/</i><b>1.00b</b></div>
+      <h1>1.00b CPU设计方法</h1>
+      <div class="meta-row"><div><span>通用方法，本节没有代码标签</span><span><a href="../lab/" target="_blank" rel="noreferrer">打开流水线实验台 ↗</a></span></div></div>
+      <article class="prose">
+<p>后面每一节都要给CPU加功能或者做优化，例如加乘除法、加分支预测、改成双发射。动手之前要评估这项改动值不值得做、应该做成什么样；做完之后要保证它是对的，并测出它实际带来了多少收益。本节介绍本项目做这些评估和测试用到的工具和方法，最后给出QM2的微架构。从1.01开始，每一节都按这套方法开发。本节不对应代码标签。</p>
+<h2 id="性能指标"><a class="anchor" href="#性能指标">#</a>性能指标</h2>
+<p>衡量一颗CPU的性能，最直接的办法是找基准程序跑分。本项目用两套基准程序：<strong>CoreMark</strong>是主要指标，只统计它的<strong>计时区段</strong>，也就是参与计分的那部分程序；<strong>Embench-IoT</strong>用来交叉验证，防止优化变成针对CoreMark的过拟合。Embench-IoT有19个程序，每个程序报计时区段的拍数，汇总时取几何平均。</p>
+<p>CoreMark的分数常写成CoreMark/MHz，意思是每兆赫兹的时钟频率能跑多少分，也就是每个时钟周期完成了多少工作，在量纲上和IPC是同一类。</p>
+<p>CoreMark/MHz再乘以Fmax，就是本项目的<strong>绝对分数</strong>。在量纲上，它等于每秒完成的工作量，也就是IPS，即吞吐量。评估绝对分数时，需要综合看这两个指标。二者常常此消彼长、相互制衡：每拍做的事越多，这一拍往往就越长，Fmax也就可能被拉低。</p>
+<p>Fmax有三种来源，得出的数并不相同：</p>
+<ol>
+<li><strong>OOC估算</strong>: 只对CPU顶层<code>rv_cpu_top</code>做综合与布局布线（out-of-context，不带SoC和板级逻辑），按时序余量换算出Fmax。没有SoC带来的布线拥塞，所以三者里最高；</li>
+<li><strong>整片估算</strong>: 带上板级顶层做完整的综合与布局布线，取能满足时序余量≥0的频率；</li>
+<li><strong>板上实测</strong>: 取开发板上实际运行的频率，CoreMark也取板上跑出的值。</li>
+</ol>
+<p>最终结论以板上实测为准。写绝对分数时都注明频率取自哪一种，不同来源的分数不放在同一张表里直接比较。</p>
+<h2 id="开发平台与工具"><a class="anchor" href="#开发平台与工具">#</a>开发平台与工具</h2>
+<p>一个功能从想法到上板，要用到不少工具，下面分三类介绍：</p>
+<ol>
+<li><strong>运行平台</strong>: 把一个RISC-V程序跑起来、得出结果的工具或硬件，本项目有五个；</li>
+<li><strong>程序</strong>: 放到平台上跑的东西，分基准程序和测试程序两类；</li>
+<li><strong>检查方式</strong>: 挂在某个平台上、用来判断结果对不对或者看清过程的手段。</li>
+</ol>
+<p>五个平台按抽象层次从高到低排列，分别属于业界通用的几类工具：功能模拟器、性能模拟器、RTL仿真器、综合与实现工具、FPGA原型。越往下越接近真实电路，得到的数字越可信，但速度越慢。下图按这个顺序从上到下排列，画出每一层的输入、平台、挂在平台上的检查方式和输出。</p>
+<figure class="fig"><img src="img/ch1.00b/platforms.svg" alt="图1：五个运行平台按抽象层次从上到下排列。绿色是程序，蓝色是平台，紫色标签是挂在平台上的检查方式，橙色是平台的输出"><figcaption>图1：五个运行平台按抽象层次从上到下排列。绿色是程序，蓝色是平台，紫色标签是挂在平台上的检查方式，橙色是平台的输出</figcaption></figure>
+<h3 id="运行平台"><a class="anchor" href="#运行平台">#</a>运行平台</h3>
+<p><strong>Spike</strong>是RISC-V官方的<strong>功能模拟器</strong>，工作在ISA级。它按规范一条一条执行指令，工作方式类似单周期CPU：每拍完整执行一条指令，没有流水线，也没有各种冒险。它给出每条指令的执行结果，即规范上的正确答案。本项目用它当<strong>绝对正确参考模型</strong>，其他平台的执行结果都要和它对比。</p>
+<p><strong>qmodel</strong>是本项目用C++写的<strong>性能模拟器</strong>，工作在微架构级，拍数是周期近似（cycle-approximate）的，下文简称<strong>模型</strong>。它底层调用Spike的库执行指令，Spike每执行完一条，就把这条指令的PC、指令字、源和目的寄存器、访存地址、分支结果交给qmodel。qmodel自己不实现任何指令，也不模拟数据通路，只按配置文件里的流水线规则推算每条指令在哪一拍发射，例如load-use要等2拍、分支预测错要作废3拍。最后输出近似的总拍数，并按Top-Down把每拍的发射槽位归类，得到CPI栈图的预测。配置项和RTL的参数一一对应，同名同含义。改一个流水线参数只要改配置里的一个数字，不用写RTL。</p>
+<p><strong>Verilator</strong>是<strong>RTL仿真器</strong>，属于周期精确（cycle-accurate）的编译型仿真器。它把RTL编译成C++程序，每个时钟周期算一次所有寄存器的新值。所以它知道每一拍发生了什么：电路有bug，仿真结果就跟着出错；电路在哪里多停了几拍，仿真的拍数也就多几拍。但Verilator不模拟门延迟和布线，不知道电路能跑多高的频率。RTL里的Top-Down分类信号用<code>td_*</code>探针引出，仿真主程序每一拍去读这些探针统计槽位，得到实测的CPI栈图。</p>
+<p><strong>Vivado</strong>是<strong>综合与实现工具</strong>，不属于模拟器。它把RTL综合成FPGA上的LUT、触发器、BRAM，再布局布线，算出每条路径的延迟。它不跑程序，输出的是时序余量、最差路径和资源用量。</p>
+<p><strong>开发板</strong>是<strong>FPGA原型</strong>，上面的FPGA是XC7A100T-2。Vivado生成的比特流下载进去以后，程序在真实硬件上以100MHz运行，CoreMark的分数从串口打印出来。板上程序还能读<code>mcycle</code>、<code>minstret</code>和<code>mhpmcounter3</code>到<code>mhpmcounter9</code>这组性能计数器，其中<code>mhpmcounter3</code>到<code>mhpmcounter9</code>对应Top-Down第二层的七类发射槽位。</p>
+<table>
+<thead>
+<tr class="tcap"><th colspan="5">运行平台对比</th></tr>
+<tr>
+<th>平台</th>
+<th>类型</th>
+<th>程序的执行结果怎么得到</th>
+<th>时钟周期数怎么得到</th>
+<th>实测速度</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Spike</td>
+<td>功能模拟器（ISA级）</td>
+<td>按RISC-V指令集规范执行</td>
+<td>无</td>
+<td>和qmodel相同</td>
+</tr>
+<tr>
+<td>qmodel</td>
+<td>性能模拟器（周期近似）</td>
+<td>由Spike逐条执行</td>
+<td>按流水线规则推算</td>
+<td>约1500万到1650万条/秒</td>
+</tr>
+<tr>
+<td>Verilator</td>
+<td>RTL仿真器（周期精确）</td>
+<td>RTL逐拍算出</td>
+<td>RTL实际跑出的拍数</td>
+<td>约200万到350万拍/秒</td>
+</tr>
+<tr>
+<td>Vivado</td>
+<td>综合与实现工具</td>
+<td>不跑程序</td>
+<td>不跑程序</td>
+<td>一次OOC实现约4到6分钟</td>
+</tr>
+<tr>
+<td>开发板</td>
+<td>FPGA原型</td>
+<td>板上CPU执行</td>
+<td>板上<code>mcycle</code>计数</td>
+<td>100MHz真实时钟</td>
+</tr>
+</tbody></table>
+<p>同一个30次迭代的CoreMark短版，qmodel约1.3秒跑完，Verilator要11到13秒，qmodel快8到10倍。</p>
+<p>qmodel、Verilator和开发板都给出程序的拍数，但一致的程度不同。qmodel按规则推算，拍数是近似的，偏差靠后面的模型校准来纠正。</p>
+<p>Verilator和开发板之间可以做到逐拍一致。CPU是同步电路，每一拍的寄存器状态只由上一拍的状态和这一拍的输入决定。Verilator逐拍计算的就是这个关系；板上只要时序收敛，FPGA每一拍算出的状态也一样。所以只要两边从同一个复位状态出发，每一拍的输入相同，结果就逐拍相同。1.02上板时，板上读出的9个性能计数器和仿真逐位相等。</p>
+<p>反过来，输入不同就会导致两边不一致，例如DDR的应答时序和仿真模型不同、异步到来的中断信号、跨时钟域信号的采样时刻不确定。这时Verilator只能保证执行结果和板子一致，拍数会有差别。1.10上板时，提交的指令数两边相等，<code>mcycle</code>板上多530拍，差别全在存储一侧。</p>
+<h3 id="负载程序"><a class="anchor" href="#负载程序">#</a>负载程序</h3>
+<p>基准程序回答跑得快不快，只给出拍数或分数：</p>
+<ul>
+<li><strong>CoreMark</strong>、<strong>Embench-IoT</strong>: 见上面的性能指标，两者都自带结果校验，校验通过才报分数；</li>
+<li><strong>微基准</strong>: 每个程序只考一个机制，例如分支模式、依赖链、load-use、乘法吞吐量。源文件开头写着每次迭代的指令数和期望拍数的手算方法。手算的拍数是确定的，所以qmodel和RTL跑出的拍数都应该和手算的完全一致，用来检查模型和RTL有没有算错。</li>
+</ul>
+<p>测试程序回答功能对不对，结果是通过或失败：</p>
+<ul>
+<li><strong>riscv-tests</strong>: RISC-V官方的指令测试集，按指令类别分组，例如<code>rv32ui</code>是用户态整数指令，<code>rv32mi</code>是机器模式的CSR与异常；</li>
+<li><strong>定向测试</strong>: 针对riscv-tests覆盖不到的场景手写的测试程序，每个测一种情况，例如数据冒险、中断到来的时机、store后紧跟load。</li>
+</ul>
+<h3 id="test工具"><a class="anchor" href="#test工具">#</a>test工具</h3>
+<p><strong>Difftest</strong>用Spike检查RTL执行的每一条指令。同一个程序分别在Verilator和Spike上运行，再把RTL的提交记录和Spike的执行日志逐条对比，比较PC、指令、写回值、特权级，以及进入trap的原因和地址。遇到第一处不一致就报出这条指令。riscv-tests和定向测试都要经过Difftest。</p>
+<p>Difftest有两种模式：</p>
+<p><strong>默认模式</strong>：Spike独立运行整个程序，再和RTL的提交记录逐条对比。适用于大部分测试。</p>
+<p><strong>锁步模式</strong>：中断和MMIO类的测试用这种模式。Spike自己运行时，进入中断的时刻和从外设读到的值都和RTL不同，没法逐条对比。锁步模式下，Spike按RTL的提交记录一步一步执行：RTL在哪条指令处进入中断，Spike就在那里进入；MMIO读直接返回RTL读到的值。其余指令照常由Spike按规范执行，再按同样的规则对比。</p>
+<figure class="fig"><img src="img/ch1.00b/difftest.svg" alt="图2：Difftest的流程。Verilator仿真结束后，按RTL的提交记录逐条和Spike对比；中断和MMIO类测试的参考侧换成spike_lockstep"><figcaption>图2：Difftest的流程。Verilator仿真结束后，按RTL的提交记录逐条和Spike对比；中断和MMIO类测试的参考侧换成spike_lockstep</figcaption></figure>
+<p>此外，CPU的正确性不能依赖存储恰好在第几拍应答，所以回归测试还要在几种存储时序下各跑一遍：零延时；随机延时和反压；多笔请求在途、乱序返回。</p>
+<p><strong>testbench</strong>指模块级testbench，也挂在Verilator上，测的是单个模块，不经过整个CPU。仓库里是<code>sim/unit/tb_*.cpp</code>，用Verilator编译被测模块，C++程序给它随机激励，同时用C++写的参考模型算出期望值，逐拍比较，例如寄存器堆、取指单元、乘除法单元、AXI crossbar各有一个。模块里的错误在整核上往往要特定的指令序列才能触发，用testbench单独测更容易测全。</p>
+<p><strong>Konata</strong>是一个流水线可视化工具，按拍画出每条指令在哪一级、在哪里冻结、在哪里被冲刷。qmodel和Verilator都能写出它读的日志。RTL一侧给每条指令在取指时分一个仿真用的序号，随流水线寄存器往下传，仿真主程序每拍读各级的序号写日志；这个序号不驱动任何功能逻辑，综合时被删掉，不占资源。两边的日志并排打开，能直接看出模型和RTL从哪一拍开始不同。</p>
+<figure class="fig"><img src="img/ch1.00b/konata.png" alt="图3：Konata的界面，打开的是QM2（ch1.02）跑定向测试hazard时Verilator写出的日志，截取test_26、test_27两段。左列是序号、PC和汇编，右边每条指令一行，横轴是拍，色块是所在的级（FQ是取指队列）；序号4的bne要用上一条lw的结果，在ID冻结2拍（色块里的1、2），后面三条在FQ里跟着等；序号11的bnez在EX判定跳转，已经取进来的序号12到15四条指令被冲刷（变暗的半截色块），序号16起从目标0x80000444重新取指"><figcaption>图3：Konata的界面，打开的是QM2（ch1.02）跑定向测试hazard时Verilator写出的日志，截取test_26、test_27两段。左列是序号、PC和汇编，右边每条指令一行，横轴是拍，色块是所在的级（FQ是取指队列）；序号4的bne要用上一条lw的结果，在ID冻结2拍（色块里的1、2），后面三条在FQ里跟着等；序号11的bnez在EX判定跳转，已经取进来的序号12到15四条指令被冲刷（变暗的半截色块），序号16起从目标0x80000444重新取指</figcaption></figure>
+<h2 id="开发流程"><a class="anchor" href="#开发流程">#</a>开发流程</h2>
+<p>任何一项微架构决定，例如流水线级数、分支预测器大小、双发射的配对规则、Cache参数，都按下面五步走。五步分属两个层次：</p>
+<ul>
+<li><strong>微架构层</strong>（第1到3步）：在写RTL之前，用模型和时序预算决定做什么、做多大、放在流水线的哪一级；</li>
+<li><strong>RTL实现层</strong>（第4、5步）：把决定做成RTL，验证它是对的，测出实际的收益，再决定留不留。</li>
+</ul>
+<figure class="fig"><img src="img/ch1.00b/design-flow.svg" alt="图4：每项设计决定都要走完五个步骤。第1到3步在微架构层，第4、5步在RTL实现层"><figcaption>图4：每项设计决定都要走完五个步骤。第1到3步在微架构层，第4、5步在RTL实现层</figcaption></figure>
+<p>两层之间有两条回路：第3步发现一拍放不下、需要拆拍时，回到第2步用新的延迟重算；第5步发现模型和RTL对不上时，修正模型，再重跑第2步受影响的结论。</p>
+<p>这样分层，是因为两边的速度差了两个数量级。qmodel跑一次CoreMark约1秒，一轮参数扫描几分钟；RTL一侧要写代码、跑回归测试，一次OOC实现就要4到6分钟，一轮下来要几个小时。所以先在模型上筛掉收益小的方向，把理论收益大的做到RTL。</p>
+<h3 id="1.瓶颈定位"><a class="anchor" href="#1.瓶颈定位">#</a>1.瓶颈定位</h3>
+<p>根据CPI栈图，找出损失最大的那一类问题，假设优化它能带来收益。CPI栈图只说明损失属于哪一类，例如Core Bound里的load-use，但不能说明具体是什么样的load-use指令序列造成的。所以接着用Konata定位：打开日志，找到load-use冻结最集中的几条指令，看是哪种序列，例如load后面紧跟着用它结果的加法，或者一个跳转之后取指来不及。后面几步的理想化和参数，都针对这类指令序列来定。</p>
+<h3 id="2.模型评估"><a class="anchor" href="#2.模型评估">#</a>2.模型评估</h3>
+<p>先做<strong>上限分析</strong>：在qmodel里只把一个部件换成理想版本，其余不变，看CPI最多能降多少。这个数是任何真实设计的上限。可选的理想化项：</p>
+<table>
+<thead>
+<tr class="tcap"><th colspan="2">理想化项</th></tr>
+<tr>
+<th>理想化项</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>完美分支预测</td>
+<td>方向和目标都猜对，没有分支纠正带来的气泡</td>
+</tr>
+<tr>
+<td>零load-use</td>
+<td>load的结果下一拍就能被后面的指令使用</td>
+</tr>
+<tr>
+<td>单拍乘除</td>
+<td>乘法、除法都在1拍内出结果</td>
+</tr>
+<tr>
+<td>无配对限制</td>
+<td>任意两条指令都能同一拍发射，只受真数据相关约束</td>
+</tr>
+<tr>
+<td>完美Cache</td>
+<td>I-Cache和D-Cache从不缺失</td>
+</tr>
+<tr>
+<td>完美TLB</td>
+<td>ITLB和DTLB从不缺失</td>
+</tr>
+</tbody></table>
+<p>降得越多，这个部件越值得改进。如果上限本身就低，真实设计即使做得再好提升也不大，那就换一个方向，回到第1步看其他类型的损失。</p>
+<p>上限够高的部件，再做<strong>参数扫描</strong>，例如BTB项数、方向表大小、取指队列深度。每个候选点都在全部负载上跑一遍，画出IPC随参数变化的曲线，找到收益不再明显增长的拐点。</p>
+<p>有些选项会改变Fmax，例如流水线级数、前递路径。扫描这类选项时，同时用最小原型估Fmax：原型只搭出和这个选项相关的那几条寄存器到寄存器的路径，不是完整的CPU，单独做OOC实现，几分钟就能得出这几条路径能不能放进一拍。然后选IPC×Fmax最大的点，而不是IPC最大的点，因为IPC最大的点往往要在一拍里塞更多逻辑。</p>
+<p>分支预测器另有一个更快的办法：固定指令流，只换预测器。Spike跑负载时导出分支trace，记下每条控制流指令的PC、类型、方向和目标；一个独立的小程序读同一份trace，并排比较各种预测器的<strong>MPKI</strong>（每千条指令里预测错的次数），不用跑完整的模型。选定结构以后再放进qmodel。</p>
+<h3 id="3.时序预估"><a class="anchor" href="#3.时序预估">#</a>3.时序预估</h3>
+<p>写RTL之前，先对照时序预算，估计这项改动增加的逻辑能不能在一个时钟周期（100MHz下是10ns）内完成。做法是确定这项改动要放在流水线的哪一级、要在这一级再串多少级LUT，再对照后面“同步电路的时序约束”中的规则。</p>
+<p>一拍如果放不下，就要拆成两拍，放到相邻的两个流水级。但拆拍有副作用，比如会让某个延迟多1拍（例如结果晚一拍才能用），这时要重新回到第2步，用新的延迟在模型里重跑一遍，确认这项改动仍然值得做。</p>
+<h3 id="4.功能实现与验证"><a class="anchor" href="#4.功能实现与验证">#</a>4.功能实现与验证</h3>
+<p>按第2、3步定下的参数和级的划分写RTL。改动带参数开关，关掉开关就回到改动前的行为，方便后续回退和对比。需要统计的新事件，例如新的冻结原因、预测器的命中次数，在写RTL时一起加上Top-Down探针和性能计数器，否则第5步看不到这项改动省下的拍数落在哪一类里。</p>
+<p><strong>正确性优先</strong>，测性能之前要先保证结果是对的。各种验证手段分工如下：</p>
+<ul>
+<li>riscv-tests：官方指令集测试程序，验证RTL能否正确执行指令，全部经过Difftest；</li>
+<li>定向测试：检查这项改动引入的特定场景，例如新的前递路径、新的冲刷来源，同样经过Difftest；</li>
+<li>testbench：改动集中在某个模块里时，单独测这个模块；</li>
+<li>多种存储配置：回归测试在每种存储时序下各跑一遍，检查正确性不依赖存储的应答拍数；</li>
+<li>锁步模式：中断和MMIO类测试用锁步模式（<code>spike_lockstep</code>）比对。</li>
+</ul>
+<p>开关打开和关闭两种配置都要过一遍，关闭时的结果和拍数应该和改动前完全相同。</p>
+<h3 id="5.测量、校准与取舍"><a class="anchor" href="#5.测量、校准与取舍">#</a>5.测量、校准与取舍</h3>
+<p>Verilator跑全部负载，得到程序总拍数、CoreMark/MHz和CPI栈图。仿真平台每拍检查各类槽位个数之和等于发射宽度，不成立就让仿真失败，保证CPI栈图里没有漏记或重复记的槽位。</p>
+<p>Vivado对<code>rv_cpu_top</code>在100MHz约束下做OOC实现，得到时序余量、最差路径、逻辑级数、布线延迟占比和资源（LUT、FF、BRAM、DSP）。Fmax按时序余量换算：</p>
+<figure class="code plain"><figcaption><span></span><button class="copy" type="button" aria-label="复制">复制</button></figcaption><pre><code>Fmax = 1000 / (10 - 时序余量) MHz      # 时序余量以ns为单位</code></pre></figure>
+<p>例如时序余量+1.359ns，Fmax=1000/8.641≈115.7MHz。Fmax以布局布线后的结果为准，不看只综合的估计。FPGA上布线占路径延迟的大头，只综合会低估它，具体原因见后面的“同步电路的时序约束”。</p>
+<p>测完还要<strong>校准模型</strong>。第2步的决定都建立在qmodel上。模型不准，前面的上限和拐点就可能是错的。所以每一节都用同一批负载在qmodel、Verilator和开发板上各跑一遍。三方用同一套Top-Down计数，名字和定义都相同：qmodel里是它的统计，RTL里是<code>td_*</code>探针，板上是<code>mhpmcounter3</code>到<code>mhpmcounter9</code>，所以可以逐项相减。</p>
+<table>
+<thead>
+<tr class="tcap"><th colspan="2">模型校准允许的偏差</th></tr>
+<tr>
+<th>比较项</th>
+<th>允许的偏差</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>总拍数</td>
+<td>CoreMark≤3%；Embench每个程序≤5%</td>
+</tr>
+<tr>
+<td>Top-Down第一、二层各类占比</td>
+<td>≤2个百分点</td>
+</tr>
+<tr>
+<td>分支MPKI、Cache MPKI</td>
+<td>≤5%</td>
+</tr>
+<tr>
+<td>微基准拍数</td>
+<td>模型与RTL完全相同</td>
+</tr>
+</tbody></table>
+<p>偏差超限时，用Konata把模型和RTL跑同一段指令的日志并排打开，找出两边分歧的那一拍，再判断原因属于哪一种：模型漏建了某个机制，RTL的行为和规格不符，还是仿真用的存储模型和板上的DDR不符。是模型的问题就修模型，修完重跑第2步受影响的结论。1.10的三方校准里，CoreMark 4000次迭代的计时区段，qmodel比板上多98295拍，偏差0.0082%。</p>
+<p>最后按绝对分数决定这项改动默认打开还是关闭：IPC上升但频率降得更多、乘积变小时，默认关闭。频率用哪一种来源，按性能指标里的规定写明。</p>
+<h2 id="qm2的微架构"><a class="anchor" href="#qm2的微架构">#</a>QM2的微架构</h2>
+<p><strong>QM2</strong>是本项目CPU的代号，上一代CPU叫<strong>QM1</strong>。QM2的总体结构，即：流水线分几级、每级的职责、一个时钟周期允许多少逻辑（也就是时序预算），在写RTL之前就定下来，依据是QM1的关键路径摸底、最紧路径的原型OOC实测和模型的扫描结果。开发流程第3步时序预估，对照的就是这里的规则。</p>
+<h3 id="目标"><a class="anchor" href="#目标">#</a>目标</h3>
+<p>目标时钟100MHz，即每拍10ns，器件XC7A100T-2。所有约束都针对<code>rv_cpu_top</code>布局布线后的OOC结果。整片实现的频率比OOC低，所以OOC要留出余量：下面的逻辑级数上限是新路径的设计目标；超过这个目标时，以整核OOC时序余量≥1.5ns为准。</p>
+<h3 id="为什么是七级"><a class="anchor" href="#为什么是七级">#</a>为什么是七级</h3>
+<p>QM2是七级顺序流水线，取指和访存各两拍，取指队列在IF2和ID之间：</p>
+<figure class="code plain"><figcaption><span></span><button class="copy" type="button" aria-label="复制">复制</button></figcaption><pre><code>IF1 -&gt; IF2 -&gt; [取指队列] -&gt; ID -&gt; EX -&gt; MEM1 -&gt; MEM2 -&gt; WB</code></pre></figure>
+<p>QM1的关键路径摸底一共找出8类时序违例，原因都一样：查表的结果在同一拍里被拿去做决定，例如查TLB、BTB、Cache标签或PMP之后直接选下一个PC、直接判定命中。把查表和做决定拆到相邻两拍，这些违例就能消除，不需要更深的流水线。</p>
+<p>取指和访存各两拍，正好每件事各留一拍。FPGA的BRAM是同步读，地址在这一拍送进去，数据下一拍才出来，所以第一拍给BRAM发读，第二拍做标签比较，比较结果先寄存，再交给后面使用。</p>
+<p>再加一级会让load-use延迟和分支纠正代价各多1拍，所以不加第八级。</p>
+<figure class="fig"><img src="img/ch1.00b/pipeline7.svg" alt="图5：QM2的七级流水线。上半是每级的主要部件，红线是分支纠正和trap两条重定向；下半是各查表部件在哪一级发读、比较、使用"><figcaption>图5：QM2的七级流水线。上半是每级的主要部件，红线是分支纠正和trap两条重定向；下半是各查表部件在哪一级发读、比较、使用</figcaption></figure>
+<p>图5里没写全的细节如下：</p>
+<table>
+<thead>
+<tr class="tcap"><th colspan="2">每一级的功能</th></tr>
+<tr>
+<th>级</th>
+<th>补充细节</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>IF1</td>
+<td>下一个PC只从几个寄存器里选</td>
+</tr>
+<tr>
+<td>IF2</td>
+<td>BTB命中时把预测目标寄存，下一拍给IF1</td>
+</tr>
+<tr>
+<td>ID</td>
+<td>前递选择在这一级算好并寄存；取指PMP用寄存好的物理地址查</td>
+</tr>
+<tr>
+<td>EX</td>
+<td>前递多路选择器在ALU之前；判定分支纠正</td>
+</tr>
+<tr>
+<td>MEM1</td>
+<td>CSR合法性预判</td>
+</tr>
+<tr>
+<td>MEM2</td>
+<td>选出命中路的数据，做load对齐和符号扩展；汇总异常和中断</td>
+</tr>
+</tbody></table>
+<h3 id="同步电路的时序约束"><a class="anchor" href="#同步电路的时序约束">#</a>同步电路的时序约束</h3>
+<p>QM2的目标时钟是100MHz，也就是每个时钟周期只有10ns。同步电路在时钟沿更新寄存器，寄存器之间由组合逻辑和布线连接。数据必须在下一个时钟沿到来之前，从起点寄存器经过这段路径到达终点寄存器；只要路径超过一个周期，电路就无法稳定工作。</p>
+<p>因此，设计流水线时不能只看功能是否正确，还要约束每条寄存器到寄存器路径的长度。路径可能因为组合逻辑太深、查表后还要继续比较和决策、扇出太大导致布线过长，或者把两段运算直接串在同一拍而超时。下面这些规则都是在限制同一件事：让每条路径在一个时钟周期内完成。</p>
+<h4 id="一拍内能放多少组合逻辑"><a class="anchor" href="#一拍内能放多少组合逻辑">#</a>一拍内能放多少组合逻辑</h4>
+<p>在目标FPGA上做的关键路径摸底显示，布线占路径数据延迟的66%到91%；逻辑不超过7级LUT的路径共305组，只有2组没达到100MHz，而且这2组都是一个寄存器驱动几百个负载；10到12级的33组里有18组没达到。因此普通路径以7级为界，再留1级给布线。按OOC实现后的逻辑级数，每拍的设计上限如下：</p>
+<table>
+<thead>
+<tr class="tcap"><th colspan="3">每拍的逻辑级数上限</th></tr>
+<tr>
+<th>路径类型</th>
+<th>上限</th>
+<th>原因</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>普通LUT路径</td>
+<td>6级</td>
+<td>实测≤7级基本都能过，留1级给布线</td>
+</tr>
+<tr>
+<td>含32位进位链（加法、比较）</td>
+<td>4级LUT加1段进位链</td>
+<td>进位链本身要占时间，LUT部分收紧</td>
+</tr>
+<tr>
+<td>BRAM输出到寄存器</td>
+<td>3级</td>
+<td>BRAM从时钟沿到数据输出约2.1ns</td>
+</tr>
+<tr>
+<td>寄存器到BRAM地址和写使能</td>
+<td>3级</td>
+<td>BRAM建立时间约0.5ns，扇出大</td>
+</tr>
+<tr>
+<td>全局控制信号（冻结、冲刷）</td>
+<td>2级</td>
+<td>从寄存器出发，扇出大时复制源寄存器</td>
+</tr>
+<tr>
+<td>扇出超过64的信号</td>
+<td>复制源头</td>
+<td>在RTL里复制源寄存器，不靠综合属性</td>
+</tr>
+</tbody></table>
+<h4 id="查表和使用结果要分开"><a class="anchor" href="#查表和使用结果要分开">#</a>查表和使用结果要分开</h4>
+<p>TLB、BTB、Cache标签和PMP这类结构，不能在同一拍里完成“发起读取、比较结果、根据结果做决定”。查表结果要先寄存，下一拍再使用。例如，取指和访存各安排两拍：第一拍发起BRAM或表项读取，第二拍比较标签或得到地址，结果寄存后再交给后续逻辑。取指和访存的拍位安排，也是QM2采用七级流水线的重要原因。</p>
+<h4 id="控制信号先寄存再分发"><a class="anchor" href="#控制信号先寄存再分发">#</a>控制信号先寄存再分发</h4>
+<p>冻结、冲刷、重定向PC等控制信号通常要连接流水线中几百个触发器的使能端或选择端。如果本拍的查表或比较结果直接驱动这些信号，组合逻辑和大范围布线就会落在同一条路径上。正确的做法是先把结果写进寄存器，下一拍再分发。</p>
+<figure class="fig"><img src="img/ch1.00b/control-register.svg" alt="图6：高扇出控制信号先寄存再分发。左边是组合结果直接扇出，右边是先写入miss_q寄存器，再在下一拍分发给各级"><figcaption>图6：高扇出控制信号先寄存再分发。左边是组合结果直接扇出，右边是先写入miss_q寄存器，再在下一拍分发给各级</figcaption></figure>
+<p>图6以Cache缺失为例：比较结果先写入<code>miss_q</code>，下一拍才用寄存器输出冻结前级。这样会晚一拍响应，但不会让一条组合路径同时承担逻辑计算和大范围布线。分支判定和中断判定也采用同样的方式：分支结果先写入<code>ex_redirect_q</code>，再冲刷前级并重定向PC；trap结果先写入<code>trap_q</code>，再冲刷流水线。</p>
+<h4 id="前递数据先寄存再使用"><a class="anchor" href="#前递数据先寄存再使用">#</a>前递数据先寄存再使用</h4>
+<p>数据结果也不能把两段组合逻辑串进同一个时钟周期。ALU或load对齐本拍刚算出的结果，不能直接送给下一条指令的运算，而要先写入流水线寄存器。</p>
+<figure class="fig"><img src="img/ch1.00b/forward-register.svg" alt="图7：前递数据必须经过流水线寄存器。左边是ALU组合结果直接前递，右边是经过EX/MEM寄存器后再送入前递MUX"><figcaption>图7：前递数据必须经过流水线寄存器。左边是ALU组合结果直接前递，右边是经过EX/MEM寄存器后再送入前递MUX</figcaption></figure>
+<p>图7左边把上一条指令的运算和下一条指令的运算串在同一个时钟周期里；右边把ALU结果先写入<code>EX/MEM</code>寄存器，下一拍再通过前递MUX送给下一条指令，组合路径在寄存器处被截断。QM2中，冻结、冲刷、重定向PC、前递源、中断挂起与开放，都遵守“组合结果先寄存，下一拍再使用”的原则。</p>
+<h4 id="大扇出信号复制源寄存器"><a class="anchor" href="#大扇出信号复制源寄存器">#</a>大扇出信号复制源寄存器</h4>
+<p>即使信号已经从寄存器出发，扇出过大时，布线仍可能成为瓶颈。扇出超过64的信号不能只依赖综合工具自动处理，而要在RTL中主动复制源寄存器，让信号从更近的位置出发，缩短布线距离。</p>
+<h3 id="延迟与代价"><a class="anchor" href="#延迟与代价">#</a>延迟与代价</h3>
+<p>级数和每件事放在哪一拍定下来以后，各种冒险的代价也就定了：</p>
+<table>
+<thead>
+<tr class="tcap"><th colspan="3">冒险的代价</th></tr>
+<tr>
+<th>事件</th>
+<th>代价</th>
+<th>由什么决定</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>load-use</td>
+<td>2拍</td>
+<td>load结果在MEM2末尾寄存后才能前递到EX</td>
+</tr>
+<tr>
+<td>ALU结果相邻使用</td>
+<td>0拍</td>
+<td>EX结果寄存后前递</td>
+</tr>
+<tr>
+<td>乘法结果使用</td>
+<td>1拍</td>
+<td>乘法用DSP分两级，在MEM1末尾寄存后前递</td>
+</tr>
+<tr>
+<td>CSR读结果使用</td>
+<td>2拍</td>
+<td>MEM2读CSR，同load</td>
+</tr>
+<tr>
+<td>分支纠正</td>
+<td>3拍</td>
+<td>EX判定后寄存，下一拍IF1发新PC，IF1、IF2、ID里的指令作废</td>
+</tr>
+<tr>
+<td>ID级重定向</td>
+<td>2拍</td>
+<td>ID判定后寄存，下一拍IF1发目标，IF1、IF2里的指令作废</td>
+</tr>
+<tr>
+<td>预测跳转（BTB命中）</td>
+<td>1拍</td>
+<td>IF2生效，下一拍IF1发目标</td>
+</tr>
+<tr>
+<td>trap、xret</td>
+<td>5拍</td>
+<td>MEM2判定后寄存，再改IF1的PC</td>
+</tr>
+</tbody></table>
+<p>load-use 2拍和分支纠正3拍都比QM1多1拍。这是有意的取舍：单发射阶段的绝对分数只要和QM1持平。模型在这套规格下估出单发射CoreMark/MHz为2.78，按100MHz是278分，QM1是275分。要超过QM1，靠1.10的双发射，而不是在单发射阶段把load-use压回1拍，因为那要多一条load结果直通EX的路径，正是QM1的最差路径之一。</p>
+<h2 id="每节的评估结果"><a class="anchor" href="#每节的评估结果">#</a>每节的评估结果</h2>
+<p>从1.01开始，每一节结束时都按同样的格式给出结果：</p>
+<ul>
+<li>本节新功能的上限分析和参数扫描结果，即第2步的数字；</li>
+<li>本节的CPI栈图，并和上一节的对比；</li>
+<li>模型校准的数字，即qmodel、Verilator、开发板三方的总拍数和各类槽位的偏差；</li>
+<li>OOC实现的Fmax、最差路径和资源；</li>
+<li>绝对分数，以及它相对上一节的变化。</li>
+</ul>
+
+      </article>
+      <nav class="pager"><a class="prev" href="ch1.00.html"><small>← 上一节</small><strong>1.00 CPU 设计基础</strong></a><a class="next" href="ch1.01.html"><small>下一节 →</small><strong>1.01 七级流水线骨架</strong></a></nav>
+    </main>
+    <aside class="toc" aria-label="本页内容">
+      <div class="toc-h">本页内容</div>
+      <ul><li class="d2"><a href="#性能指标">性能指标</a></li><li class="d2"><a href="#开发平台与工具">开发平台与工具</a></li><li class="d3"><a href="#运行平台">运行平台</a></li><li class="d3"><a href="#负载程序">负载程序</a></li><li class="d3"><a href="#test工具">test工具</a></li><li class="d2"><a href="#开发流程">开发流程</a></li><li class="d3"><a href="#1.瓶颈定位">1.瓶颈定位</a></li><li class="d3"><a href="#2.模型评估">2.模型评估</a></li><li class="d3"><a href="#3.时序预估">3.时序预估</a></li><li class="d3"><a href="#4.功能实现与验证">4.功能实现与验证</a></li><li class="d3"><a href="#5.测量、校准与取舍">5.测量、校准与取舍</a></li><li class="d2"><a href="#qm2的微架构">QM2的微架构</a></li><li class="d3"><a href="#目标">目标</a></li><li class="d3"><a href="#为什么是七级">为什么是七级</a></li><li class="d3"><a href="#同步电路的时序约束">同步电路的时序约束</a></li><li class="d3"><a href="#延迟与代价">延迟与代价</a></li><li class="d2"><a href="#每节的评估结果">每节的评估结果</a></li></ul>
+      <div class="toc-note">每节对应一个 Git 标签，<br>checkout 后即可复现本页输出。</div>
+    </aside>
+  </div>
+</div>
+
+<footer class="footer"><span>QIMING · 开源 RISC-V SoC 教程</span><span><a href="../index.html">项目首页</a> · Apache-2.0</span></footer>
+
+<script>
+// 实验台：卡片可展开到全屏；正文里的实验链接在当前页弹出全屏实验台，载入对应的实验。
+// Esc 或"收起"回到原来的阅读位置。实验台在 iframe 里按 Esc 时，会通过 postMessage 通知这里。
+(() => {
+  let cur = null;
+  const lock = on => { document.documentElement.classList.toggle('lab-lock', on); };
+  const collapse = () => {
+    if (!cur) return;
+    if (cur.classList.contains('lab-pop')) { ro && ro.unobserve(cur.querySelector('.lab-view')); cur.remove(); }
+    else { cur.classList.remove('lab-full'); cur.querySelector('.lab-exp').textContent = '展开'; fit(cur.querySelector('.lab-view')); }
+    cur = null; lock(false);
+  };
+  const expand = card => {
+    collapse();
+    card.classList.add('lab-full'); card.querySelector('.lab-exp').textContent = '收起';
+    cur = card; lock(true); fit(card.querySelector('.lab-view'));
+  };
+  // 缩放比只看外层尺寸，不依赖 iframe 里的内容。设计宽是 CSS 变量 --lab-w。
+  // 未展开：--lab-s = 卡片宽 / 设计宽；全屏：--lab-fs = min(1, 视口宽 / 设计宽)，窄屏也保持三栏
+  const fit = view => {
+    const card = view.closest('.lab-card');
+    const w = parseFloat(getComputedStyle(card).getPropertyValue('--lab-w')) || 1280;
+    if (!view.clientWidth) return;
+    if (card.classList.contains('lab-full')) card.style.setProperty('--lab-fs', Math.min(1, view.clientWidth / w).toFixed(4));
+    else card.style.setProperty('--lab-s', (view.clientWidth / w).toFixed(4));
+  };
+  const ro = 'ResizeObserver' in window ? new ResizeObserver(es => es.forEach(e => fit(e.target))) : null;
+  document.querySelectorAll('.lab-card .lab-view').forEach(v => { fit(v); ro && ro.observe(v); });
+  document.querySelectorAll('.lab-card .lab-exp').forEach(b => b.addEventListener('click', () => {
+    const card = b.closest('.lab-card');
+    card === cur ? collapse() : expand(card);
+  }));
+  document.querySelectorAll('.prose a[href^="../lab/"]:not(.lab-acts a)').forEach(a => {
+    a.classList.add('lab-link');
+    a.addEventListener('click', e => {
+      if (e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;   // 想开新标签页的照旧
+      e.preventDefault();
+      const href = a.getAttribute('href');
+      const src = href + (href.includes('?') ? '&' : '?') + 'embed=1';
+      const card = document.createElement('div');
+      card.className = 'lab-card lab-pop';
+      card.innerHTML = '<div class="lab-bar"><span class="lab-title"></span><span class="lab-acts">'
+        + '<button class="lab-exp" type="button">收起</button><a target="_blank" rel="noreferrer">新窗口 ↗</a></span></div><div class="lab-view"><iframe></iframe></div>';
+      card.querySelector('.lab-title').textContent = '实验：' + a.textContent.trim();
+      card.querySelector('.lab-acts a').href = href;
+      card.querySelector('.lab-exp').addEventListener('click', collapse);
+      card.querySelector('iframe').src = src;
+      document.body.append(card);
+      ro && ro.observe(card.querySelector('.lab-view'));
+      expand(card);
+    });
+  });
+  addEventListener('keydown', e => { if (e.key === 'Escape') collapse(); });
+  addEventListener('message', e => { if (e.data === 'qm-lab-close') collapse(); });
+})();
+document.querySelectorAll('figure.code .copy').forEach(b => b.addEventListener('click', () => {
+  const code = b.closest('figure').querySelector('code').innerText.replace(/^\$ /gm, '');
+  navigator.clipboard.writeText(code).then(() => { b.textContent = '已复制'; setTimeout(() => b.textContent = '复制', 1200); });
+}));
+// 滚动高亮：右栏目录和浮动面板里指向同一小节的条目一起亮起
+const links = [...document.querySelectorAll('.toc a')];
+const map = new Map(), all = [];
+const track = a => { const k = decodeURIComponent(a.getAttribute('href').slice(1)); all.push(a); if (!map.has(k)) map.set(k, []); map.get(k).push(a); };
+links.forEach(track);
+let onMark = null;
+const mark = id => { all.forEach(a => a.classList.remove('on')); (map.get(id) || []).forEach(a => a.classList.add('on')); if (onMark) onMark(id); };
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) mark(e.target.id); }), { rootMargin: '-80px 0px -70% 0px' });
+document.querySelectorAll('.prose h2[id], .prose h3[id]').forEach(h => io.observe(h));
+document.getElementById('themeBtn').addEventListener('click', () => {
+  const d = document.documentElement, dark = d.dataset.theme !== 'dark';
+  if (dark) d.dataset.theme = 'dark'; else delete d.dataset.theme;
+  try { localStorage.setItem('qm-theme', dark ? 'dark' : 'light'); } catch (e) {}
+});
+// 左栏章节分组：展开/收起状态记在浏览器里；当前章节总是展开
+(() => {
+  let st = {}; try { st = JSON.parse(localStorage.getItem('qm-nav') || '{}'); } catch (e) {}
+  document.querySelectorAll('.nav-group').forEach(d => {
+    const g = d.dataset.g, cur = !!d.querySelector('a.active');
+    if (!cur && g in st) d.open = st[g];
+    d.addEventListener('toggle', () => { st[g] = d.open; try { localStorage.setItem('qm-nav', JSON.stringify(st)); } catch (e) {} });
+  });
+})();
+// 左栏本页标题树：点箭头展开或收起；滚动时高亮当前小节，并自动展开它所在的二级标题
+(() => {
+  const tree = document.querySelector('.ptree'); if (!tree) return;
+  tree.querySelectorAll('.ptog:not(.none)').forEach(b => b.addEventListener('click', e => { e.preventDefault(); b.closest('.p2').classList.toggle('open'); }));
+  const links = [...tree.querySelectorAll('a[data-h]')];
+  const byId = new Map(links.map(a => [a.dataset.h, a]));
+  let auto = null;
+  const mark = id => {
+    const a = byId.get(id); if (!a) return;
+    links.forEach(x => x.classList.toggle('on', x === a));
+    const sec = a.closest('.p2');
+    if (sec && sec.classList.contains('has') && !sec.classList.contains('open')) {
+      if (auto && auto !== sec) auto.classList.remove('open');
+      sec.classList.add('open'); auto = sec;
+    }
+  };
+  const hs = [...document.querySelectorAll('.prose h2[id], .prose h3[id]')];
+  const io2 = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) mark(e.target.id); }), { rootMargin: '-80px 0px -70% 0px' });
+  hs.forEach(h => io2.observe(h));
+})();
+// 目录栏开关：宽屏收起/展开整栏并记住状态；窄屏作为抽屉弹出
+(() => {
+  const btn = document.getElementById('menuBtn'), side = document.getElementById('sidebar');
+  const narrow = () => matchMedia('(max-width:900px)').matches;
+  try { if (localStorage.getItem('qm-side') === 'off') document.body.classList.add('side-off'); } catch (e) {}
+  const label = () => {
+    const shown = narrow() ? side.classList.contains('open') : !document.body.classList.contains('side-off');
+    const t = shown ? '收起目录' : '展开目录';
+    btn.title = t; btn.setAttribute('aria-label', t);
+  };
+  btn.addEventListener('click', () => {
+    if (narrow()) {
+      document.body.classList.toggle('drawer-open', side.classList.toggle('open'));
+    } else {
+      const off = document.body.classList.toggle('side-off');
+      try { localStorage.setItem('qm-side', off ? 'off' : 'on'); } catch (e) {}
+    }
+    label();
+  });
+  addEventListener('resize', label);
+  label();
+})();
+// 层次（本页大纲）：按钮放在左上角目录开关旁边，只在左栏收起时出现；点开后占住左侧一栏并一直显示，
+// 展开目录树时收起。列表从右栏 .toc 克隆，接上同一套滚动高亮
+(() => {
+  const src = document.querySelector('.toc ul');
+  const menuBtn = document.getElementById('menuBtn');
+  if (!src || !src.querySelector('a') || !menuBtn) return;
+  const btn = document.createElement('button');
+  btn.type = 'button'; btn.id = 'outlineBtn'; btn.className = 'outline-fab';
+  btn.title = '本页内容'; btn.setAttribute('aria-label', '本页内容'); btn.setAttribute('aria-expanded', 'false'); btn.setAttribute('aria-controls', 'outlinePanel');
+  btn.innerHTML = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><circle cx="3" cy="4" r=".9" fill="currentColor" stroke="none"/><line x1="5.5" y1="4" x2="13.5" y2="4"/><circle cx="5" cy="8" r=".9" fill="currentColor" stroke="none"/><line x1="7.5" y1="8" x2="13.5" y2="8"/><circle cx="7" cy="12" r=".9" fill="currentColor" stroke="none"/><line x1="9.5" y1="12" x2="13.5" y2="12"/></svg>';
+  const panel = document.createElement('nav');
+  panel.id = 'outlinePanel'; panel.className = 'outline-panel'; panel.hidden = true; panel.setAttribute('aria-label', '本页内容');
+  const head = document.createElement('div'); head.className = 'outline-h'; head.textContent = '本页内容';
+  panel.append(head, src.cloneNode(true));
+  menuBtn.after(btn);
+  document.body.append(panel);
+  const links = [...panel.querySelectorAll('a')];
+  links.forEach(track);
+  // 让当前小节的条目留在面板可见范围内（只滚动面板，不动页面）
+  const reveal = () => {
+    const on = panel.querySelector('a.on'); if (!on) return;
+    const top = on.offsetTop, bot = top + on.offsetHeight;
+    if (top < panel.scrollTop + 4) panel.scrollTop = Math.max(0, top - 4);
+    else if (bot > panel.scrollTop + panel.clientHeight - 4) panel.scrollTop = bot - panel.clientHeight + 4;
+  };
+  const set = open => {
+    panel.hidden = !open;
+    document.body.classList.toggle('outline-open', open);
+    btn.classList.toggle('on', open); btn.setAttribute('aria-expanded', String(open));
+    if (!open) return;
+    const cur = document.querySelector('.toc a.on');
+    if (cur) { const h = cur.getAttribute('href'); links.forEach(a => a.classList.toggle('on', a.getAttribute('href') === h)); }
+    else if (!panel.querySelector('a.on')) links[0].classList.add('on'); // 还没滚到任何小节：先亮第一项
+    reveal();
+  };
+  onMark = () => { if (!panel.hidden) reveal(); };
+  // 按钮常显：点一下，左边就是本页大纲。目录树开着时先收起目录树再显示大纲；再点一次收起大纲。
+  btn.addEventListener('click', () => {
+    if (!panel.hidden) { set(false); return; }
+    const side = document.getElementById('sidebar');
+    const drawerOpen = matchMedia('(max-width:900px)').matches && side.classList.contains('open');
+    if (drawerOpen || !document.body.classList.contains('side-off')) menuBtn.click();
+    set(true);
+  });
+  // 展开目录树时收起层次面板；点面板里的条目只跳转，不收起
+  menuBtn.addEventListener('click', () => set(false));
+})();
+// 阅读进度条：页面顶部一条细线，按滚动进度变长
+(() => {
+  const bar = document.createElement('div'); bar.className = 'progress'; bar.setAttribute('aria-hidden', 'true');
+  document.body.append(bar);
+  const upd = () => {
+    const max = document.documentElement.scrollHeight - innerHeight;
+    bar.style.width = (max > 0 ? Math.min(1, Math.max(0, scrollY / max)) : 0) * 100 + '%';
+  };
+  addEventListener('scroll', upd, { passive: true });
+  addEventListener('resize', upd);
+  upd();
+})();
+</script>
+</body>
+</html>
