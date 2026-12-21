@@ -31,6 +31,7 @@ THE SOFTWARE.
 :root{--gold:255,181,71;--ref:160,122,230;--ext:111,143,181;--sans:"PingFang SC","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif;--mono:"JetBrains Mono",Consolas,monospace}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{background:#050504;color:#f2efe8;font-family:var(--sans);overflow:hidden;height:100%}
+html.fs,html.fs body,html.fs .stage{background:transparent}
 .stage{position:fixed;inset:0;overflow:hidden;background:#050504}
 .stage::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 62%,rgba(5,5,4,.7))}
 #gl{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
@@ -1062,13 +1063,16 @@ export { RenderPass };
 <script type="text/plain" data-spec="three/addons/UnrealBloomPass.js">import {
 	AdditiveBlending,
 	Color,
+	CustomBlending,
 	HalfFloatType,
 	MeshBasicMaterial,
+	OneFactor,
 	ShaderMaterial,
 	UniformsUtils,
 	Vector2,
 	Vector3,
-	WebGLRenderTarget
+	WebGLRenderTarget,
+	ZeroFactor
 } from 'three';
 import { Pass, FullScreenQuad } from 'three/addons/Pass.js';
 import { CopyShader } from 'three/addons/CopyShader.js';
@@ -1189,7 +1193,11 @@ class UnrealBloomPass extends Pass {
 			uniforms: this.copyUniforms,
 			vertexShader: copyShader.vertexShader,
 			fragmentShader: copyShader.fragmentShader,
-			blending: AdditiveBlending,
+			blending: CustomBlending,
+			blendSrc: OneFactor,
+			blendDst: OneFactor,
+			blendSrcAlpha: ZeroFactor,
+			blendDstAlpha: OneFactor,
 			depthTest: false,
 			depthWrite: false,
 			transparent: true
@@ -1788,10 +1796,10 @@ const META={
 
 /* ---------- WebGL ---------- */
 let renderer;
-try{renderer=new THREE.WebGLRenderer({canvas:cv,antialias:false,powerPreference:'high-performance'});if(!renderer.getContext())throw 0}
+try{renderer=new THREE.WebGLRenderer({canvas:cv,antialias:false,powerPreference:'high-performance',alpha:true});if(!renderer.getContext())throw 0}
 catch(e){const d=document.createElement('div');d.className='nogl';d.textContent='当前浏览器无法使用 WebGL，3D 框图无法显示。';$('#stage').appendChild(d);throw e}
 const DPR=Math.min(2,window.devicePixelRatio||1);
-renderer.setPixelRatio(DPR);renderer.setClearColor(0x000000,1);
+renderer.setPixelRatio(DPR);renderer.setClearColor(0x000000,0);
 renderer.toneMapping=THREE.NeutralToneMapping;renderer.toneMappingExposure=1.0;
 const ANISO=renderer.capabilities.getMaxAnisotropy();
 const scene=new THREE.Scene();
@@ -1969,8 +1977,11 @@ function alignCam(id){const b=BY[id],R=main.getBoundingClientRect(),Tl=R.left,Tt
  return{tx:WX(b.x+b.w/2),ty:topY(b),tz:WZ(b.y+b.h/2),az:0,el:90,dist:d,ox:W/2-(Tl+Tw/2),oy:H/2-(Tt+Th/2),s,cx:Tl+Tw/2,cy:Tt+Th/2}}
 function lerpCam(A,B,e){return{tx:A.tx+(B.tx-A.tx)*e,ty:A.ty+(B.ty-A.ty)*e,tz:A.tz+(B.tz-A.tz)*e,az:A.az+(B.az-A.az)*e,el:A.el+(B.el-A.el)*e,
  fov:(A.fov||FOV)+((B.fov||FOV)-(A.fov||FOV))*e,dist:A.dist*Math.pow(B.dist/A.dist,e),ox:A.ox+(B.ox-A.ox)*e,oy:A.oy+(B.oy-A.oy)*e}}
-function resize(){W=innerWidth;H=innerHeight;renderer.setSize(W,H,false);composer.setPixelRatio(DPR);composer.setSize(W,H);
- camera.aspect=W/H;camera.updateProjectionMatrix();Object.assign(ovCam,{fov:FOV},fs&&CARD?cardCam():fitOverview());
+let lastDPR=0;
+function resize(){const w=innerWidth,h=innerHeight;
+ if(w!==W||h!==H||DPR!==lastDPR){W=w;H=h;lastDPR=DPR;renderer.setPixelRatio(DPR);renderer.setSize(W,H,false);composer.setPixelRatio(DPR);composer.setSize(W,H);
+  camera.aspect=W/H;camera.updateProjectionMatrix()}
+ Object.assign(ovCam,{fov:FOV},fs&&CARD?cardCam():fitOverview());
  /* 窄视口（手机竖屏）镜头会拉得很远，雾按总图距离缩放，否则整块芯片落在雾外 */
  const fk=Math.max(1,ovCam.dist/30);scene.fog.near=26*fk;scene.fog.far=52*fk}
 
@@ -2066,7 +2077,7 @@ let fs=false,CARD=null;
 /* 卡片铺满窗口时，总图保持在原卡片位置、原大小：按卡片尺寸求总图镜头，再放大 FOV、平移主点，使卡片那块区域像素不变 */
 function cardCam(){const r=CARD,sW=W,sH=H;W=r.w;H=r.h;camera.aspect=W/H;const c=fitOverview();W=sW;H=sH;camera.aspect=W/H;
  c.fov=2*Math.atan(Math.tan(FOV/2*D2R)*H/r.h)/D2R;c.ox=W/2-r.l-r.w/2+c.ox;c.oy=H/2-r.t-r.h/2+c.oy;return c}
-addEventListener('message',e=>{const d=e.data;if(d&&d.qm3d==='back'){leave();return}if(d&&d.qm3d==='fs'){fs=!!d.on;CARD=fs&&d.rect?d.rect:null;try{window.parent.postMessage({qm3d:'fsack',on:fs},'*')}catch(e){}}});
+addEventListener('message',e=>{const d=e.data;if(d&&d.qm3d==='back'){leave();return}if(d&&d.qm3d==='fs'){fs=!!d.on;CARD=fs&&d.rect?d.rect:null;document.documentElement.classList.toggle('fs',fs);try{window.parent.postMessage({qm3d:'fsack',on:fs},'*')}catch(e){}}});
 /* 父页面改完 iframe 尺寸后同步调用：按新尺寸重算镜头并立即画一帧 */
 window.__qmRelayout=()=>{resize();pose(mode==='over'?{...ovCam,az:ovCam.az+par.a,el:ovCam.el+par.e}:camNow);if(tr)follow();composer.render(0)};
 const tellParent=m=>{if(EMBED&&window.parent!==window)try{window.parent.postMessage({qm3d:'mode',mode:m},'*')}catch(e){}};
@@ -2139,6 +2150,9 @@ addEventListener('resize',()=>{resize();if(mode==='over')pose({...ovCam,az:ovCam
  /* 渲染循环停着时（嵌入页不可见）改尺寸会清空画布，补画一帧 */
  if(!looping&&mode==='over'&&seen)tick(performance.now())});
 resize();pose(ovCam);
+/* 预热：首次可见前把所有模块临时显示并渲染一帧，提前编译着色器、上传大贴图，
+   避免第一次落下动画逐帧编译/上传造成的卡顿。渲染在同一段脚本里同步完成，不会被画到屏幕上 */
+try{BL.forEach(b=>b.grp.visible=true);composer.render(0.016);BL.forEach(b=>b.grp.visible=false);composer.render(0.016)}catch(e){}
 if(EMBED){hint.style.display='none';
  addEventListener('message',e=>{const d=e.data;if(!d||d.qm3d!=='vis')return;visOn=!!d.on;
   if(visOn&&!seen){seen=true;t0=performance.now()}if(visOn)startLoop()});

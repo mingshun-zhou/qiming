@@ -5,6 +5,7 @@
   --accent:#b8611f;--accent-soft:#fbefe4;
   --code-bg:#f3f4f6;--pre-bg:#f7f8fa;
   --ok:#2f8a4a;--bad:#c4402f;
+  --st-fe:#2d5a92;--st-id:#2a7048;--st-ex:#9a4b12;--st-mem:#5b3f94;--st-wb:#55524b;
   --sans:Inter,-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei",sans-serif;
   --serif:Georgia,"Songti SC","Noto Serif CJK SC",serif;
   --mono:"SFMono-Regular","JetBrains Mono",Consolas,"Liberation Mono","Noto Sans Mono CJK SC",monospace;
@@ -17,6 +18,7 @@
   --accent:#f0a865;--accent-soft:#3a2c20;
   --code-bg:#252d39;--pre-bg:#1c212b;
   --ok:#7fcf8f;--bad:#f08a7a;
+  --st-fe:#8fb3e6;--st-id:#7cc79a;--st-ex:#f0a865;--st-mem:#b9a2e6;--st-wb:#a9a59c;
   color-scheme:dark;
 }
 *{box-sizing:border-box;margin:0;padding:0}
@@ -108,7 +110,12 @@ body.side-off .page{max-width:1440px;grid-template-columns:minmax(0,1fr);margin:
 .prose h2:hover .anchor,.prose h3:hover .anchor{opacity:1;text-decoration:none}
 .prose p{margin:14px 0}
 .prose strong{font-weight:650}
-.prose em{font-style:normal}
+.prose .st-if{color:var(--st-fe)}
+.prose .st-id{color:var(--st-id)}
+.prose .st-ex{color:var(--st-ex)}
+.prose .st-mem{color:var(--st-mem)}
+.prose .st-wb{color:var(--st-wb)}
+.prose em{font-style:italic}
 .prose strong em,.prose em strong{color:var(--accent)}
 .prose ul,.prose ol{margin:14px 0;padding-left:1.6em}
 .prose li{margin:7px 0}
@@ -138,12 +145,21 @@ body.side-off .page{max-width:1440px;grid-template-columns:minmax(0,1fr);margin:
 .prose figure.fig figcaption{margin-top:10px;font-size:13px;line-height:1.7;color:var(--muted);text-align:center}
 
 /* 代码块 */
-figure.code{position:relative;margin:20px 0;border:1px solid var(--line);border-radius:5px;background:var(--pre-bg)}
-figure.code figcaption{position:absolute;top:0;right:0;display:flex;gap:10px;align-items:center;padding:6px 10px;font-size:10px;color:var(--faint);font-family:var(--mono);letter-spacing:.5px}
-figure.code .copy{background:none;border:0;font:inherit;color:var(--faint);cursor:pointer;opacity:0;transition:opacity .15s}
+figure.code{margin:20px 0;border:1px solid var(--line);border-radius:6px;background:var(--pre-bg);overflow:hidden}
+figure.code .code-bar{position:relative;height:32px;border-bottom:1px solid var(--line);font-size:10px;color:var(--faint);font-family:var(--mono)}
+figure.code.collapsed .code-bar{border-bottom:0}
+figure.code .code-toggle{position:absolute;left:4px;top:50%;transform:translateY(-50%);width:24px;height:24px;display:flex;align-items:center;justify-content:center;background:none;border:0;padding:0;cursor:pointer;color:var(--ink-2);border-radius:4px}
+figure.code .code-toggle:hover{color:var(--ink);background:var(--surface-2)}
+figure.code .code-toggle svg{display:block;transition:transform .15s}
+figure.code.collapsed .code-toggle svg{transform:rotate(-90deg)}
+figure.code .code-title{position:absolute;left:32px;right:150px;top:50%;transform:translateY(-50%);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:var(--sans);font-size:11.5px;color:var(--muted)}
+figure.code .code-tools{position:absolute;right:8px;top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:8px;white-space:nowrap}
+figure.code .code-lang{font:inherit;color:var(--faint);letter-spacing:.3px}
+figure.code .copy{background:none;border:0;font:inherit;color:var(--faint);cursor:pointer;opacity:.75;transition:opacity .15s}
 figure.code:hover .copy{opacity:1}
 figure.code .copy:hover{color:var(--ink)}
-figure.code pre{margin:0;padding:16px 18px;overflow-x:auto}
+figure.code pre{margin:0;padding:14px 18px 16px;overflow-x:auto}
+figure.code.collapsed pre{display:none}
 figure.code code{font-family:var(--mono);font-size:12.5px;line-height:1.8;color:var(--ink);white-space:pre}
 figure.code.term .prompt{color:var(--faint);user-select:none}
 figure.code.out code{color:var(--ink-2)}
@@ -229,8 +245,10 @@ body.side-off .page>main{max-width:900px;margin:0 auto}
   .toc{display:none}
 }
 @media(max-width:900px){
-  .sidebar{transform:translateX(-100%);transition:transform .2s;width:295px}
+  .sidebar{transform:translateX(-100%);transition:transform .2s;width:295px;top:var(--top-h)}
   .sidebar.open,body.side-off .sidebar.open{transform:none;box-shadow:0 18px 90px #11182725}
+  /* 抽屉打开时的遮罩：盖住正文，点一下收起；顶栏留在上面，目录开关一直能点 */
+  body.drawer-open::before{content:"";position:fixed;inset:var(--top-h) 0 0 0;background:rgba(0,0,0,.45);z-index:29}
   .menu-btn svg,body.side-off .menu-btn svg{transform:rotate(180deg)}
   body.drawer-open .menu-btn svg,body.side-off.drawer-open .menu-btn svg{transform:none}
   .topbar,.shell,.footer{left:0;margin-left:0}

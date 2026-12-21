@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>1.01 七级流水线骨架 · QIMING 教程</title>
+<title>1.01 最小的可运行CPU · QIMING 教程</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230c0b0a'/%3E%3Ccircle cx='16' cy='12' r='4' fill='%23e07a2b'/%3E%3Cline x1='6' y1='20' x2='26' y2='20' stroke='%23f4f1ea' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
 <script>try{if(localStorage.getItem('qm-theme')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}</script>
-<link rel="stylesheet" href="docs.css">
+<link rel="stylesheet" href="docs.css?v=96d34e11">
 </head>
 <body>
 
@@ -19,7 +19,7 @@
     <span><b>QIMING</b><small>从零手搓 RISC-V SoC</small></span>
   </a>
   <div class="side-ver"><i></i>教程草稿 · 未发布</div>
-  <nav><details class="nav-group" data-g="00"><summary><span>00</span>环境与方法<i class="chev"></i></summary><span class="todo"><em>0</em>开发环境</span></details><details class="nav-group" data-g="01" open><summary><span>01</span>CPU<i class="chev"></i></summary><a href="ch1.00.html"><em>1.00</em>CPU 设计基础</a><a href="ch1.00b.html"><em>1.00b</em>CPU 设计方法</a><a href="ch1.01.html" class="active"><em>1.01</em>七级流水线骨架</a><ul class="ptree"><li class="p2" data-sec="骨架的范围"><div class="prow"><span class="ptog none"></span><a href="#骨架的范围" data-h="骨架的范围">骨架的范围</a></div></li><li class="p2" data-sec="七级流水线"><div class="prow"><span class="ptog none"></span><a href="#七级流水线" data-h="七级流水线">七级流水线</a></div></li><li class="p2" data-sec="取指"><div class="prow"><span class="ptog none"></span><a href="#取指" data-h="取指">取指</a></div></li><li class="p2 has" data-sec="数据冒险与前递"><div class="prow"><button class="ptog" type="button" aria-label="展开或收起"></button><a href="#数据冒险与前递" data-h="数据冒险与前递">数据冒险与前递</a></div><ul class="ptree3"><li><a href="#前递来源" data-h="前递来源">前递来源</a></li><li><a href="#前递选择在id算好" data-h="前递选择在id算好">前递选择在ID算好</a></li><li><a href="#ex停住时的前递" data-h="ex停住时的前递">EX停住时的前递</a></li></ul></li><li class="p2" data-sec="控制冒险与trap"><div class="prow"><span class="ptog none"></span><a href="#控制冒险与trap" data-h="控制冒险与trap">控制冒险与trap</a></div></li><li class="p2 has" data-sec="tcm"><div class="prow"><button class="ptog" type="button" aria-label="展开或收起"></button><a href="#tcm" data-h="tcm">TCM</a></div><ul class="ptree3"><li><a href="#三个口" data-h="三个口">三个口</a></li><li><a href="#store后面的load" data-h="store后面的load">store后面的load</a></li></ul></li><li class="p2" data-sec="验证"><div class="prow"><span class="ptog none"></span><a href="#验证" data-h="验证">验证</a></div></li><li class="p2" data-sec="性能"><div class="prow"><span class="ptog none"></span><a href="#性能" data-h="性能">性能</a></div></li><li class="p2 has" data-sec="时序收敛"><div class="prow"><button class="ptog" type="button" aria-label="展开或收起"></button><a href="#时序收敛" data-h="时序收敛">时序收敛</a></div><ul class="ptree3"><li><a href="#第一次ooc" data-h="第一次ooc">第一次OOC</a></li><li><a href="#根因" data-h="根因">根因：BRAM使能用了精确条件</a></li><li><a href="#改法" data-h="改法">改法：读使能放宽，写使能提前寄存</a></li><li><a href="#收紧以后" data-h="收紧以后">收紧以后</a></li><li><a href="#整片实现" data-h="整片实现">整片实现</a></li></ul></li><li class="p2" data-sec="本节结果"><div class="prow"><span class="ptog none"></span><a href="#本节结果" data-h="本节结果">本节结果</a></div></li></ul><span class="todo"><em>1.02</em>CSR、异常、中断与性能计数器</span><span class="todo"><em>1.03</em>M 扩展：乘除法</span><a href="ch1.04.html"><em>1.04</em>分支预测</a><span class="todo"><em>1.05</em>S/U 特权级与 PMP</span><span class="todo"><em>1.06</em>Sv32 地址转换</span><span class="todo"><em>1.07</em>L1 Cache 与 AXI</span><span class="todo"><em>1.08</em>总线接口 BIU</span><span class="todo"><em>1.09</em>A 扩展：原子指令</span><span class="todo"><em>1.10</em>顺序双发射</span><span class="todo"><em>1.11</em>性能优化</span></details><details class="nav-group" data-g="02"><summary><span>02</span>SoC 集成与外设<i class="chev"></i></summary><span class="todo"><em>2.01</em>最小 SoC 与仿真平台</span><span class="todo"><em>2.02</em>地址映射与 AXI crossbar</span><span class="todo"><em>2.03</em>APB 总线、SYSCON 与 GPIO</span><span class="todo"><em>2.04</em>UART 串口</span><span class="todo"><em>2.05</em>中断：CLINT 与 PLIC</span><span class="todo"><em>2.06</em>跨时钟域与 DDR3</span><span class="todo"><em>2.07</em>SPI：QSPI Flash 与 SD 卡</span></details><details class="nav-group" data-g="03"><summary><span>03</span>Tiny-GPU<i class="chev"></i></summary><span class="todo"><em>3.01</em>SIMT 核与指令集</span><span class="todo"><em>3.02</em>GPU 访存</span><span class="todo"><em>3.03</em>GPU 接入 SoC</span></details><details class="nav-group" data-g="04"><summary><span>04</span>启动 Linux<i class="chev"></i></summary><span class="todo"><em>4.01</em>BootROM</span><span class="todo"><em>4.02</em>OpenSBI 与设备树</span><span class="todo"><em>4.03</em>内核与根文件系统</span><span class="todo"><em>4.04</em>RTL 仿真启动 Linux</span><span class="todo"><em>4.05</em>GPU 驱动与用户程序</span><span class="todo"><em>4.06</em>SD 卡驱动、关机与重启</span></details><details class="nav-group" data-g="05"><summary><span>05</span>固化启动<i class="chev"></i></summary><span class="todo"><em>5.01</em>JTAG 加载</span><span class="todo"><em>5.02</em>从 QSPI Flash 启动</span></details></nav>
+  <nav><details class="nav-group" data-g="00"><summary><span>00</span>环境与方法<i class="chev"></i></summary><span class="todo"><em>0</em>开发环境</span></details><details class="nav-group" data-g="01" open><summary><span>01</span>CPU<i class="chev"></i></summary><a href="ch1.00.html"><em>1.0</em>CPU微架构基础</a><a href="ch1.00b.html"><em>1.00b</em>CPU微架构设计流程</a><a href="ch1.01.html" class="active"><em>1.01</em>最小的可运行CPU</a><ul class="ptree"><li class="p2 has" data-sec="最小可运行cpu的结构"><div class="prow"><button class="ptog" type="button" aria-label="展开或收起"></button><a href="#最小可运行cpu的结构" data-h="最小可运行cpu的结构">最小可运行CPU的结构</a></div><ul class="ptree3"><li><a href="#tcm" data-h="tcm">TCM</a></li><li><a href="#cpu核" data-h="cpu核">CPU核</a></li></ul></li><li class="p2 has" data-sec="cpu核的rtl实现"><div class="prow"><button class="ptog" type="button" aria-label="展开或收起"></button><a href="#cpu核的rtl实现" data-h="cpu核的rtl实现">CPU核的RTL实现</a></div><ul class="ptree3"><li><a href="#模块与级间寄存器" data-h="模块与级间寄存器">模块与级间寄存器</a></li><li><a href="#取指" data-h="取指">取指：队列隔开停顿和PC选择</a></li><li><a href="#前递选择在id算好" data-h="前递选择在id算好">前递选择在ID算好</a></li><li><a href="#ex冻结时的前递" data-h="ex冻结时的前递">EX冻结时的前递</a></li><li><a href="#分支在ex纠正，丢3拍" data-h="分支在ex纠正，丢3拍">分支在EX纠正，丢3拍</a></li><li><a href="#trap在mem2判定" data-h="trap在mem2判定">trap在MEM2判定</a></li></ul></li><li class="p2 has" data-sec="tcm的三个端口"><div class="prow"><button class="ptog" type="button" aria-label="展开或收起"></button><a href="#tcm的三个端口" data-h="tcm的三个端口">TCM的三个端口</a></div><ul class="ptree3"><li><a href="#两份内容相同的阵列" data-h="两份内容相同的阵列">两份内容相同的阵列</a></li><li><a href="#store后面的load" data-h="store后面的load">store后面的load</a></li></ul></li><li class="p2 has" data-sec="验证"><div class="prow"><button class="ptog" type="button" aria-label="展开或收起"></button><a href="#验证" data-h="验证">验证</a></div><ul class="ptree3"><li><a href="#riscv-tests和定向测试" data-h="riscv-tests和定向测试">riscv-tests和定向测试</a></li><li><a href="#spike按本节范围配置" data-h="spike按本节范围配置">Spike按本节范围配置</a></li><li><a href="#单元测试" data-h="单元测试">单元测试</a></li></ul></li><li class="p2 has" data-sec="性能"><div class="prow"><button class="ptog" type="button" aria-label="展开或收起"></button><a href="#性能" data-h="性能">性能</a></div><ul class="ptree3"><li><a href="#cpi栈图" data-h="cpi栈图">CPI栈图</a></li><li><a href="#qmodel对照" data-h="qmodel对照">qmodel对照</a></li></ul></li><li class="p2 has" data-sec="时序收敛"><div class="prow"><button class="ptog" type="button" aria-label="展开或收起"></button><a href="#时序收敛" data-h="时序收敛">时序收敛</a></div><ul class="ptree3"><li><a href="#第一次ooc" data-h="第一次ooc">第一次OOC</a></li><li><a href="#最差路径归族" data-h="最差路径归族">最差路径归族</a></li><li><a href="#bram使能的精确条件" data-h="bram使能的精确条件">BRAM使能的精确条件</a></li><li><a href="#读使能放宽，写使能寄存" data-h="读使能放宽，写使能寄存">读使能放宽，写使能寄存</a></li><li><a href="#收紧以后" data-h="收紧以后">收紧以后</a></li><li><a href="#整片实现" data-h="整片实现">整片实现</a></li></ul></li><li class="p2" data-sec="本节结果"><div class="prow"><span class="ptog none"></span><a href="#本节结果" data-h="本节结果">本节结果</a></div></li></ul><span class="todo"><em>1.02</em>CSR、异常、中断与性能计数器</span><span class="todo"><em>1.03</em>M 扩展：乘除法</span><a href="ch1.04.html"><em>1.04</em>分支预测</a><span class="todo"><em>1.05</em>S/U 特权级与 PMP</span><span class="todo"><em>1.06</em>Sv32 地址转换</span><span class="todo"><em>1.07</em>L1 Cache 与 AXI</span><span class="todo"><em>1.08</em>总线接口 BIU</span><span class="todo"><em>1.09</em>A 扩展：原子指令</span><span class="todo"><em>1.10</em>顺序双发射</span><span class="todo"><em>1.11</em>性能优化</span></details><details class="nav-group" data-g="02"><summary><span>02</span>SoC 集成与外设<i class="chev"></i></summary><span class="todo"><em>2.01</em>最小 SoC 与仿真平台</span><span class="todo"><em>2.02</em>地址映射与 AXI crossbar</span><span class="todo"><em>2.03</em>APB 总线、SYSCON 与 GPIO</span><span class="todo"><em>2.04</em>UART 串口</span><span class="todo"><em>2.05</em>中断：CLINT 与 PLIC</span><span class="todo"><em>2.06</em>跨时钟域与 DDR3</span><span class="todo"><em>2.07</em>SPI：QSPI Flash 与 SD 卡</span></details><details class="nav-group" data-g="03"><summary><span>03</span>Tiny-GPU<i class="chev"></i></summary><span class="todo"><em>3.01</em>SIMT 核与指令集</span><span class="todo"><em>3.02</em>GPU 访存</span><span class="todo"><em>3.03</em>GPU 接入 SoC</span></details><details class="nav-group" data-g="04"><summary><span>04</span>启动 Linux<i class="chev"></i></summary><span class="todo"><em>4.01</em>BootROM</span><span class="todo"><em>4.02</em>OpenSBI 与设备树</span><span class="todo"><em>4.03</em>内核与根文件系统</span><span class="todo"><em>4.04</em>RTL 仿真启动 Linux</span><span class="todo"><em>4.05</em>GPU 驱动与用户程序</span><span class="todo"><em>4.06</em>SD 卡驱动、关机与重启</span></details><details class="nav-group" data-g="05"><summary><span>05</span>固化启动<i class="chev"></i></summary><span class="todo"><em>5.01</em>JTAG 加载</span><span class="todo"><em>5.02</em>从 QSPI Flash 启动</span></details></nav>
   <div class="side-foot">
     <a href="../index.html">↗ 项目首页</a>
     <a href="https://github.com/mingshun-zhou" target="_blank" rel="noreferrer">↗ GitHub</a>
@@ -39,103 +39,330 @@
   <div class="page">
     <main>
       <div class="eyebrow">CHAPTER 01<i>/</i><b>1.01</b></div>
-      <h1>1.01 七级流水线骨架</h1>
+      <h1>1.01 最小的可运行CPU</h1>
       <div class="meta-row"><div><span>tag <code>ch1.01</code></span><span>Verilator + Spike</span></div><a href="https://github.com/mingshun-zhou" target="_blank" rel="noreferrer">查看本节代码 ↗</a></div>
       <article class="prose">
-<p><a href="ch1.00b.html">1.00b「QM2的总体架构」</a>定下了QM2的级数、每一级做什么和每拍的逻辑级数上限，但还没有一行RTL。本节把这套规格写成第一版能跑的CPU：七级流水线、前递与冒险检查、分支在EX纠正、trap在MEM2判定，程序和数据放在片上存储里。后面每一节都在这条流水线上加部件，本节测出的CPI栈图也是后面各节选方向的起点。</p>
-<h2 id="骨架的范围"><a class="anchor" href="#骨架的范围">#</a>骨架的范围</h2>
-<p>一颗能跑程序的CPU，最少要有三样东西：一套指令，一种特权级和让测试程序跑起来的CSR，一块放程序和数据的存储。本节只做到这三样的最小集合：</p>
+<p>上一小节中详细介绍了QM2的微架构，从本小节开始进行RTL实现。本小节先实现最小的可运行CPU：七级流水线核（包含：前递与冒险检查、分支在<span class="st-ex">EX</span>纠正、trap在<span class="st-mem">MEM2</span>判定），代码和数据都放在片上TCM里，后面逐节在本节流水线上加功能。</p>
+<h2 id="最小可运行cpu的结构"><a class="anchor" href="#最小可运行cpu的结构">#</a>最小可运行CPU的结构</h2>
+<p>程序和数据放在同一块存储器里，CPU按PC从存储器取出指令，执行时读写的数据也在这块存储器里，这种组织方式叫<strong>冯诺依曼架构</strong>，对于最小CPU，则只需两部分：执行指令的核，和存放程序与数据的存储。输入输出不是必需的：程序把结果写进存储器里约定好的位置，仿真平台从存储器里读出来判断对错，没有串口、GPIO也能验证程序。</p>
+<figure class="fig"><img src="img/ch1.01/minimal-cpu.svg" alt="图1：最小的可运行CPU"><figcaption>图1：最小的可运行CPU</figcaption></figure>
+<h3 id="tcm"><a class="anchor" href="#tcm">#</a>TCM</h3>
+<p>本节选用的存储叫<strong>紧耦合存储TCM</strong>（tightly coupled memory）：一块直接接在流水线上的片上BRAM，读写都是固定1拍，访问时间确定，不经过Cache和总线，没有缺失，总线握手，和DDR的随机延时等问题。早期设计中只需要面对CPU核本身，不必过早引入总线和存储模型这些额外的设计难题，ch1.07后才会换成Cache和AXI总线。</p>
+<p>TCM每行64位，宽于一条32位指令，一行里放一条64位对齐的指令或者两个32位字；镜像格式也是每行64位。核这一侧每拍看到的是32位，<code>rv_cpu_top</code>按地址的bit2从一行64位里选出低32位或高32位；取指用<span class="st-if">IF2</span>的地址，访存用发读那一拍记下来的bit2。</p>
+<p>板上取128KiB，地址从<code>RESET_VECTOR</code>开始，复位后第一条指令从这里取。窗口以外的地址不算TCM，走核的MMIO口，由仿真平台里的外设模型应答；MMIO访问在<span class="st-mem">MEM2</span>发出，等应答期间冻结<span class="st-ex">EX</span>、<span class="st-mem">MEM1</span>、<span class="st-mem">MEM2</span>。这是本节唯一会后端冻结的情况。</p>
+<p>读口是1拍同步读：这一拍给地址和读使能，下一拍输出数据；读使能无效时输出不保证保持。使用数据的一方要在数据到达那一拍自己存起来。取指在<span class="st-if">IF1</span>发读，<span class="st-if">IF2</span>拿到数据；load在<span class="st-ex">EX</span>发读，<span class="st-mem">MEM1</span>拿到数据。</p>
+<h3 id="cpu核"><a class="anchor" href="#cpu核">#</a>CPU核</h3>
+<p>TCM解决了存储，核做到什么程度由指令集和特权级定。本节取最小集合，让riscv-tests的官方测试能跑起来，同时给后面的部件留出位置：</p>
 <table>
 <thead>
+<tr class="tcap"><th colspan="3">本节CPU核实现的功能</th></tr>
 <tr>
-<th>部分</th>
-<th>本节做到</th>
+<th>类型</th>
+<th>本节实现</th>
 <th>放到哪一节</th>
 </tr>
 </thead>
 <tbody><tr>
-<td>指令</td>
-<td>RV32I，Zicsr，Zifencei</td>
-<td>乘除法1.03，原子指令1.09</td>
+<td>指令集</td>
+<td>RV32I、Zicsr、Zifencei</td>
+<td>乘除法ch1.03，原子指令ch1.09</td>
 </tr>
 <tr>
 <td>特权级</td>
-<td>M和U</td>
-<td>S模式1.05</td>
+<td>机器模式M，用户模式U</td>
+<td>S模式ch1.05</td>
 </tr>
 <tr>
 <td>CSR</td>
-<td>trap相关的最少几个：<code>mstatus</code>、<code>mtvec</code>、<code>mepc</code>、<code>mcause</code>、<code>mtval</code>、<code>misa</code>等</td>
-<td>中断与计数器1.02，PMP 1.05</td>
+<td>trap相关的最小集合，以及<code>misa</code>和几个只读的ID寄存器</td>
+<td>中断与计数器ch1.02，PMP ch1.05</td>
 </tr>
 <tr>
 <td>存储</td>
-<td>片上紧耦合存储TCM，读写固定1拍</td>
-<td>Cache与AXI 1.07</td>
+<td>TCM，读写固定1拍</td>
+<td>Cache与AXI ch1.07</td>
 </tr>
 <tr>
 <td>分支</td>
-<td>一律顺序取指，EX纠正</td>
-<td>分支预测1.04</td>
+<td>一律顺序取指，在<span class="st-ex">EX</span>纠正</td>
+<td>分支预测ch1.04</td>
 </tr>
 </tbody></table>
-<p>特权级没有只做M，是因为riscv-tests的p环境在初始化后用<code>mret</code>进入U模式再跑测试，没有U模式，官方测试一个也跑不了。</p>
-<p>存储用<strong>紧耦合存储TCM</strong>(tightly coupled memory)：一块直接接在流水线上的片上BRAM，读写都是固定1拍，不经过Cache和总线。这样本节的拍数只由流水线本身决定，算出来的每一拍都能和规格对上。</p>
-<p>参考模型Spike也按这个范围配置：<code>--isa=rv32i_zicsr_zifencei</code>、<code>--priv=mu</code>、没有PMP。参考模型的功能如果比实现宽，实现里缺的CSR在Spike上照样能读写，测试程序走的路径就和真实硬件不同，有些错误会被掩盖。本节开发时就遇到过：Spike一开始按全功能配置运行，<code>satp</code>、<code>pmpaddr</code>这些本节不存在的CSR在两边都能访问，Difftest没有报错；按本节范围配置以后，41个rv32ui用例全部报不一致，由此查出<code>csr_unit</code>里本该不存在的CSR被做成了读0写忽略。</p>
-<h2 id="七级流水线"><a class="anchor" href="#七级流水线">#</a>七级流水线</h2>
-<figure class="fig"><img src="img/ch1.00b/pipeline7.svg" alt="图1：QM2的七级流水线(同1.00b图5)。上半是每级的主要部件，红线是分支纠正和trap两条重定向"><figcaption>图1：QM2的七级流水线(同1.00b图5)。上半是每级的主要部件，红线是分支纠正和trap两条重定向</figcaption></figure>
-<p>七个流水级由一组模块实现，每个模块管一级或一件事：</p>
+<p>特权级没有只做M，是因为riscv-tests的p环境在初始化后用<code>mret</code>进入U模式再跑测试，没有U模式，官方测试一个也跑不了。CSR也按这个环境能起来的最少个数做，<code>misa</code>只报I扩展和U模式（值<code>0x40100100</code>）。<code>satp</code>、<code>medeleg</code>、<code>mideleg</code>、<code>pmpcfg</code>、<code>pmpaddr</code>在本节不存在，访问时会报非法指令。</p>
+<h2 id="cpu核的rtl实现"><a class="anchor" href="#cpu核的rtl实现">#</a>CPU核的RTL实现</h2>
+<h3 id="模块与级间寄存器"><a class="anchor" href="#模块与级间寄存器">#</a>模块与级间寄存器</h3>
+<figure class="fig"><img src="img/ch1.01/core-structure.svg" alt="图2：七级流水线核"><figcaption>图2：七级流水线核</figcaption></figure>
 <table>
 <thead>
+<tr class="tcap"><th colspan="3">每级的模块</th></tr>
 <tr>
-<th>级</th>
+<th>流水级</th>
 <th>模块</th>
 <th>做什么</th>
 </tr>
 </thead>
 <tbody><tr>
-<td>IF1、IF2</td>
+<td><span class="st-if">IF1</span>、<span class="st-if">IF2</span></td>
 <td><code>ifu</code></td>
-<td>IF1选出取指PC、发TCM读；IF2拿到指令，写进取指队列</td>
+<td><span class="st-if">IF1</span>选出取指PC并发读；<span class="st-if">IF2</span>拿到指令，写进4项取指队列</td>
 </tr>
 <tr>
-<td>ID</td>
-<td><code>idu</code>、<code>decoder</code>、<code>hazard_ctrl</code>、<code>issue</code></td>
-<td>译码、读寄存器堆、冒险检查、算前递选择</td>
+<td><span class="st-id">ID</span></td>
+<td><code>idu</code>（内含<code>decoder</code>）、<code>hazard_ctrl</code>、<code>issue</code>、<code>gpr</code></td>
+<td>指令译码、读寄存器堆、冒险检查、算前递选择、发射判定</td>
 </tr>
 <tr>
-<td>EX</td>
-<td><code>exu</code>、<code>alu</code>、<code>bru</code>、<code>agu</code></td>
-<td>前递选择、ALU运算、分支判定、访存地址</td>
+<td><span class="st-ex">EX</span></td>
+<td><code>exu</code>（内含<code>alu</code>、<code>bru</code>、<code>agu</code>）</td>
+<td>前递选择、ALU运算、分支判定、算访存地址</td>
 </tr>
 <tr>
-<td>MEM1、MEM2</td>
+<td><span class="st-mem">MEM1</span>、<span class="st-mem">MEM2</span></td>
 <td><code>lsu</code>、<code>csr_unit</code></td>
-<td>load收数据、store写TCM、CSR读写</td>
+<td><span class="st-mem">MEM1</span>收load数据并合并store；<span class="st-mem">MEM2</span>写store、提交CSR</td>
 </tr>
 <tr>
-<td>MEM2、WB</td>
-<td><code>wbu</code>、<code>gpr</code></td>
-<td>trap判定、选写回值，WB写寄存器堆</td>
+<td><span class="st-mem">MEM2</span>、<span class="st-wb">WB</span></td>
+<td><code>wbu</code></td>
+<td><span class="st-mem">MEM2</span>做trap判定、选写回值；<span class="st-wb">WB</span>写寄存器堆</td>
 </tr>
 </tbody></table>
-<p><code>rv32_core</code>只做例化和连线，把这些模块和四组级间寄存器<code>id_ex_q</code>、<code>ex_mem_q</code>、<code>mem1_q</code>、<code>mem2_q</code>连起来。<code>rv_cpu_top</code>再把核和TCM包在一起，是后面SoC唯一例化的CPU顶层。</p>
-<p>下面按指令流动的顺序，看每一级在规格的约束下怎么写。</p>
-<h2 id="取指"><a class="anchor" href="#取指">#</a>取指</h2>
-<p>IF1选下一个取指PC。规格要求选择信号只能来自寄存器，本节的来源只有三个：trap等引起的冲刷<code>flush_q</code>、EX纠正<code>ex_redirect_q</code>和顺序的<code>pc_q</code>。前两个在<code>rv32_core</code>里先合成一个改道请求：</p>
-<figure class="code"><figcaption><span>SystemVerilog</span><button class="copy" type="button" aria-label="复制">复制</button></figcaption><pre><code><span class="hljs-keyword">assign</span> fe_redirect    = flush_q || ex_redirect_q;
+<p><code>rv32_core</code>只做例化和连线，把这些模块和四组级间寄存器接起来。四组级间寄存器按两侧的级命名：<strong>[ID/EX]</strong>、<strong>[EX/MEM1]</strong>、<strong>[MEM1/MEM2]</strong>、<strong>[MEM2/WB]</strong>，分别对应RTL里的<code>id_ex_q</code>、<code>ex_mem_q</code>、<code>mem1_q</code>、<code>mem2_q</code>。每组旁边有一个有效位：<code>ex_v_q</code>、<code>m1_v_q</code>、<code>m2_v_q</code>、<code>wb_v_q</code>，有效位为0的项下一拍就是气泡；有效位在<code>hazard_ctrl</code>里按冲刷和冻结统一折算。<code>rv_cpu_top</code>再把核、mmu和TCM包在一起，是后面各节唯一例化的CPU顶层；核和TCM之间的<code>mmu</code>本节只做取指的PMA检查，数据侧地址原样透传，地址翻译到ch1.06加入。</p>
+<p><code>rv32_core</code>的模块定义如下：</p>
+<figure class="code" data-lang="systemverilog"><div class="code-bar"><button class="code-toggle" type="button" aria-expanded="true" aria-label="折叠代码" title="折叠/展开"><svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="code-title">rv32_core 模块定义</span><span class="code-tools"><span class="code-lang">SystemVerilog</span><button class="copy" type="button" aria-label="复制">复制</button></span></div><pre><code><span class="hljs-keyword">module</span> rv32_core
+    <span class="hljs-keyword">import</span> rv32_pkg::*;
+#(
+    <span class="hljs-keyword">parameter</span> <span class="hljs-keyword">logic</span> [<span class="hljs-number">31</span>:<span class="hljs-number">0</span>] RESET_VECTOR = <span class="hljs-number">32&#x27;h8000_0000</span>, <span class="hljs-comment">// 复位后第一条指令的地址</span>
+    <span class="hljs-keyword">parameter</span> <span class="hljs-keyword">int</span> <span class="hljs-keyword">unsigned</span> TCM_BYTES    = <span class="hljs-number">1024</span> * <span class="hljs-number">1024</span>     <span class="hljs-comment">// TCM 容量（字节）</span>
+) (
+    <span class="hljs-keyword">input</span>  <span class="hljs-keyword">logic</span>        clk_i, rst_n_i,   <span class="hljs-comment">// 时钟、低有效复位</span>
+
+    <span class="hljs-comment">/* 取指口：IF1 发地址，下一拍 IF2 拿数据和取指出错位 */</span>
+    <span class="hljs-keyword">output</span> <span class="hljs-keyword">logic</span>        i_req_o,          <span class="hljs-comment">// 取指读请求</span>
+    <span class="hljs-keyword">output</span> <span class="hljs-keyword">logic</span> [<span class="hljs-number">31</span>:<span class="hljs-number">0</span>] i_addr_o,         <span class="hljs-comment">// IF1 发出的取指地址</span>
+    <span class="hljs-keyword">output</span> <span class="hljs-keyword">logic</span> [<span class="hljs-number">31</span>:<span class="hljs-number">0</span>] if2_pc_o,         <span class="hljs-comment">// IF2 的 PC，给 immu 做 PMA 检查</span>
+    <span class="hljs-keyword">input</span>  <span class="hljs-keyword">logic</span> [<span class="hljs-number">31</span>:<span class="hljs-number">0</span>] i_rdata_i,        <span class="hljs-comment">// 取指读回的 32 位指令字</span>
+    <span class="hljs-keyword">input</span>  <span class="hljs-keyword">logic</span>        i_fault_i,        <span class="hljs-comment">// 取指访问错</span>
+
+    <span class="hljs-comment">/* 访存口：TCM 的 load 读和 store 写分开，同拍不冲突 */</span>
+    <span class="hljs-keyword">output</span> <span class="hljs-keyword">logic</span>        d_re_o,           <span class="hljs-comment">// load 读使能</span>
+    <span class="hljs-keyword">output</span> <span class="hljs-keyword">logic</span> [<span class="hljs-number">31</span>:<span class="hljs-number">0</span>] d_raddr_o,        <span class="hljs-comment">// load 读地址</span>
+    <span class="hljs-keyword">output</span> <span class="hljs-keyword">logic</span> [<span class="hljs-number">31</span>:<span class="hljs-number">0</span>] d_waddr_o,        <span class="hljs-comment">// store 写地址</span>
+    <span class="hljs-keyword">output</span> <span class="hljs-keyword">logic</span> [<span class="hljs-number">31</span>:<span class="hljs-number">0</span>] d_wdata_o,        <span class="hljs-comment">// store 写数据</span>
+    <span class="hljs-keyword">input</span>  <span class="hljs-keyword">logic</span> [<span class="hljs-number">31</span>:<span class="hljs-number">0</span>] d_rdata_i,        <span class="hljs-comment">// load 读回的数据</span>
+    <span class="hljs-keyword">output</span> <span class="hljs-keyword">logic</span> [<span class="hljs-number">3</span>:<span class="hljs-number">0</span>]  d_we_o,           <span class="hljs-comment">// store 字节写使能</span>
+
+    <span class="hljs-comment">/* TCM 窗口外的访存走 MMIO 口 */</span>
+    <span class="hljs-keyword">output</span> <span class="hljs-keyword">logic</span>        mmio_req_o,       <span class="hljs-comment">// MMIO 请求</span>
+    <span class="hljs-keyword">output</span> <span class="hljs-keyword">logic</span>        mmio_we_o,        <span class="hljs-comment">// 1 写，0 读</span>
+    <span class="hljs-keyword">output</span> <span class="hljs-keyword">logic</span> [<span class="hljs-number">31</span>:<span class="hljs-number">0</span>] mmio_addr_o,      <span class="hljs-comment">// MMIO 地址</span>
+    <span class="hljs-keyword">output</span> <span class="hljs-keyword">logic</span> [<span class="hljs-number">31</span>:<span class="hljs-number">0</span>] mmio_wdata_o,     <span class="hljs-comment">// MMIO 写数据</span>
+    <span class="hljs-keyword">output</span> <span class="hljs-keyword">logic</span> [<span class="hljs-number">3</span>:<span class="hljs-number">0</span>]  mmio_be_o,        <span class="hljs-comment">// MMIO 字节使能</span>
+    <span class="hljs-keyword">input</span>  <span class="hljs-keyword">logic</span>        mmio_gnt_i,       <span class="hljs-comment">// 请求被接受</span>
+    <span class="hljs-keyword">input</span>  <span class="hljs-keyword">logic</span>        mmio_rvalid_i,    <span class="hljs-comment">// 读数据有效</span>
+    <span class="hljs-keyword">input</span>  <span class="hljs-keyword">logic</span>        mmio_err_i,       <span class="hljs-comment">// 访问错误</span>
+    <span class="hljs-keyword">input</span>  <span class="hljs-keyword">logic</span> [<span class="hljs-number">31</span>:<span class="hljs-number">0</span>] mmio_rdata_i      <span class="hljs-comment">// MMIO 读回的数据</span>
+    <span class="hljs-comment">/* ... commit_* 提交口略 */</span>
+);</code></pre></figure>
+<p>取指口由<span class="st-if">IF1</span>发读，地址下一拍连同数据、取指出错位<code>i_fault_i</code>一起回到<span class="st-if">IF2</span>；访存口把load读和store写分成两个口，同拍可以同时发生的load读和store写不用仲裁；TCM窗口外的地址从<code>mmio_*</code>口出去；<code>commit_*</code>是给仿真平台和Difftest的提交口。模块内部例化了<code>ifu</code>、<code>gpr</code>、<code>idu</code>、<code>hazard_ctrl</code>、<code>issue</code>、<code>exu</code>、<code>lsu</code>、<code>csr_unit</code>、<code>wbu</code>，下面按流水线的顺序看各模块的定义和关键逻辑。</p>
+<p><code>rv32_pkg</code>里定义各级寄存器的结构体：<code>id_ex_t</code>装译码结果、源操作数和前递选择，<code>mem_t</code>装访存和CSR相关的字段，<code>wb_t</code>装写回值。结构体只装数据和状态，不装逻辑；每一级要做的事由对应的模块完成。四组级间寄存器的声明和结构体定义如下：</p>
+<figure class="code" data-lang="systemverilog"><div class="code-bar"><button class="code-toggle" type="button" aria-expanded="true" aria-label="折叠代码" title="折叠/展开"><svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="code-title">级间寄存器的声明与结构体</span><span class="code-tools"><span class="code-lang">SystemVerilog</span><button class="copy" type="button" aria-label="复制">复制</button></span></div><pre><code><span class="hljs-keyword">logic</span>   ex_v_q, m1_v_q, m2_v_q, wb_v_q;   <span class="hljs-comment">// 各级有效位：0 表示气泡</span>
+id_ex_t id_ex_q;                          <span class="hljs-comment">// ID -&gt; EX</span>
+mem_t   ex_mem_q, mem1_q;                 <span class="hljs-comment">// EX -&gt; MEM1、MEM1 -&gt; MEM2</span>
+wb_t    mem2_q;                           <span class="hljs-comment">// MEM2 -&gt; WB</span>
+
+<span class="hljs-keyword">typedef</span> <span class="hljs-keyword">struct</span> <span class="hljs-keyword">packed</span> {
+    <span class="hljs-keyword">logic</span> [<span class="hljs-number">31</span>:<span class="hljs-number">0</span>] pc, insn;                <span class="hljs-comment">// 本条指令的 PC、指令字</span>
+    <span class="hljs-keyword">logic</span> [<span class="hljs-number">31</span>:<span class="hljs-number">0</span>] rs1_val, rs2_val;        <span class="hljs-comment">// ID 读出的源操作数，进 EX 做前递基准</span>
+    <span class="hljs-keyword">logic</span> [<span class="hljs-number">31</span>:<span class="hljs-number">0</span>] tval;                    <span class="hljs-comment">// 异常附加信息</span>
+    dec_t        dec;                     <span class="hljs-comment">// ID 译码结果：运算、立即数、rd 等</span>
+    fwd_sel_e    fwd1, fwd2;              <span class="hljs-comment">// EX 用的前递选择</span>
+    <span class="hljs-keyword">logic</span>        exc;                     <span class="hljs-comment">// ID 及以前已确定的异常</span>
+    exc_e        cause;                   <span class="hljs-comment">// 异常原因</span>
+} id_ex_t;
+
+<span class="hljs-keyword">typedef</span> <span class="hljs-keyword">struct</span> <span class="hljs-keyword">packed</span> {
+    <span class="hljs-keyword">logic</span> [<span class="hljs-number">31</span>:<span class="hljs-number">0</span>] pc, insn, result;        <span class="hljs-comment">// PC、指令字、ALU 结果或链接地址</span>
+    <span class="hljs-keyword">logic</span> [<span class="hljs-number">31</span>:<span class="hljs-number">0</span>] addr;                    <span class="hljs-comment">// 访存地址</span>
+    <span class="hljs-keyword">logic</span> [<span class="hljs-number">31</span>:<span class="hljs-number">0</span>] sdata;                   <span class="hljs-comment">// store 数据，MEM1 起为对齐后的写数据</span>
+    <span class="hljs-keyword">logic</span> [<span class="hljs-number">31</span>:<span class="hljs-number">0</span>] ld_word, fwd_data;       <span class="hljs-comment">// TCM 读回的字、要补回的 store 数据</span>
+    <span class="hljs-keyword">logic</span> [<span class="hljs-number">31</span>:<span class="hljs-number">0</span>] csr_wdata, tval;         <span class="hljs-comment">// CSR 写值、异常附加信息</span>
+    <span class="hljs-keyword">logic</span> [<span class="hljs-number">4</span>:<span class="hljs-number">0</span>]  rd;                      <span class="hljs-comment">// 目的寄存器号</span>
+    <span class="hljs-keyword">logic</span>        rd_we, late;             <span class="hljs-comment">// late：结果在 MEM2 末尾才有（load/CSR）</span>
+    mem_op_e     mem_op;                  <span class="hljs-comment">// 访存操作：load、store 或 none</span>
+    mem_size_e   mem_size;                <span class="hljs-comment">// 访存宽度</span>
+    <span class="hljs-keyword">logic</span>        mem_unsigned, tcm;       <span class="hljs-comment">// 无符号 load；地址是否在 TCM 窗口内</span>
+    <span class="hljs-keyword">logic</span> [<span class="hljs-number">3</span>:<span class="hljs-number">0</span>]  be, fwd_be;              <span class="hljs-comment">// store 字节使能、要补回的字节位置</span>
+    csr_op_e     csr_op;                  <span class="hljs-comment">// CSR 读写类型</span>
+    <span class="hljs-keyword">logic</span> [<span class="hljs-number">11</span>:<span class="hljs-number">0</span>] csr_addr;                <span class="hljs-comment">// CSR 地址</span>
+    <span class="hljs-keyword">logic</span>        csr_wsrc_zero;           <span class="hljs-comment">// rs1 字段为 0，csrrs/csrrc 不写</span>
+    <span class="hljs-keyword">logic</span>        ecall, mret, fencei;     <span class="hljs-comment">// 系统指令标志</span>
+    <span class="hljs-keyword">logic</span>        exc;                     <span class="hljs-comment">// 异常的标志</span>
+    exc_e        cause;                   <span class="hljs-comment">// 异常原因</span>
+} mem_t;
+
+<span class="hljs-keyword">typedef</span> <span class="hljs-keyword">struct</span> <span class="hljs-keyword">packed</span> {
+    <span class="hljs-keyword">logic</span> [<span class="hljs-number">31</span>:<span class="hljs-number">0</span>] pc, insn;                <span class="hljs-comment">// 指令的 PC、指令字</span>
+    <span class="hljs-keyword">logic</span> [<span class="hljs-number">31</span>:<span class="hljs-number">0</span>] wdata;                   <span class="hljs-comment">// 写回寄存器堆的值</span>
+    <span class="hljs-keyword">logic</span> [<span class="hljs-number">31</span>:<span class="hljs-number">0</span>] epc, tval;               <span class="hljs-comment">// 精确异常的 PC、附加信息</span>
+    <span class="hljs-keyword">logic</span> [<span class="hljs-number">4</span>:<span class="hljs-number">0</span>]  rd, cause;               <span class="hljs-comment">// 目的寄存器号；cause：{中断, 编码}</span>
+    <span class="hljs-keyword">logic</span>        rd_we, retire, trap;     <span class="hljs-comment">// retire=0 表示 trap，这条不退休</span>
+    priv_e       priv;                    <span class="hljs-comment">// 执行这条指令时的特权级</span>
+} wb_t;
+<span class="hljs-comment">/* 仿真序号 sid 等只给 Konata 用的字段略 */</span></code></pre></figure>
+<p><code>dec_t</code>是译码结果（操作码、立即数、源和目的寄存器号、访存与CSR操作等），<code>exc_e</code>是异常原因，<code>fwd_sel_e</code>是前递选择，它们的定义也在<code>rv32_pkg.sv</code>里。<code>sid</code>只在仿真里用，给Konata日志记指令序号，不驱动功能逻辑，综合时会被删掉。</p>
+<h3 id="取指"><a class="anchor" href="#取指">#</a>取指：队列隔开停顿和PC选择</h3>
+<p><span class="st-if">IF1</span>每拍要选出下一个取指PC并发读。ch1.00b的时序预算规定，PC选择信号只能从寄存器里选，不能由这一拍刚算出的结果驱动。本节下一PC的来源只有三个：顺序的<code>pc_q</code>、<span class="st-ex">EX</span>纠正的<code>ex_redirect_q</code>、<span class="st-mem">MEM2</span>冲刷的<code>flush_q</code>。后两个在<code>rv32_core</code>里先合成一个改道请求：</p>
+<figure class="code" data-lang="systemverilog"><div class="code-bar"><button class="code-toggle" type="button" aria-expanded="true" aria-label="折叠代码" title="折叠/展开"><svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="code-title">前端的改道请求</span><span class="code-tools"><span class="code-lang">SystemVerilog</span><button class="copy" type="button" aria-label="复制">复制</button></span></div><pre><code><span class="hljs-comment">/* 改道源都是寄存器：EX 纠正或 MEM2 冲刷 */</span>
+<span class="hljs-keyword">assign</span> fe_redirect    = flush_q || ex_redirect_q;   <span class="hljs-comment">// 前端改道请求</span>
 <span class="hljs-keyword">assign</span> fe_redirect_pc = flush_q ? flush_pc_q : ex_redirect_pc_q;   <span class="hljs-comment">// trap 优先</span></code></pre></figure>
-<p><code>ifu</code>拿它选PC：</p>
-<figure class="code"><figcaption><span>SystemVerilog</span><button class="copy" type="button" aria-label="复制">复制</button></figcaption><pre><code><span class="hljs-keyword">assign</span> if1_pc = redirect_i ? redirect_pc_i : pc_q;
-<span class="hljs-comment">// 改道这一拍队列与 IF2 都会被清空，按空队列算</span>
-<span class="hljs-keyword">assign</span> issue  = redirect_i || ((<span class="hljs-number">32</span>&#x27;(cnt_q) + <span class="hljs-number">32</span>&#x27;(if2_v_q)) &lt; FQ_DEPTH);</code></pre></figure>
-<p><code>issue</code>是这一拍发不发读。TCM读出的指令下一拍才到IF2，发出去的读不能撤回，所以只有确定队列放得下时才发：已占的项数加上IF2在途的一条，小于队列深度。</p>
-<p>IF2拿到指令后写进<strong>取指队列</strong>。队列放在IF2和ID之间，ID停顿时IF照样往队列里取，队列满了才停。这样ID的停顿不直接传到IF1的PC选择上，IF1的选择信号就只剩改道请求这一个寄存器。本节队列4项。</p>
-<h2 id="数据冒险与前递"><a class="anchor" href="#数据冒险与前递">#</a>数据冒险与前递</h2>
-<h3 id="前递来源"><a class="anchor" href="#前递来源">#</a>前递来源</h3>
-<p>一条指令在EX需要操作数时，它前面的指令可能还在MEM1、MEM2或WB，结果还没写进寄存器堆。和<a href="ch1.00.html">1.00「数据冒险」</a>里的五级流水线一样，用前递把这些结果直接送到EX，只是来源多了一级：</p>
+<p><code>ifu</code>把<span class="st-if">IF1</span>、<span class="st-if">IF2</span>两级和取指队列放在一个模块里，模块定义如下：</p>
+<figure class="code" data-lang="systemverilog"><div class="code-bar"><button class="code-toggle" type="button" aria-expanded="true" aria-label="折叠代码" title="折叠/展开"><svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="code-title">ifu 模块定义</span><span class="code-tools"><span class="code-lang">SystemVerilog</span><button class="copy" type="button" aria-label="复制">复制</button></span></div><pre><code><span class="hljs-keyword">module</span> ifu
+    <span class="hljs-keyword">import</span> rv32_pkg::*;
+#(
+    <span class="hljs-keyword">parameter</span> <span class="hljs-keyword">logic</span> [<span class="hljs-number">31</span>:<span class="hljs-number">0</span>] RESET_VECTOR = <span class="hljs-number">32&#x27;h8000_0000</span>, <span class="hljs-comment">// 复位后的 PC</span>
+    <span class="hljs-keyword">parameter</span> <span class="hljs-keyword">int</span> <span class="hljs-keyword">unsigned</span> FQ_DEPTH     = <span class="hljs-number">4</span>               <span class="hljs-comment">// 取指队列深度</span>
+) (
+    <span class="hljs-keyword">input</span>  <span class="hljs-keyword">logic</span>        clk_i, rst_n_i,   <span class="hljs-comment">// 时钟、低有效复位</span>
+
+    <span class="hljs-comment">/* 改道：下一拍清空 IF2 与取指队列 */</span>
+    <span class="hljs-keyword">input</span>  <span class="hljs-keyword">logic</span>        redirect_i,       <span class="hljs-comment">// 改道请求（已寄存）</span>
+    <span class="hljs-keyword">input</span>  <span class="hljs-keyword">logic</span> [<span class="hljs-number">31</span>:<span class="hljs-number">0</span>] redirect_pc_i,    <span class="hljs-comment">// 改道目标 PC</span>
+
+    <span class="hljs-comment">/* 取指口：IF1 发读，IF2 拿数据 */</span>
+    <span class="hljs-keyword">output</span> <span class="hljs-keyword">logic</span>        i_req_o,          <span class="hljs-comment">// 取指读请求</span>
+    <span class="hljs-keyword">output</span> <span class="hljs-keyword">logic</span> [<span class="hljs-number">31</span>:<span class="hljs-number">0</span>] i_addr_o,         <span class="hljs-comment">// IF1 发出的取指地址</span>
+    <span class="hljs-keyword">output</span> <span class="hljs-keyword">logic</span> [<span class="hljs-number">31</span>:<span class="hljs-number">0</span>] if2_pc_o,         <span class="hljs-comment">// IF2 的 PC，给 immu 做 PMA 检查</span>
+    <span class="hljs-keyword">input</span>  <span class="hljs-keyword">logic</span> [<span class="hljs-number">31</span>:<span class="hljs-number">0</span>] i_rdata_i,        <span class="hljs-comment">// IF2 拿到的 32 位指令字</span>
+    <span class="hljs-keyword">input</span>  <span class="hljs-keyword">logic</span>        i_fault_i,        <span class="hljs-comment">// 取指访问错</span>
+
+    <span class="hljs-comment">/* 取指队列出口（ID 级） */</span>
+    <span class="hljs-keyword">output</span> <span class="hljs-keyword">logic</span>        fq_valid_o,       <span class="hljs-comment">// 队列非空</span>
+    <span class="hljs-keyword">output</span> fq_entry_t   fq_head_o,        <span class="hljs-comment">// 队头项：pc、insn、fault</span>
+    <span class="hljs-keyword">input</span>  <span class="hljs-keyword">logic</span>        fq_pop_i         <span class="hljs-comment">// 本拍取走队头一条</span>
+    <span class="hljs-comment">/* ... Konata 用的序号输出略 */</span>
+);</code></pre></figure>
+<p><code>redirect_i</code>和<code>redirect_pc_i</code>是已寄存的改道请求；<code>i_req_o</code>和<code>i_addr_o</code>是发给存储的取指读，<code>i_rdata_i</code>、<code>i_fault_i</code>下一拍到达；<code>fq_*</code>是取指队列的出口，<code>fq_pop_i</code>是这一拍取走队头的使能；后面几个<code>*_id_o</code>只给Konata用。</p>
+<p><code>ifu</code>拿这个请求选PC，并决定这一拍发不发读：</p>
+<figure class="code" data-lang="systemverilog"><div class="code-bar"><button class="code-toggle" type="button" aria-expanded="true" aria-label="折叠代码" title="折叠/展开"><svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="code-title">取指 PC 与发读条件</span><span class="code-tools"><span class="code-lang">SystemVerilog</span><button class="copy" type="button" aria-label="复制">复制</button></span></div><pre><code><span class="hljs-keyword">assign</span> if1_pc = redirect_i ? redirect_pc_i : pc_q;   <span class="hljs-comment">// 只在两个寄存器间选</span>
+<span class="hljs-comment">/* 改道这一拍 IF2 与队列清空，按空队列算；
+ * cnt_q 是队列已占项数，if2_v_q 表示 IF2 有一笔读在途 */</span>
+<span class="hljs-keyword">assign</span> issue  = redirect_i || ((<span class="hljs-number">32</span>&#x27;(cnt_q) + <span class="hljs-number">32</span>&#x27;(if2_v_q)) &lt; FQ_DEPTH);  <span class="hljs-comment">// 1 = 发取指读</span></code></pre></figure>
+<p>第一行只在改道目标<code>redirect_pc_i</code>和顺序PC<code>pc_q</code>之间选，两个都是寄存器。第二行是流控：TCM读出的指令下一拍才到<span class="st-if">IF2</span>，发出去的读不能撤回，所以只有在队列一定放得下时才发读，条件是队列已占的项数<code>cnt_q</code>加上<span class="st-if">IF2</span>在途的一条<code>if2_v_q</code>，小于队列深度4。改道那一拍<span class="st-if">IF2</span>和队列都会被清空，这时按空队列算，一定发读。</p>
+<p><span class="st-if">IF1</span>和<span class="st-if">IF2</span>的寄存器这样更新：</p>
+<figure class="code" data-lang="systemverilog"><div class="code-bar"><button class="code-toggle" type="button" aria-expanded="true" aria-label="折叠代码" title="折叠/展开"><svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="code-title">IF1、IF2 寄存器更新</span><span class="code-tools"><span class="code-lang">SystemVerilog</span><button class="copy" type="button" aria-label="复制">复制</button></span></div><pre><code><span class="hljs-keyword">always_ff</span> @(<span class="hljs-keyword">posedge</span> clk_i) <span class="hljs-keyword">begin</span>
+    <span class="hljs-keyword">if</span> (!rst_n_i) <span class="hljs-keyword">begin</span>
+        pc_q     &lt;= RESET_VECTOR;   <span class="hljs-comment">// 复位后从 RESET_VECTOR 取指</span>
+        if2_v_q  &lt;= <span class="hljs-number">1&#x27;b0</span>;           <span class="hljs-comment">// IF2 没有在途数据</span>
+        if2_pc_q &lt;= &#x27;<span class="hljs-number">0</span>;
+    <span class="hljs-keyword">end</span> <span class="hljs-keyword">else</span> <span class="hljs-keyword">begin</span>
+        <span class="hljs-comment">/* 不发读时也要记住改道目标 */</span>
+        pc_q    &lt;= issue ? (if1_pc + <span class="hljs-number">32&#x27;d4</span>) : if1_pc;  <span class="hljs-comment">// 下一拍的顺序取指 PC</span>
+        if2_v_q &lt;= issue;                 <span class="hljs-comment">// IF2 在途一条</span>
+        <span class="hljs-keyword">if</span> (issue) if2_pc_q &lt;= if1_pc;    <span class="hljs-comment">// 记下 IF2 拿到的这条的 PC</span>
+    <span class="hljs-keyword">end</span>
+<span class="hljs-keyword">end</span></code></pre></figure>
+<p><code>issue</code>为1时这一拍发出读，并把取指地址记进<code>if2_pc_q</code>；<code>if2_v_q</code>记下<span class="st-if">IF2</span>有一笔在途的读。不改道又不发读时<code>pc_q</code>保持<code>if1_pc</code>，因为<code>if1_pc</code>就是PC，发读时才加4。</p>
+<p><span class="st-if">IF2</span>拿到指令后写进取指队列。队列放在<span class="st-if">IF2</span>和<span class="st-id">ID</span>之间，<span class="st-id">ID</span>冻结的时候<span class="st-if">IF1</span>和<span class="st-if">IF2</span>照样往队列里取，队列满了才不发读。这样的好处是<span class="st-id">ID</span>的冻结不直接传到<span class="st-if">IF1</span>的PC选择上，<span class="st-if">IF1</span>看到的只有寄存器位和改道请求，逻辑很短。本节队列深度4项，队头就是<span class="st-id">ID</span>级的那条指令；队列每拍取走队头一条，条件是这条要发射，即没有改道、没有冻结、没有load-use。</p>
+<p>本节没有分支预测，<span class="st-if">IF2</span>拿到的指令按顺序取，顺序PC每拍加4。</p>
+<p>取指队列的每一项存PC、指令和取指出错位<code>fault</code>，另带一个只给Konata日志用的序号。写口在<span class="st-if">IF2</span>，读口在<span class="st-id">ID</span>；改道那一拍<code>rd_ptr_q</code>、<code>wr_ptr_q</code>和<code>cnt_q</code>一起清零，所以改道后队列里不会留下错误路径上的指令。队列的读写指针和计数这样更新：</p>
+<figure class="code" data-lang="systemverilog"><div class="code-bar"><button class="code-toggle" type="button" aria-expanded="true" aria-label="折叠代码" title="折叠/展开"><svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="code-title">取指队列的读写</span><span class="code-tools"><span class="code-lang">SystemVerilog</span><button class="copy" type="button" aria-label="复制">复制</button></span></div><pre><code>fq_entry_t     fq_q [FQ_DEPTH];    <span class="hljs-comment">// 队列存储：pc、insn、fault</span>
+<span class="hljs-keyword">logic</span> [PW-<span class="hljs-number">1</span>:<span class="hljs-number">0</span>] rd_ptr_q, wr_ptr_q; <span class="hljs-comment">// 读、写指针</span>
+<span class="hljs-keyword">logic</span>          push, pop;          <span class="hljs-comment">// 本拍入队、出队</span>
+
+<span class="hljs-keyword">assign</span> push = if2_v_q &amp;&amp; !redirect_i;       <span class="hljs-comment">// IF2 有在途指令且没改道</span>
+<span class="hljs-keyword">assign</span> pop  = fq_pop_i &amp;&amp; (cnt_q != &#x27;<span class="hljs-number">0</span>);    <span class="hljs-comment">// ID 取走队头一条</span>
+
+<span class="hljs-keyword">always_ff</span> @(<span class="hljs-keyword">posedge</span> clk_i) <span class="hljs-keyword">begin</span>
+    <span class="hljs-keyword">if</span> (!rst_n_i || redirect_i) <span class="hljs-keyword">begin</span>      <span class="hljs-comment">// 复位或改道：清空队列</span>
+        rd_ptr_q &lt;= &#x27;<span class="hljs-number">0</span>; wr_ptr_q &lt;= &#x27;<span class="hljs-number">0</span>; cnt_q &lt;= &#x27;<span class="hljs-number">0</span>;
+    <span class="hljs-keyword">end</span> <span class="hljs-keyword">else</span> <span class="hljs-keyword">begin</span>
+        <span class="hljs-keyword">if</span> (push) wr_ptr_q &lt;= wr_ptr_q + PW&#x27;(<span class="hljs-number">1</span>);
+        <span class="hljs-keyword">if</span> (pop)  rd_ptr_q &lt;= rd_ptr_q + PW&#x27;(<span class="hljs-number">1</span>);
+        cnt_q &lt;= cnt_q + (PW+<span class="hljs-number">1</span>)&#x27;(push) - (PW+<span class="hljs-number">1</span>)&#x27;(pop);  <span class="hljs-comment">// 队列项数</span>
+    <span class="hljs-keyword">end</span>
+<span class="hljs-keyword">end</span>
+
+<span class="hljs-comment">/* 队列存储不复位：有效性只由 cnt_q 决定 */</span>
+<span class="hljs-keyword">always_ff</span> @(<span class="hljs-keyword">posedge</span> clk_i) <span class="hljs-keyword">if</span> (push) <span class="hljs-keyword">begin</span>
+    fq_q[wr_ptr_q]<span class="hljs-variable">.pc</span>    &lt;= if2_pc_q;    <span class="hljs-comment">// 这条指令的 PC</span>
+    fq_q[wr_ptr_q]<span class="hljs-variable">.insn</span>  &lt;= i_rdata_i;   <span class="hljs-comment">// 指令字</span>
+    fq_q[wr_ptr_q]<span class="hljs-variable">.fault</span> &lt;= i_fault_i;   <span class="hljs-comment">// 取指访问错</span>
+<span class="hljs-keyword">end</span>
+
+<span class="hljs-keyword">assign</span> fq_valid_o = (cnt_q != &#x27;<span class="hljs-number">0</span>);       <span class="hljs-comment">// 队列非空</span>
+<span class="hljs-keyword">assign</span> fq_head_o  = fq_q[rd_ptr_q];      <span class="hljs-comment">// 队头项给 ID</span></code></pre></figure>
+<p><code>push</code>是<span class="st-if">IF2</span>在途的指令这一拍到达且没被改道，<code>pop</code>是<span class="st-id">ID</span>取走队头一条。改道时两个指针和计数一起清零，队列里剩下的旧指令不需要逐项擦除。队头由<code>fq_q[rd_ptr_q]</code>给出，<code>fq_valid_o</code>表示队列非空。</p>
+<p>队头能不能发射由<code>issue</code>模块判断：</p>
+<figure class="code" data-lang="systemverilog"><div class="code-bar"><button class="code-toggle" type="button" aria-expanded="true" aria-label="折叠代码" title="折叠/展开"><svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="code-title">issue 模块</span><span class="code-tools"><span class="code-lang">SystemVerilog</span><button class="copy" type="button" aria-label="复制">复制</button></span></div><pre><code><span class="hljs-keyword">module</span> issue (
+    <span class="hljs-keyword">input</span>  <span class="hljs-keyword">logic</span> fq_valid_i,        <span class="hljs-comment">// 取指队列非空</span>
+    <span class="hljs-keyword">input</span>  <span class="hljs-keyword">logic</span> flush_q_i,         <span class="hljs-comment">// MEM2 冲刷（trap、mret、fence.i）</span>
+    <span class="hljs-keyword">input</span>  <span class="hljs-keyword">logic</span> ex_redirect_q_i,   <span class="hljs-comment">// EX 纠正的跳转改道</span>
+    <span class="hljs-keyword">input</span>  <span class="hljs-keyword">logic</span> freeze_i,          <span class="hljs-comment">// 后端冻结，ID 不能发射</span>
+    <span class="hljs-keyword">input</span>  <span class="hljs-keyword">logic</span> load_use_i,        <span class="hljs-comment">// load-use 冒险，要等 load 的结果</span>
+    <span class="hljs-keyword">output</span> <span class="hljs-keyword">logic</span> issue_o            <span class="hljs-comment">// 本拍允许发射</span>
+);
+    <span class="hljs-keyword">assign</span> issue_o = fq_valid_i &amp;&amp; !flush_q_i &amp;&amp; !ex_redirect_q_i
+                  &amp;&amp; !freeze_i &amp;&amp; !load_use_i;
+<span class="hljs-keyword">endmodule</span></code></pre></figure>
+<p><code>issue_o</code>就是这一拍<span class="st-id">ID</span>的指令能不能进<span class="st-ex">EX</span>：队列非空、本拍没有两种改道、后端没有冻结、前一步没有让人停下的load-use。条件都是寄存器位或<code>hazard_ctrl</code>算出的组合位，没有再经过<span class="st-id">ID</span>级的译码或地址计算。</p>
+<h3 id="前递选择在id算好"><a class="anchor" href="#前递选择在id算好">#</a>前递选择在ID算好</h3>
+<p><span class="st-id">ID</span>级由<code>gpr</code>、<code>idu</code>、<code>hazard_ctrl</code>、<code>issue</code>四个模块组成。队列头一到<span class="st-id">ID</span>，<code>idu</code>例化<code>decoder</code>把它译成<code>dec_t</code>，同时给出两个源寄存器号去读<code>gpr</code>，再把读回的值、前递选择和<span class="st-id">ID</span>级异常装成<code>id_ex_d</code>，下一拍写进<strong>[ID/EX]</strong>。<code>idu</code>的模块定义：</p>
+<figure class="code" data-lang="systemverilog"><div class="code-bar"><button class="code-toggle" type="button" aria-expanded="true" aria-label="折叠代码" title="折叠/展开"><svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="code-title">idu 模块定义</span><span class="code-tools"><span class="code-lang">SystemVerilog</span><button class="copy" type="button" aria-label="复制">复制</button></span></div><pre><code><span class="hljs-keyword">module</span> idu
+    <span class="hljs-keyword">import</span> rv32_pkg::*;
+(
+    <span class="hljs-keyword">input</span>  fq_entry_t   fq_head_i,             <span class="hljs-comment">// 取指队列头（pc、insn、fault）</span>
+    <span class="hljs-keyword">output</span> <span class="hljs-keyword">logic</span> [<span class="hljs-number">4</span>:<span class="hljs-number">0</span>]  rs1_o, rs2_o,          <span class="hljs-comment">// 送 GPR 读的源寄存器号</span>
+    <span class="hljs-keyword">output</span> <span class="hljs-keyword">logic</span>        rs1_en_o, rs2_en_o,    <span class="hljs-comment">// 这条指令是否读 rs1/rs2</span>
+    <span class="hljs-keyword">input</span>  <span class="hljs-keyword">logic</span> [<span class="hljs-number">31</span>:<span class="hljs-number">0</span>] rs1_val_i, rs2_val_i,  <span class="hljs-comment">// GPR 读回的值，随 id_ex_q 进 EX</span>
+    <span class="hljs-keyword">input</span>  fwd_sel_e    fwd1_i, fwd2_i,        <span class="hljs-comment">// ID 算好的前递选择</span>
+    <span class="hljs-keyword">output</span> id_ex_t      id_ex_o                <span class="hljs-comment">// 组装好的 ID/EX 寄存器内容</span>
+);</code></pre></figure>
+<p><code>decoder</code>是纯组合模块，输入一条32位指令字，输出<code>dec_t</code>。开头先切出操作码和功能字段，再把五种指令格式的立即数拼出来：</p>
+<figure class="code" data-lang="systemverilog"><div class="code-bar"><button class="code-toggle" type="button" aria-expanded="true" aria-label="折叠代码" title="折叠/展开"><svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="code-title">decoder 模块定义与立即数</span><span class="code-tools"><span class="code-lang">SystemVerilog</span><button class="copy" type="button" aria-label="复制">复制</button></span></div><pre><code><span class="hljs-keyword">module</span> decoder
+    <span class="hljs-keyword">import</span> rv32_pkg::*;
+(
+    <span class="hljs-keyword">input</span>  <span class="hljs-keyword">logic</span> [<span class="hljs-number">31</span>:<span class="hljs-number">0</span>] insn_i,   <span class="hljs-comment">// 待译码的 32 位指令字</span>
+    <span class="hljs-keyword">output</span> dec_t        dec_o     <span class="hljs-comment">// 译码结果</span>
+);
+    <span class="hljs-keyword">logic</span> [<span class="hljs-number">6</span>:<span class="hljs-number">0</span>] opc, f7;          <span class="hljs-comment">// 指令字里的操作码、funct7</span>
+    <span class="hljs-keyword">logic</span> [<span class="hljs-number">2</span>:<span class="hljs-number">0</span>] f3;               <span class="hljs-comment">// funct3</span>
+    <span class="hljs-keyword">logic</span> [<span class="hljs-number">31</span>:<span class="hljs-number">0</span>] imm_i, imm_s, imm_b, imm_u, imm_j;   <span class="hljs-comment">// 五种立即数</span>
+
+    <span class="hljs-keyword">assign</span> opc = insn_i[<span class="hljs-number">6</span>:<span class="hljs-number">0</span>];
+    <span class="hljs-keyword">assign</span> f3  = insn_i[<span class="hljs-number">14</span>:<span class="hljs-number">12</span>];
+    <span class="hljs-keyword">assign</span> f7  = insn_i[<span class="hljs-number">31</span>:<span class="hljs-number">25</span>];
+
+    <span class="hljs-comment">/* I、S、B、U、J 五种立即数格式，按指令字里的位段拼接并符号扩展 */</span>
+    <span class="hljs-keyword">assign</span> imm_i = {{<span class="hljs-number">20</span>{insn_i[<span class="hljs-number">31</span>]}}, insn_i[<span class="hljs-number">31</span>:<span class="hljs-number">20</span>]};
+    <span class="hljs-keyword">assign</span> imm_s = {{<span class="hljs-number">20</span>{insn_i[<span class="hljs-number">31</span>]}}, insn_i[<span class="hljs-number">31</span>:<span class="hljs-number">25</span>], insn_i[<span class="hljs-number">11</span>:<span class="hljs-number">7</span>]};
+    <span class="hljs-keyword">assign</span> imm_b = {{<span class="hljs-number">19</span>{insn_i[<span class="hljs-number">31</span>]}}, insn_i[<span class="hljs-number">31</span>], insn_i[<span class="hljs-number">7</span>], insn_i[<span class="hljs-number">30</span>:<span class="hljs-number">25</span>],
+                    insn_i[<span class="hljs-number">11</span>:<span class="hljs-number">8</span>], <span class="hljs-number">1&#x27;b0</span>};
+    <span class="hljs-keyword">assign</span> imm_u = {insn_i[<span class="hljs-number">31</span>:<span class="hljs-number">12</span>], <span class="hljs-number">12&#x27;d0</span>};
+    <span class="hljs-keyword">assign</span> imm_j = {{<span class="hljs-number">11</span>{insn_i[<span class="hljs-number">31</span>]}}, insn_i[<span class="hljs-number">31</span>], insn_i[<span class="hljs-number">19</span>:<span class="hljs-number">12</span>], insn_i[<span class="hljs-number">20</span>],
+                    insn_i[<span class="hljs-number">30</span>:<span class="hljs-number">21</span>], <span class="hljs-number">1&#x27;b0</span>};</code></pre></figure>
+<p>后面是一个<code>unique case (opc)</code>，按操作码填<code>dec_t</code>的各字段。例如load和store：</p>
+<figure class="code" data-lang="systemverilog"><div class="code-bar"><button class="code-toggle" type="button" aria-expanded="true" aria-label="折叠代码" title="折叠/展开"><svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="code-title">load 和 store 的译码</span><span class="code-tools"><span class="code-lang">SystemVerilog</span><button class="copy" type="button" aria-label="复制">复制</button></span></div><pre><code><span class="hljs-comment">/* load：rs1 做基址，读出结果写 rd；funct3 选宽度和无符号 */</span>
+OPC_LOAD: <span class="hljs-keyword">begin</span>
+    dec_o<span class="hljs-variable">.rs1_en</span> = <span class="hljs-number">1&#x27;b1</span>;  dec_o<span class="hljs-variable">.rd_we</span> = <span class="hljs-number">1&#x27;b1</span>;
+    dec_o<span class="hljs-variable">.mem_op</span> = MEM_LOAD;
+    dec_o<span class="hljs-variable">.mem_size</span> = mem_size_e&#x27;(f3[<span class="hljs-number">1</span>:<span class="hljs-number">0</span>]);   <span class="hljs-comment">// 字节/半字/字</span>
+    dec_o<span class="hljs-variable">.mem_unsigned</span> = f3[<span class="hljs-number">2</span>];              <span class="hljs-comment">// funct3 第 2 位为 1 是无符号</span>
+    dec_o<span class="hljs-variable">.illegal</span> = (f3 == <span class="hljs-number">3&#x27;b011</span>) || (f3 == <span class="hljs-number">3&#x27;b110</span>) || (f3 == <span class="hljs-number">3&#x27;b111</span>);
+<span class="hljs-keyword">end</span>
+<span class="hljs-comment">/* store：rs1 基址 + rs2 数据；imm 用 S 型立即数 */</span>
+OPC_STORE: <span class="hljs-keyword">begin</span>
+    dec_o<span class="hljs-variable">.imm</span> = imm_s;
+    dec_o<span class="hljs-variable">.rs1_en</span> = <span class="hljs-number">1&#x27;b1</span>;  dec_o<span class="hljs-variable">.rs2_en</span> = <span class="hljs-number">1&#x27;b1</span>;
+    dec_o<span class="hljs-variable">.mem_op</span> = MEM_STORE;
+    dec_o<span class="hljs-variable">.mem_size</span> = mem_size_e&#x27;(f3[<span class="hljs-number">1</span>:<span class="hljs-number">0</span>]);
+    dec_o<span class="hljs-variable">.illegal</span> = f3[<span class="hljs-number">2</span>] || (f3[<span class="hljs-number">1</span>:<span class="hljs-number">0</span>] == <span class="hljs-number">2&#x27;b11</span>);
+<span class="hljs-keyword">end</span></code></pre></figure>
+<p><code>dec_t</code>里哪些操作读源寄存器（<code>rs1_en</code>、<code>rs2_en</code>）、写不写目的寄存器（<code>rd_we</code>）、要不要访存、访问几个字节和有无符号，都在译码时定好。非法的<code>funct3</code>和<code>funct7</code>在这一步置<code>illegal</code>，末尾再把非法指令的副作用位清掉，指令走到<span class="st-mem">MEM2</span>报非法指令异常。</p>
+<p>在<span class="st-ex">EX</span>要用源操作数的指令，前面的指令可能还在<span class="st-mem">MEM1</span>、<span class="st-mem">MEM2</span>或<span class="st-wb">WB</span>，结果还没写回寄存器堆。和<a href="ch1.00.html">ch1.00 CPU微架构基础</a>「数据冒险」的五级流水线一样，用前递把这些结果直接送到<span class="st-ex">EX</span>，只是来源多了一级。表里的级，是消费者进入<span class="st-ex">EX</span>的那一拍生产者所在的级：</p>
 <table>
 <thead>
+<tr class="tcap"><th colspan="3">前递来源</th></tr>
 <tr>
 <th>生产者在哪一级</th>
 <th>前递取自</th>
@@ -143,17 +370,17 @@
 </tr>
 </thead>
 <tbody><tr>
-<td>MEM1</td>
+<td><span class="st-mem">MEM1</span></td>
 <td><code>ex_mem_q.result</code></td>
 <td><code>FWD_MEM1</code></td>
 </tr>
 <tr>
-<td>MEM2</td>
+<td><span class="st-mem">MEM2</span></td>
 <td><code>mem1_q.result</code></td>
 <td><code>FWD_MEM2</code></td>
 </tr>
 <tr>
-<td>WB</td>
+<td><span class="st-wb">WB</span></td>
 <td><code>mem2_q.wdata</code></td>
 <td><code>FWD_WB</code></td>
 </tr>
@@ -163,75 +390,432 @@
 <td><code>FWD_NONE</code></td>
 </tr>
 </tbody></table>
-<p>规格要求前递只取结果寄存器里已经存好的值，所以四个来源全是寄存器。EX里只剩一个4选1：</p>
-<figure class="code"><figcaption><span>SystemVerilog</span><button class="copy" type="button" aria-label="复制">复制</button></figcaption><pre><code><span class="hljs-keyword">function</span> <span class="hljs-keyword">automatic</span> <span class="hljs-keyword">logic</span> [<span class="hljs-number">31</span>:<span class="hljs-number">0</span>] fwd(<span class="hljs-keyword">input</span> fwd_sel_e s, <span class="hljs-keyword">input</span> <span class="hljs-keyword">logic</span> [<span class="hljs-number">31</span>:<span class="hljs-number">0</span>] reg_val,
-                                    <span class="hljs-keyword">input</span> <span class="hljs-keyword">logic</span> [<span class="hljs-number">31</span>:<span class="hljs-number">0</span>] m1, <span class="hljs-keyword">input</span> <span class="hljs-keyword">logic</span> [<span class="hljs-number">31</span>:<span class="hljs-number">0</span>] m2,
-                                    <span class="hljs-keyword">input</span> <span class="hljs-keyword">logic</span> [<span class="hljs-number">31</span>:<span class="hljs-number">0</span>] wb);
+<p>规格要求前递只取级间寄存器里已经存好的值，不能取ALU或load对齐这一拍刚算出的结果，否则上一级的运算和下一级的运算会串在同一拍里。所以四个来源全是寄存器，<span class="st-ex">EX</span>里只剩下一个4选1：</p>
+<figure class="code" data-lang="systemverilog"><div class="code-bar"><button class="code-toggle" type="button" aria-expanded="true" aria-label="折叠代码" title="折叠/展开"><svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="code-title">前递的 4 选 1</span><span class="code-tools"><span class="code-lang">SystemVerilog</span><button class="copy" type="button" aria-label="复制">复制</button></span></div><pre><code><span class="hljs-keyword">function</span> <span class="hljs-keyword">automatic</span> <span class="hljs-keyword">logic</span> [<span class="hljs-number">31</span>:<span class="hljs-number">0</span>] fwd(<span class="hljs-keyword">input</span> fwd_sel_e s, <span class="hljs-keyword">input</span> <span class="hljs-keyword">logic</span> [<span class="hljs-number">31</span>:<span class="hljs-number">0</span>] reg_val,
+                                    <span class="hljs-keyword">input</span> <span class="hljs-keyword">logic</span> [<span class="hljs-number">31</span>:<span class="hljs-number">0</span>] m1, m2, wb);
     <span class="hljs-keyword">unique</span> <span class="hljs-keyword">case</span> (s)
-        FWD_MEM1: <span class="hljs-keyword">return</span> m1;
-        FWD_MEM2: <span class="hljs-keyword">return</span> m2;
-        FWD_WB:   <span class="hljs-keyword">return</span> wb;
-        <span class="hljs-keyword">default</span>:  <span class="hljs-keyword">return</span> reg_val;
+        FWD_MEM1: <span class="hljs-keyword">return</span> m1;       <span class="hljs-comment">// ex_mem_q.result（生产者现在在 MEM1）</span>
+        FWD_MEM2: <span class="hljs-keyword">return</span> m2;       <span class="hljs-comment">// mem1_q.result（生产者现在在 MEM2）</span>
+        FWD_WB:   <span class="hljs-keyword">return</span> wb;       <span class="hljs-comment">// mem2_q.wdata（生产者现在在 WB）</span>
+        <span class="hljs-keyword">default</span>:  <span class="hljs-keyword">return</span> reg_val;  <span class="hljs-comment">// FWD_NONE：寄存器堆读出的值</span>
     <span class="hljs-keyword">endcase</span>
 <span class="hljs-keyword">endfunction</span></code></pre></figure>
-<p>正在WB写回的那条不用进前递网络。<code>gpr</code>做成写穿：同一拍写进去的值，同一拍就能读出来，ID读到的就是新值。</p>
-<h3 id="前递选择在id算好"><a class="anchor" href="#前递选择在id算好">#</a>前递选择在ID算好</h3>
-<p>选哪一路，要比较这条指令的源寄存器号和前面几条指令的目的寄存器号。如果放在EX比较，比较器、4选1和ALU就串在同一拍里。所以<code>hazard_ctrl</code>在ID就按「下一拍各条指令会在哪一级」算好选择，随<code>id_ex_q</code>寄存，EX直接用：</p>
-<figure class="code"><figcaption><span>SystemVerilog</span><button class="copy" type="button" aria-label="复制">复制</button></figcaption><pre><code><span class="hljs-comment">// 返回 {停顿源是 CSR, 停顿, 选择[1:0]}；按从新到旧的顺序找，取最年轻的生产者</span>
-<span class="hljs-keyword">if</span> (!en || rs == <span class="hljs-number">5&#x27;d0</span>)       <span class="hljs-keyword">return</span> {<span class="hljs-number">2&#x27;b00</span>, FWD_NONE};
-<span class="hljs-keyword">if</span> (ex_hit_ok &amp;&amp; exr == rs)  <span class="hljs-keyword">return</span> {exl &amp;&amp; exc, exl, FWD_MEM1};   <span class="hljs-comment">// 现在在 EX，下一拍在 MEM1</span>
-<span class="hljs-keyword">if</span> (m1_hit_ok &amp;&amp; m1r == rs)  <span class="hljs-keyword">return</span> {m1l &amp;&amp; m1c, m1l, FWD_MEM2};   <span class="hljs-comment">// 现在在 MEM1，下一拍在 MEM2</span>
-<span class="hljs-keyword">if</span> (m2_hit_ok &amp;&amp; m2r == rs)  <span class="hljs-keyword">return</span> {<span class="hljs-number">2&#x27;b00</span>, FWD_WB};               <span class="hljs-comment">// 现在在 MEM2，下一拍在 WB</span>
+<p>选哪一路，要比较这条指令的源寄存器号和前面几条指令的目的寄存器号。比较如果放在<span class="st-ex">EX</span>，比较器、4选1和ALU就串在同一拍里；所以<code>hazard_ctrl</code>在<span class="st-id">ID</span>就按「下一拍各条还没写回的指令分别在哪一级」把选择算好，随<strong>[ID/EX]</strong>寄存，<span class="st-ex">EX</span>直接用：</p>
+<figure class="code" data-lang="systemverilog"><div class="code-bar"><button class="code-toggle" type="button" aria-expanded="true" aria-label="折叠代码" title="折叠/展开"><svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="code-title">pick 函数</span><span class="code-tools"><span class="code-lang">SystemVerilog</span><button class="copy" type="button" aria-label="复制">复制</button></span></div><pre><code><span class="hljs-comment">/* 返回 {停顿源是CSR, 停顿, 选择[1:0]}，按从新到旧找最年轻的生产者
+ * rs：ID 的源寄存器；en：这条指令用不用这个源
+ * exr/m1r/m2r：EX/MEM1/MEM2 生产者的目的寄存器号
+ * exl/m1l：生产者是 load 或 CSR（结果晚到）；exc/m1c：是 CSR 读
+ */</span>
+<span class="hljs-keyword">if</span> (!en || rs == <span class="hljs-number">5&#x27;d0</span>)       <span class="hljs-keyword">return</span> {<span class="hljs-number">2&#x27;b00</span>, FWD_NONE};   <span class="hljs-comment">// 读 x0 或无源寄存器</span>
+<span class="hljs-keyword">if</span> (ex_hit_ok &amp;&amp; exr == rs)  <span class="hljs-keyword">return</span> {exl &amp;&amp; exc, exl, FWD_MEM1};   <span class="hljs-comment">// 下一拍在 MEM1</span>
+<span class="hljs-keyword">if</span> (m1_hit_ok &amp;&amp; m1r == rs)  <span class="hljs-keyword">return</span> {m1l &amp;&amp; m1c, m1l, FWD_MEM2};   <span class="hljs-comment">// 下一拍在 MEM2</span>
+<span class="hljs-keyword">if</span> (m2_hit_ok &amp;&amp; m2r == rs)  <span class="hljs-keyword">return</span> {<span class="hljs-number">2&#x27;b00</span>, FWD_WB};               <span class="hljs-comment">// 下一拍在 WB</span>
 <span class="hljs-keyword">return</span> {<span class="hljs-number">2&#x27;b00</span>, FWD_NONE};</code></pre></figure>
-<p><code>exl</code>、<code>m1l</code>标记生产者是不是load或CSR读。这两类的结果到MEM2末尾才有，生产者如果还在EX或MEM1，下一拍取不到，ID只能停顿。所以紧跟在load后面使用它结果的指令要等2拍，即<strong>load-use延迟2拍</strong>，比五级流水线多1拍，原因是访存多了一级。</p>
-<h3 id="ex停住时的前递"><a class="anchor" href="#ex停住时的前递">#</a>EX停住时的前递</h3>
-<p>前递选择是按「下一拍」算的。如果EX停住了，比如MEM2在等外设应答，冻结了EX、MEM1、MEM2，WB这几拍进的是气泡，原来在WB的生产者已经写回离开了。等冻结结束，ID当初算的选择会指到错误的级。办法是EX停住时，把前递后的操作数写回<code>id_ex_q</code>，同时把选择清成<code>FWD_NONE</code>：</p>
-<figure class="code"><figcaption><span>SystemVerilog</span><button class="copy" type="button" aria-label="复制">复制</button></figcaption><pre><code><span class="hljs-keyword">always_comb</span> <span class="hljs-keyword">begin</span>
+<p>第一行处理不读寄存器（<code>en</code>为假）和读<code>x0</code>：<code>x0</code>恒为0，不形成依赖。后面三行按从新到旧的顺序找，取最年轻的写<code>rs</code>的那条：现在在<span class="st-ex">EX</span>的，下一拍在<span class="st-mem">MEM1</span>；现在在<span class="st-mem">MEM1</span>的，下一拍在<span class="st-mem">MEM2</span>；现在在<span class="st-mem">MEM2</span>的，下一拍在<span class="st-wb">WB</span>。<code>exl</code>和<code>m1l</code>标出生产者是不是load或CSR读，这两类结果到<span class="st-mem">MEM2</span>末尾才有，生产者还在<span class="st-ex">EX</span>或<span class="st-mem">MEM1</span>时下一拍取不到，<span class="st-id">ID</span>只能冻结。所以紧跟在load后面使用它结果的指令要等2拍，即load-use延迟2拍，比五级流水线多1拍，原因是访存多了一级。</p>
+<p>参与比较的是<code>hazard_ctrl</code>扣掉冲刷后的有效位<code>ex_ok</code>、<code>m1_ok</code>、<code>m2_ok</code>：<code>ex_ok</code>同时减<code>flush_q</code>和<code>ex_redirect_q</code>，<code>m1_ok</code>、<code>m2_ok</code>只减<code>flush_q</code>。被冲刷的指令不是生产者，不会让<span class="st-id">ID</span>冻结，也不会被前递。</p>
+<p><code>hazard_ctrl</code>的模块定义把这些输入输出都列出来：</p>
+<figure class="code" data-lang="systemverilog"><div class="code-bar"><button class="code-toggle" type="button" aria-expanded="true" aria-label="折叠代码" title="折叠/展开"><svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="code-title">hazard_ctrl 模块定义</span><span class="code-tools"><span class="code-lang">SystemVerilog</span><button class="copy" type="button" aria-label="复制">复制</button></span></div><pre><code><span class="hljs-keyword">module</span> hazard_ctrl
+    <span class="hljs-keyword">import</span> rv32_pkg::*;
+(
+    <span class="hljs-keyword">input</span>  <span class="hljs-keyword">logic</span>        flush_q_i, ex_redirect_q_i,   <span class="hljs-comment">// 冲刷源：trap/redirect</span>
+    <span class="hljs-keyword">input</span>  <span class="hljs-keyword">logic</span>        ex_v_i, m1_v_i, m2_v_i,      <span class="hljs-comment">// EX/MEM1/MEM2 的原始有效位</span>
+
+    <span class="hljs-comment">/* 生产者信息：目的寄存器号、写使能、是否晚到、是不是 CSR */</span>
+    <span class="hljs-keyword">input</span>  <span class="hljs-keyword">logic</span> [<span class="hljs-number">4</span>:<span class="hljs-number">0</span>]  ex_rd_i, m1_rd_i, m2_rd_i,   <span class="hljs-comment">// 目的寄存器号</span>
+    <span class="hljs-keyword">input</span>  <span class="hljs-keyword">logic</span>        ex_rd_we_i, m1_rd_we_i, m2_rd_we_i,  <span class="hljs-comment">// 会写目的寄存器</span>
+    <span class="hljs-keyword">input</span>  <span class="hljs-keyword">logic</span>        ex_late_i, m1_late_i,        <span class="hljs-comment">// 结果在 MEM2 末尾才可用</span>
+    <span class="hljs-keyword">input</span>  <span class="hljs-keyword">logic</span>        ex_csr_i, m1_csr_i,          <span class="hljs-comment">// 生产者是 CSR 指令</span>
+
+    <span class="hljs-comment">/* ID 的源寄存器 */</span>
+    <span class="hljs-keyword">input</span>  <span class="hljs-keyword">logic</span> [<span class="hljs-number">4</span>:<span class="hljs-number">0</span>]  rs1_i, rs2_i,                <span class="hljs-comment">// 源寄存器号</span>
+    <span class="hljs-keyword">input</span>  <span class="hljs-keyword">logic</span>        rs1_en_i, rs2_en_i,          <span class="hljs-comment">// 这条指令是否读 rs1/rs2</span>
+
+    <span class="hljs-keyword">output</span> <span class="hljs-keyword">logic</span>        ex_ok_o, m1_ok_o, m2_ok_o,   <span class="hljs-comment">// 扣除冲刷后的有效位</span>
+    <span class="hljs-keyword">output</span> <span class="hljs-keyword">logic</span>        load_use_o,                  <span class="hljs-comment">// 要等 load 的结果</span>
+    <span class="hljs-keyword">output</span> <span class="hljs-keyword">logic</span>        csr_use_o,                   <span class="hljs-comment">// 要等 CSR 读的结果</span>
+    <span class="hljs-keyword">output</span> fwd_sel_e    fwd1_o, fwd2_o               <span class="hljs-comment">// 给 EX 的两个前递选择</span>
+);</code></pre></figure>
+<p><code>ex_ok_o</code>、<code>m1_ok_o</code>、<code>m2_ok_o</code>是扣掉冲刷后的有效位；<code>load_use_o</code>为1时<code>issue</code>不发这条指令；<code>fwd1_o</code>、<code>fwd2_o</code>送进<strong>[ID/EX]</strong>。<code>ex_late_i</code>和<code>m1_late_i</code>标出前面在<span class="st-ex">EX</span>或<span class="st-mem">MEM1</span>的指令是不是load或CSR读：这类结果晚到<span class="st-mem">MEM2</span>，所以命中时选择照常给出，同时<code>load_use_o</code>置1让<span class="st-id">ID</span>等。</p>
+<p>消费者还在<span class="st-id">ID</span>时，正在<span class="st-wb">WB</span>写回的那条不用进前递网络。<code>gpr</code>做成<strong>写穿</strong>：同一拍写进去的值，同一拍就能从读口读出来，<span class="st-id">ID</span>读到的就是新值。所以前递的来源只有<span class="st-mem">MEM1</span>、<span class="st-mem">MEM2</span>、<span class="st-wb">WB</span>三处；寄存器堆的读口在<span class="st-id">ID</span>，写口在<span class="st-wb">WB</span>。<code>gpr</code>的模块定义和读写逻辑：</p>
+<figure class="code" data-lang="systemverilog"><div class="code-bar"><button class="code-toggle" type="button" aria-expanded="true" aria-label="折叠代码" title="折叠/展开"><svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="code-title">gpr 模块</span><span class="code-tools"><span class="code-lang">SystemVerilog</span><button class="copy" type="button" aria-label="复制">复制</button></span></div><pre><code><span class="hljs-keyword">module</span> gpr (
+    <span class="hljs-keyword">input</span>  <span class="hljs-keyword">logic</span>        clk_i, rst_n_i,          <span class="hljs-comment">// 时钟、复位</span>
+    <span class="hljs-keyword">input</span>  <span class="hljs-keyword">logic</span> [<span class="hljs-number">4</span>:<span class="hljs-number">0</span>]  raddr1_i, raddr2_i,      <span class="hljs-comment">// 两个读地址（ID 的两个源）</span>
+    <span class="hljs-keyword">output</span> <span class="hljs-keyword">logic</span> [<span class="hljs-number">31</span>:<span class="hljs-number">0</span>] rdata1_o, rdata2_o,      <span class="hljs-comment">// 两个读数据（组合读）</span>
+    <span class="hljs-keyword">input</span>  <span class="hljs-keyword">logic</span>        we_i,                    <span class="hljs-comment">// 写使能（WB）</span>
+    <span class="hljs-keyword">input</span>  <span class="hljs-keyword">logic</span> [<span class="hljs-number">4</span>:<span class="hljs-number">0</span>]  waddr_i,                 <span class="hljs-comment">// 写地址</span>
+    <span class="hljs-keyword">input</span>  <span class="hljs-keyword">logic</span> [<span class="hljs-number">31</span>:<span class="hljs-number">0</span>] wdata_i                  <span class="hljs-comment">// 写数据</span>
+);
+    <span class="hljs-keyword">logic</span> [<span class="hljs-number">31</span>:<span class="hljs-number">0</span>] regs_q [<span class="hljs-number">1</span>:<span class="hljs-number">31</span>];                  <span class="hljs-comment">// x1~x31，x0 恒为 0 不存</span>
+
+    <span class="hljs-keyword">always_ff</span> @(<span class="hljs-keyword">posedge</span> clk_i) <span class="hljs-keyword">begin</span>
+        <span class="hljs-keyword">if</span> (!rst_n_i) <span class="hljs-keyword">begin</span>
+            <span class="hljs-keyword">for</span> (<span class="hljs-keyword">int</span> i = <span class="hljs-number">1</span>; i &lt; <span class="hljs-number">32</span>; i++) regs_q[i] &lt;= &#x27;<span class="hljs-number">0</span>;
+        <span class="hljs-keyword">end</span> <span class="hljs-keyword">else</span> <span class="hljs-keyword">if</span> (we_i &amp;&amp; waddr_i != <span class="hljs-number">5&#x27;d0</span>) <span class="hljs-keyword">begin</span>
+            regs_q[waddr_i] &lt;= wdata_i;
+        <span class="hljs-keyword">end</span>
+    <span class="hljs-keyword">end</span>
+
+    <span class="hljs-comment">/* 写穿：同拍写的就是读的寄存器时，读口直接给写入值 */</span>
+    <span class="hljs-keyword">always_comb</span> <span class="hljs-keyword">begin</span>
+        rdata1_o = &#x27;<span class="hljs-number">0</span>;
+        <span class="hljs-keyword">if</span> (raddr1_i != <span class="hljs-number">5&#x27;d0</span>)
+            rdata1_o = (we_i &amp;&amp; waddr_i == raddr1_i) ? wdata_i : regs_q[raddr1_i];
+        rdata2_o = &#x27;<span class="hljs-number">0</span>;
+        <span class="hljs-keyword">if</span> (raddr2_i != <span class="hljs-number">5&#x27;d0</span>)
+            rdata2_o = (we_i &amp;&amp; waddr_i == raddr2_i) ? wdata_i : regs_q[raddr2_i];
+    <span class="hljs-keyword">end</span>
+<span class="hljs-keyword">endmodule</span></code></pre></figure>
+<p>两个读口里都有一句<code>(we_i &amp;&amp; (waddr_i == raddr)) ? wdata_i : regs_q[raddr]</code>，同拍写同一个寄存器时直接返回写入值，这就是写穿。<code>x0</code>不存，写<code>x0</code>忽略，读<code>x0</code>恒为0；复位时1到31号寄存器清零，让仿真和Spike比对时未初始化寄存器的值一致。</p>
+<h3 id="ex冻结时的前递"><a class="anchor" href="#ex冻结时的前递">#</a>EX冻结时的前递</h3>
+<p>前递选择是按「下一拍各条指令在哪一级」算的，冻结会打破这个假设。本节的冻结只有一种：<span class="st-mem">MEM2</span>在等MMIO应答，它冻结<span class="st-ex">EX</span>、<span class="st-mem">MEM1</span>、<span class="st-mem">MEM2</span>，<span class="st-wb">WB</span>这几拍进的是气泡，原来在<span class="st-wb">WB</span>的生产者已经写回离开流水线。等冻结结束，<span class="st-id">ID</span>当初算好的选择就会指到错误的级。</p>
+<p>办法是<span class="st-ex">EX</span>冻结时，把前递后的操作数写回<strong>[ID/EX]</strong>，同时把选择清成<code>FWD_NONE</code>：</p>
+<figure class="code" data-lang="systemverilog"><div class="code-bar"><button class="code-toggle" type="button" aria-expanded="true" aria-label="折叠代码" title="折叠/展开"><svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="code-title">EX 冻结时保存前递后的操作数</span><span class="code-tools"><span class="code-lang">SystemVerilog</span><button class="copy" type="button" aria-label="复制">复制</button></span></div><pre><code><span class="hljs-keyword">always_comb</span> <span class="hljs-keyword">begin</span>
     id_ex_hold         = id_ex_q;
-    id_ex_hold<span class="hljs-variable">.rs1_val</span> = ex_rs1;      <span class="hljs-comment">// 前递后的值</span>
-    id_ex_hold<span class="hljs-variable">.rs2_val</span> = ex_rs2;
-    id_ex_hold<span class="hljs-variable">.fwd1</span>    = FWD_NONE;
+    id_ex_hold<span class="hljs-variable">.rs1_val</span> = ex_rs1;      <span class="hljs-comment">// 前递后的 rs1 值</span>
+    id_ex_hold<span class="hljs-variable">.rs2_val</span> = ex_rs2;      <span class="hljs-comment">// 前递后的 rs2 值</span>
+    id_ex_hold<span class="hljs-variable">.fwd1</span>    = FWD_NONE;    <span class="hljs-comment">// 清掉选择：解冻后不再查前递</span>
     id_ex_hold<span class="hljs-variable">.fwd2</span>    = FWD_NONE;
 <span class="hljs-keyword">end</span>
 ...
-<span class="hljs-keyword">if</span> (freeze)        id_ex_q &lt;= id_ex_hold;
-<span class="hljs-keyword">else</span> <span class="hljs-keyword">if</span> (issue_go) id_ex_q &lt;= id_ex_d;</code></pre></figure>
-<h2 id="控制冒险与trap"><a class="anchor" href="#控制冒险与trap">#</a>控制冒险与trap</h2>
-<p>分支和跳转在EX判定。判定结果不直接驱动前端，而是先寄存：</p>
-<figure class="code"><figcaption><span>SystemVerilog</span><button class="copy" type="button" aria-label="复制">复制</button></figcaption><pre><code>ex_redirect_q    &lt;= ex_go &amp;&amp; ex_br;
-ex_redirect_pc_q &lt;= ex_br_pc;</code></pre></figure>
-<p>下一拍<code>ex_redirect_q</code>冲刷IF2、取指队列和ID，同时让IF1从目标取指。所以一条跳了的分支丢3拍：IF1、IF2、ID三级里的指令都在错误路径上。本节没有分支预测，所有跳了的分支、JAL、JALR都丢3拍，1.04专门处理这件事。</p>
-<p>trap、<code>mret</code>和<code>fence.i</code>只在MEM2判定，结果寄存成<code>flush_q</code>，下一拍冲刷前面所有级。所有异常都带着指令走到MEM2再统一处理，所以trap时比它老的指令都已提交，比它新的都没有改过任何状态，精确异常自然成立。</p>
-<h2 id="tcm"><a class="anchor" href="#tcm">#</a>TCM</h2>
-<h3 id="三个口"><a class="anchor" href="#三个口">#</a>三个口</h3>
-<p>规格要求load在EX发读，不因为前面有store而停顿；store在MEM2写。于是每拍可能同时有三次访问：IF1取指读、EX的load读、MEM2的store写。7系列FPGA的BRAM只有两个口，放不下三个口。可选的做法有三种：</p>
-<ol>
-<li><strong>取指和store共用一个口，store优先</strong>: store那一拍取指停一拍。CoreMark里store约占指令的10%，连续几条store时取指队列会被取空。而且IF1的读使能要看MEM2有没有store，这个信号会串进BRAM的地址和使能路径，规格限定这类路径最多3级逻辑；</li>
-<li><strong>访存一块真双口，取指另用一块只读存储</strong>: <code>fence.i</code>之后取指必须能看到store写进去的新指令，取指那块也得能写，就变成了第3种；</li>
-<li><strong>存两份内容相同的阵列，store同时写两份</strong>: 取指副本一读一写，访存副本一读一写，三个口互不争用，不需要仲裁。</li>
-</ol>
-<p>本节选第3种。代价是BRAM翻倍，板上TCM 128 KiB，两份占256 KiB，XC7A100T片上BRAM约600 KiB，放得下。1.07换成Cache以后TCM整个删除，这份代价只存在到1.06。</p>
-<figure class="code"><figcaption><span>SystemVerilog</span><button class="copy" type="button" aria-label="复制">复制</button></figcaption><pre><code><span class="hljs-keyword">always_ff</span> @(<span class="hljs-keyword">posedge</span> clk_i) <span class="hljs-keyword">if</span> (a_re_i) a_rdata_o &lt;= imem[a_addr_i];   <span class="hljs-comment">// 取指读</span>
-<span class="hljs-keyword">always_ff</span> @(<span class="hljs-keyword">posedge</span> clk_i) <span class="hljs-keyword">if</span> (b_re_i) b_rdata_o &lt;= mem[b_addr_i];    <span class="hljs-comment">// load 读</span>
-<span class="hljs-keyword">always_ff</span> @(<span class="hljs-keyword">posedge</span> clk_i) <span class="hljs-keyword">begin</span>                                      <span class="hljs-comment">// store 同时写两份</span>
-    <span class="hljs-keyword">for</span> (<span class="hljs-keyword">int</span> i = <span class="hljs-number">0</span>; i &lt; <span class="hljs-number">8</span>; i++) <span class="hljs-keyword">if</span> (w_be_i[i]) <span class="hljs-keyword">begin</span>
-        imem[w_addr_i][<span class="hljs-number">8</span>*i +: <span class="hljs-number">8</span>] &lt;= w_wdata_i[<span class="hljs-number">8</span>*i +: <span class="hljs-number">8</span>];
-        mem[w_addr_i][<span class="hljs-number">8</span>*i +: <span class="hljs-number">8</span>]  &lt;= w_wdata_i[<span class="hljs-number">8</span>*i +: <span class="hljs-number">8</span>];
-    <span class="hljs-keyword">end</span>
+<span class="hljs-keyword">always_ff</span> @(<span class="hljs-keyword">posedge</span> clk_i) <span class="hljs-keyword">begin</span>
+    <span class="hljs-keyword">if</span> (freeze)        id_ex_q &lt;= id_ex_hold;   <span class="hljs-comment">// 冻结：保住操作数</span>
+    <span class="hljs-keyword">else</span> <span class="hljs-keyword">if</span> (issue_go) id_ex_q &lt;= id_ex_d;      <span class="hljs-comment">// 正常：ID 的下一条进 EX</span>
 <span class="hljs-keyword">end</span></code></pre></figure>
+<p>解冻以后<span class="st-ex">EX</span>用的是保存好的操作数，不再查前递；<span class="st-id">ID</span>的指令在冻结期间没有发射，解冻后的第一拍才重新算选择。冻结只来自MMIO的等待，TCM访问固定1拍，不会冻结。</p>
+<h3 id="分支在ex纠正，丢3拍"><a class="anchor" href="#分支在ex纠正，丢3拍">#</a>分支在EX纠正，丢3拍</h3>
+<p><span class="st-ex">EX</span>级的运算由<code>exu</code>完成，它例化三个纯组合模块：<code>alu</code>算整数运算，<code>bru</code>判分支和跳转，<code>agu</code>算访存地址。<code>exu</code>的模块定义如下：</p>
+<figure class="code" data-lang="systemverilog"><div class="code-bar"><button class="code-toggle" type="button" aria-expanded="true" aria-label="折叠代码" title="折叠/展开"><svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="code-title">exu 模块定义</span><span class="code-tools"><span class="code-lang">SystemVerilog</span><button class="copy" type="button" aria-label="复制">复制</button></span></div><pre><code><span class="hljs-keyword">module</span> exu
+    <span class="hljs-keyword">import</span> rv32_pkg::*;
+#(
+    <span class="hljs-keyword">parameter</span> <span class="hljs-keyword">logic</span> [<span class="hljs-number">31</span>:<span class="hljs-number">0</span>] TCM_BASE  = <span class="hljs-number">32&#x27;h8000_0000</span>, <span class="hljs-comment">// TCM 窗口基址</span>
+    <span class="hljs-keyword">parameter</span> <span class="hljs-keyword">int</span> <span class="hljs-keyword">unsigned</span> TCM_BYTES = <span class="hljs-number">1024</span> * <span class="hljs-number">1024</span>     <span class="hljs-comment">// TCM 容量</span>
+) (
+    <span class="hljs-keyword">input</span>  id_ex_t      id_ex_i,               <span class="hljs-comment">// ID/EX 寄存器内容</span>
+    <span class="hljs-comment">/* 前递来源：下一拍各级寄存器里的结果 */</span>
+    <span class="hljs-keyword">input</span>  <span class="hljs-keyword">logic</span> [<span class="hljs-number">31</span>:<span class="hljs-number">0</span>] fwd_m1_i,              <span class="hljs-comment">// ex_mem_q.result</span>
+    <span class="hljs-keyword">input</span>  <span class="hljs-keyword">logic</span> [<span class="hljs-number">31</span>:<span class="hljs-number">0</span>] fwd_m2_i,              <span class="hljs-comment">// mem1_q.result</span>
+    <span class="hljs-keyword">input</span>  <span class="hljs-keyword">logic</span> [<span class="hljs-number">31</span>:<span class="hljs-number">0</span>] fwd_wb_i,              <span class="hljs-comment">// mem2_q.wdata</span>
+    <span class="hljs-keyword">output</span> <span class="hljs-keyword">logic</span> [<span class="hljs-number">31</span>:<span class="hljs-number">0</span>] rs1_o, rs2_o,          <span class="hljs-comment">// 前递后的操作数，冻结时写回 id_ex_q</span>
+    <span class="hljs-keyword">output</span> mem_t        ex_mem_o,              <span class="hljs-comment">// 下一拍写进 EX/MEM1</span>
+    <span class="hljs-keyword">output</span> <span class="hljs-keyword">logic</span>        redirect_o,            <span class="hljs-comment">// 实际跳转（无异常）</span>
+    <span class="hljs-keyword">output</span> <span class="hljs-keyword">logic</span> [<span class="hljs-number">31</span>:<span class="hljs-number">0</span>] redirect_pc_o          <span class="hljs-comment">// 跳转目标 PC</span>
+);</code></pre></figure>
+<p><code>ex_mem_o</code>是下一拍要写进<strong>[EX/MEM1]</strong>的<code>mem_t</code>，<code>redirect_o</code>和<code>redirect_pc_o</code>是这一拍判出的跳转。</p>
+<p>分支是否跳转要等<span class="st-ex">EX</span>比较完操作数才知道，而前端在这之前已经按顺序取进了分支后面的指令。ch1.00b的时序预算又要求，判定结果先寄存，不能直接驱动前端。分支和跳转在<span class="st-ex">EX</span>判定，结果先寄存一拍：</p>
+<figure class="code" data-lang="systemverilog"><div class="code-bar"><button class="code-toggle" type="button" aria-expanded="true" aria-label="折叠代码" title="折叠/展开"><svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="code-title">跳转改道的寄存</span><span class="code-tools"><span class="code-lang">SystemVerilog</span><button class="copy" type="button" aria-label="复制">复制</button></span></div><pre><code>ex_redirect_q    &lt;= ex_go &amp;&amp; ex_br;    <span class="hljs-comment">// 本拍在 EX 判出跳转</span>
+ex_redirect_pc_q &lt;= ex_br_pc;          <span class="hljs-comment">// 下一拍 IF1 用这个 PC 改道</span></code></pre></figure>
+<p>下一拍<code>ex_redirect_q</code>把<span class="st-if">IF2</span>、取指队列和<span class="st-id">ID</span>清空，同时让<span class="st-if">IF1</span>从目标取指。所以一条跳了的分支丢3拍：<span class="st-if">IF1</span>、<span class="st-if">IF2</span>、<span class="st-id">ID</span>三级里沿错误路径取到的指令都作废。本节没有分支预测，所有成立的分支、<code>jal</code>、<code>jalr</code>都在<span class="st-ex">EX</span>纠正，都丢3拍；ch1.04专门处理这件事。</p>
+<p>比较操作数和算目标是<code>bru</code>的事：</p>
+<figure class="code" data-lang="systemverilog"><div class="code-bar"><button class="code-toggle" type="button" aria-expanded="true" aria-label="折叠代码" title="折叠/展开"><svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="code-title">bru 模块</span><span class="code-tools"><span class="code-lang">SystemVerilog</span><button class="copy" type="button" aria-label="复制">复制</button></span></div><pre><code><span class="hljs-keyword">module</span> bru
+    <span class="hljs-keyword">import</span> rv32_pkg::*;
+(
+    <span class="hljs-keyword">input</span>  <span class="hljs-keyword">logic</span> [<span class="hljs-number">31</span>:<span class="hljs-number">0</span>] pc_i, rs1_i, rs2_i, imm_i,   <span class="hljs-comment">// 当前 PC、两个操作数、立即数</span>
+    <span class="hljs-keyword">input</span>  <span class="hljs-keyword">logic</span> [<span class="hljs-number">2</span>:<span class="hljs-number">0</span>]  funct3_i,                    <span class="hljs-comment">// 分支类型（beq/bne/...）</span>
+    <span class="hljs-keyword">input</span>  <span class="hljs-keyword">logic</span>        is_branch_i, is_jal_i, is_jalr_i,  <span class="hljs-comment">// 指令类别标志</span>
+    <span class="hljs-keyword">output</span> <span class="hljs-keyword">logic</span>        taken_o,                     <span class="hljs-comment">// 条件成立或无条件跳转</span>
+    <span class="hljs-keyword">output</span> <span class="hljs-keyword">logic</span> [<span class="hljs-number">31</span>:<span class="hljs-number">0</span>] target_o,                    <span class="hljs-comment">// 跳转目标地址</span>
+    <span class="hljs-keyword">output</span> <span class="hljs-keyword">logic</span>        misalign_o                   <span class="hljs-comment">// 目标不是 4 字节对齐</span>
+);
+    <span class="hljs-keyword">logic</span> cond;                          <span class="hljs-comment">// 条件分支的比较结果</span>
+    <span class="hljs-keyword">always_comb</span> <span class="hljs-keyword">begin</span>
+        <span class="hljs-keyword">unique</span> <span class="hljs-keyword">case</span> (funct3_i)
+            <span class="hljs-number">3&#x27;b000</span>:  cond = (rs1_i == rs2_i);
+            <span class="hljs-number">3&#x27;b001</span>:  cond = (rs1_i != rs2_i);
+            <span class="hljs-number">3&#x27;b100</span>:  cond = (<span class="hljs-built_in">$signed</span>(rs1_i) &lt; <span class="hljs-built_in">$signed</span>(rs2_i));
+            <span class="hljs-number">3&#x27;b101</span>:  cond = (<span class="hljs-built_in">$signed</span>(rs1_i) &gt;= <span class="hljs-built_in">$signed</span>(rs2_i));
+            <span class="hljs-number">3&#x27;b110</span>:  cond = (rs1_i &lt; rs2_i);
+            <span class="hljs-keyword">default</span>: cond = (rs1_i &gt;= rs2_i);   <span class="hljs-comment">// 3&#x27;b111；010/011 已在译码报非法</span>
+        <span class="hljs-keyword">endcase</span>
+    <span class="hljs-keyword">end</span>
+
+    <span class="hljs-keyword">logic</span> [<span class="hljs-number">31</span>:<span class="hljs-number">0</span>] base;                   <span class="hljs-comment">// 跳转基址：pc 或 rs1</span>
+    <span class="hljs-keyword">assign</span> base       = is_jalr_i ? rs1_i : pc_i;
+    <span class="hljs-keyword">assign</span> target_o   = (base + imm_i) &amp; {<span class="hljs-number">31&#x27;h7fff_ffff</span>, ~is_jalr_i};  <span class="hljs-comment">// jalr 清最低位</span>
+    <span class="hljs-keyword">assign</span> taken_o    = is_jal_i || is_jalr_i || (is_branch_i &amp;&amp; cond);
+    <span class="hljs-keyword">assign</span> misalign_o = taken_o &amp;&amp; target_o[<span class="hljs-number">1</span>];   <span class="hljs-comment">// 目标不是 4 字节对齐</span>
+<span class="hljs-keyword">endmodule</span></code></pre></figure>
+<p>分支和<code>jal</code>的目标是<code>pc + imm</code>，<code>jalr</code>的目标是<code>rs1 + imm</code>并清掉最低位。跳转成立但目标不是4字节对齐时<code>misalign_o</code>为1，<code>exu</code>不把它当改道，而是记成取指地址不对齐异常。<code>exu</code>最后这样选出跳转信号：</p>
+<figure class="code" data-lang="systemverilog"><div class="code-bar"><button class="code-toggle" type="button" aria-expanded="true" aria-label="折叠代码" title="折叠/展开"><svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="code-title">exu 的跳转输出</span><span class="code-tools"><span class="code-lang">SystemVerilog</span><button class="copy" type="button" aria-label="复制">复制</button></span></div><pre><code><span class="hljs-keyword">assign</span> redirect_o    = br_taken &amp;&amp; !br_misalign &amp;&amp; !id_ex_i<span class="hljs-variable">.exc</span>;   <span class="hljs-comment">// 有异常不改道</span>
+<span class="hljs-keyword">assign</span> redirect_pc_o = br_target;                                  <span class="hljs-comment">// 跳到 bru 算出的目标</span></code></pre></figure>
+<p><code>exu</code>里另外两个组合模块是<code>alu</code>和<code>agu</code>。分支比较单独放在<code>bru</code>里，ALU只算运算结果：</p>
+<figure class="code" data-lang="systemverilog"><div class="code-bar"><button class="code-toggle" type="button" aria-expanded="true" aria-label="折叠代码" title="折叠/展开"><svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="code-title">alu 模块</span><span class="code-tools"><span class="code-lang">SystemVerilog</span><button class="copy" type="button" aria-label="复制">复制</button></span></div><pre><code><span class="hljs-keyword">module</span> alu
+    <span class="hljs-keyword">import</span> rv32_pkg::*;
+(
+    <span class="hljs-keyword">input</span>  alu_op_e     op_i,          <span class="hljs-comment">// 运算类型</span>
+    <span class="hljs-keyword">input</span>  <span class="hljs-keyword">logic</span> [<span class="hljs-number">31</span>:<span class="hljs-number">0</span>] a_i, b_i,      <span class="hljs-comment">// 两个操作数（已前递）</span>
+    <span class="hljs-keyword">output</span> <span class="hljs-keyword">logic</span> [<span class="hljs-number">31</span>:<span class="hljs-number">0</span>] y_o            <span class="hljs-comment">// 运算结果</span>
+);
+    <span class="hljs-keyword">always_comb</span> <span class="hljs-keyword">begin</span>
+        <span class="hljs-keyword">unique</span> <span class="hljs-keyword">case</span> (op_i)
+            ALU_ADD:  y_o = a_i + b_i;
+            ALU_SUB:  y_o = a_i - b_i;
+            ALU_SLL:  y_o = a_i &lt;&lt; b_i[<span class="hljs-number">4</span>:<span class="hljs-number">0</span>];
+            ALU_SLT:  y_o = {<span class="hljs-number">31&#x27;d0</span>, <span class="hljs-built_in">$signed</span>(a_i) &lt; <span class="hljs-built_in">$signed</span>(b_i)};
+            ALU_SLTU: y_o = {<span class="hljs-number">31&#x27;d0</span>, a_i &lt; b_i};
+            ALU_XOR:  y_o = a_i ^ b_i;
+            ALU_SRL:  y_o = a_i &gt;&gt; b_i[<span class="hljs-number">4</span>:<span class="hljs-number">0</span>];
+            ALU_SRA:  y_o = <span class="hljs-built_in">$unsigned</span>(<span class="hljs-built_in">$signed</span>(a_i) &gt;&gt;&gt; b_i[<span class="hljs-number">4</span>:<span class="hljs-number">0</span>]);
+            ALU_OR:   y_o = a_i | b_i;
+            ALU_AND:  y_o = a_i &amp; b_i;
+            <span class="hljs-keyword">default</span>:  y_o = &#x27;<span class="hljs-number">0</span>;
+        <span class="hljs-keyword">endcase</span>
+    <span class="hljs-keyword">end</span>
+<span class="hljs-keyword">endmodule</span></code></pre></figure>
+<p><code>agu</code>算访存地址，同时判地址对齐和是否落在TCM窗口里：</p>
+<figure class="code" data-lang="systemverilog"><div class="code-bar"><button class="code-toggle" type="button" aria-expanded="true" aria-label="折叠代码" title="折叠/展开"><svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="code-title">agu 模块</span><span class="code-tools"><span class="code-lang">SystemVerilog</span><button class="copy" type="button" aria-label="复制">复制</button></span></div><pre><code><span class="hljs-keyword">module</span> agu
+    <span class="hljs-keyword">import</span> rv32_pkg::*;
+#(
+    <span class="hljs-keyword">parameter</span> <span class="hljs-keyword">logic</span> [<span class="hljs-number">31</span>:<span class="hljs-number">0</span>] TCM_BASE  = <span class="hljs-number">32&#x27;h8000_0000</span>, <span class="hljs-comment">// TCM 窗口基址</span>
+    <span class="hljs-keyword">parameter</span> <span class="hljs-keyword">int</span> <span class="hljs-keyword">unsigned</span> TCM_BYTES = <span class="hljs-number">1024</span> * <span class="hljs-number">1024</span>     <span class="hljs-comment">// TCM 容量</span>
+) (
+    <span class="hljs-keyword">input</span>  <span class="hljs-keyword">logic</span> [<span class="hljs-number">31</span>:<span class="hljs-number">0</span>] rs1_i, imm_i,    <span class="hljs-comment">// 基址寄存器值、偏移</span>
+    <span class="hljs-keyword">input</span>  mem_op_e     mem_op_i,        <span class="hljs-comment">// 访存操作（非 NONE 才检查对齐）</span>
+    <span class="hljs-keyword">input</span>  mem_size_e   size_i,          <span class="hljs-comment">// 访存宽度</span>
+    <span class="hljs-keyword">output</span> <span class="hljs-keyword">logic</span> [<span class="hljs-number">31</span>:<span class="hljs-number">0</span>] addr_o,          <span class="hljs-comment">// rs1 + imm</span>
+    <span class="hljs-keyword">output</span> <span class="hljs-keyword">logic</span>        misalign_o,      <span class="hljs-comment">// 地址不对齐</span>
+    <span class="hljs-keyword">output</span> <span class="hljs-keyword">logic</span>        tcm_o            <span class="hljs-comment">// 地址在 TCM 窗口内</span>
+);
+    <span class="hljs-keyword">localparam</span> <span class="hljs-keyword">logic</span> [<span class="hljs-number">31</span>:<span class="hljs-number">0</span>] TCM_MASK = ~(TCM_BYTES - <span class="hljs-number">1</span>);  <span class="hljs-comment">// 高位掩码</span>
+
+    <span class="hljs-keyword">assign</span> addr_o = rs1_i + imm_i;
+    <span class="hljs-keyword">always_comb</span> <span class="hljs-keyword">begin</span>
+        misalign_o = <span class="hljs-number">1&#x27;b0</span>;
+        <span class="hljs-keyword">if</span> (mem_op_i != MEM_NONE) <span class="hljs-keyword">begin</span>
+            <span class="hljs-keyword">unique</span> <span class="hljs-keyword">case</span> (size_i)
+                SIZE_H:  misalign_o = addr_o[<span class="hljs-number">0</span>];
+                SIZE_W:  misalign_o = (addr_o[<span class="hljs-number">1</span>:<span class="hljs-number">0</span>] != <span class="hljs-number">2&#x27;b00</span>);
+                <span class="hljs-keyword">default</span>: misalign_o = <span class="hljs-number">1&#x27;b0</span>;
+            <span class="hljs-keyword">endcase</span>
+        <span class="hljs-keyword">end</span>
+    <span class="hljs-keyword">end</span>
+    <span class="hljs-keyword">assign</span> tcm_o = ((addr_o &amp; TCM_MASK) == TCM_BASE);
+<span class="hljs-keyword">endmodule</span></code></pre></figure>
+<p>本节不支持非对齐访存，半字地址的最低位为1、字地址的低两位不全为0都报地址不对齐异常。<code>tcm_o</code>在<span class="st-ex">EX</span>算好随<strong>[EX/MEM1]</strong>寄存，后面的级只看寄存器就知道这次访问走TCM还是走MMIO口。</p>
+<h3 id="trap在mem2判定"><a class="anchor" href="#trap在mem2判定">#</a>trap在MEM2判定</h3>
+<p><strong>精确异常</strong>要求发生trap时，比它老的指令都已完成，比它新的指令都没有改动任何状态。流水线里同时有多条指令，判定放在哪一级，决定了这条要求好不好满足。</p>
+<p>所有异常都跟着指令走到<span class="st-mem">MEM2</span>再统一判定，本节没有中断。异常来源有三层：<span class="st-id">ID</span>能确定的取指访问错、非法指令、断点，<span class="st-ex">EX</span>能确定的分支目标不对齐和访存地址不对齐，以及到<span class="st-mem">MEM2</span>才判定生效的<code>ecall</code>、<code>mret</code>在U模式、CSR非法和MMIO应答错误。</p>
+<p><span class="st-id">ID</span>和<span class="st-ex">EX</span>能确定的异常，只写进这条指令自己的异常位和原因，随指令往后走，不在本级让流水线冻结。<span class="st-mem">MEM2</span>是唯一做trap判定的地方：比它老的指令都已经提交，比它新的指令都还没有改过任何体系结构状态，因为store只在<span class="st-mem">MEM2</span>写，CSR也在<span class="st-mem">MEM2</span>写。在这里冲刷，就得到精确异常。</p>
+<p>异常原因在<span class="st-mem">MEM2</span>按固定优先级选：<span class="st-id">ID</span>、<span class="st-ex">EX</span>已定的异常最优先，其次是<code>ecall</code>，再是<code>mret</code>在U模式和CSR非法，最后是MMIO应答错误。判定结果寄存成<code>flush_q</code>，下一拍冲刷前面所有级，同时让<span class="st-if">IF1</span>改道。trap、<code>mret</code>、<code>fence.i</code>共用这一条冲刷信号，<code>flush_pc_q</code>分别是trap向量、<code>mepc</code>和本条PC加4。</p>
+<p>trap判定只在<code>m2_go</code>为1时生效，<code>m2_go = m2_ok &amp;&amp; !freeze</code>。冻结期间<span class="st-mem">MEM2</span>里是MMIO访问，判定被按住；解冻后条件重新成立，冲刷只在解冻那一拍发出一次。</p>
+<p><code>wbu</code>是<span class="st-mem">MEM2</span>的判定模块，做trap判定、选写回值，在第<span class="st-wb">WB</span>级写寄存器堆和提交。模块定义：</p>
+<figure class="code" data-lang="systemverilog"><div class="code-bar"><button class="code-toggle" type="button" aria-expanded="true" aria-label="折叠代码" title="折叠/展开"><svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="code-title">wbu 模块定义</span><span class="code-tools"><span class="code-lang">SystemVerilog</span><button class="copy" type="button" aria-label="复制">复制</button></span></div><pre><code><span class="hljs-keyword">module</span> wbu
+    <span class="hljs-keyword">import</span> rv32_pkg::*;
+(
+    <span class="hljs-comment">/* MEM2（mem1_q）：trap 判定和写回值选择都用这一级 */</span>
+    <span class="hljs-keyword">input</span>  mem_t        m2_i,              <span class="hljs-comment">// MEM2 流水线寄存器</span>
+    <span class="hljs-keyword">input</span>  <span class="hljs-keyword">logic</span>        m2_go_i,           <span class="hljs-comment">// MEM2 有效、未被冲刷、不冻结</span>
+    <span class="hljs-keyword">input</span>  priv_e       priv_i,            <span class="hljs-comment">// 当前特权级</span>
+    <span class="hljs-keyword">input</span>  <span class="hljs-keyword">logic</span> [<span class="hljs-number">31</span>:<span class="hljs-number">0</span>] ld_data_i,         <span class="hljs-comment">// load 读回的数据</span>
+    <span class="hljs-keyword">input</span>  <span class="hljs-keyword">logic</span> [<span class="hljs-number">31</span>:<span class="hljs-number">0</span>] csr_rdata_i,       <span class="hljs-comment">// CSR 读出的值</span>
+    <span class="hljs-keyword">input</span>  <span class="hljs-keyword">logic</span> [<span class="hljs-number">31</span>:<span class="hljs-number">0</span>] trap_vec_i,        <span class="hljs-comment">// trap 向量（mtvec）</span>
+    <span class="hljs-keyword">input</span>  <span class="hljs-keyword">logic</span> [<span class="hljs-number">31</span>:<span class="hljs-number">0</span>] mepc_i,            <span class="hljs-comment">// mret 的返回地址</span>
+    <span class="hljs-keyword">input</span>  <span class="hljs-keyword">logic</span>        csr_illegal_i,     <span class="hljs-comment">// CSR 指令非法或越权</span>
+    <span class="hljs-keyword">input</span>  <span class="hljs-keyword">logic</span>        mmio_err_i,        <span class="hljs-comment">// MMIO 应答错误</span>
+
+    <span class="hljs-keyword">output</span> <span class="hljs-keyword">logic</span>        csr_commit_o,      <span class="hljs-comment">// 本拍 CSR 指令提交</span>
+    <span class="hljs-keyword">output</span> <span class="hljs-keyword">logic</span>        trap_o,            <span class="hljs-comment">// 本拍发生 trap</span>
+    <span class="hljs-keyword">output</span> <span class="hljs-keyword">logic</span>        mret_o,            <span class="hljs-comment">// 本拍执行 mret</span>
+    <span class="hljs-keyword">output</span> <span class="hljs-keyword">logic</span>        flush_o,           <span class="hljs-comment">// 冲刷年轻指令并改道</span>
+    <span class="hljs-keyword">output</span> <span class="hljs-keyword">logic</span> [<span class="hljs-number">3</span>:<span class="hljs-number">0</span>]  trap_cause_o,      <span class="hljs-comment">// trap 原因码</span>
+    <span class="hljs-keyword">output</span> <span class="hljs-keyword">logic</span> [<span class="hljs-number">31</span>:<span class="hljs-number">0</span>] trap_tval_o,       <span class="hljs-comment">// trap 附加信息</span>
+    <span class="hljs-keyword">output</span> <span class="hljs-keyword">logic</span> [<span class="hljs-number">31</span>:<span class="hljs-number">0</span>] flush_pc_o,        <span class="hljs-comment">// 冲刷后的目标 PC</span>
+    <span class="hljs-keyword">output</span> wb_t         wb_d_o,            <span class="hljs-comment">// 下一拍写进 WB 的内容</span>
+
+    <span class="hljs-comment">/* WB（mem2_q） */</span>
+    <span class="hljs-keyword">input</span>  <span class="hljs-keyword">logic</span>        wb_v_i,            <span class="hljs-comment">// WB 有效</span>
+    <span class="hljs-keyword">input</span>  wb_t         wb_i,              <span class="hljs-comment">// WB 流水线寄存器</span>
+    <span class="hljs-keyword">output</span> <span class="hljs-keyword">logic</span>        gpr_we_o,          <span class="hljs-comment">// 写寄存器堆使能</span>
+    <span class="hljs-keyword">output</span> <span class="hljs-keyword">logic</span> [<span class="hljs-number">4</span>:<span class="hljs-number">0</span>]  gpr_waddr_o,       <span class="hljs-comment">// 写目的寄存器号</span>
+    <span class="hljs-keyword">output</span> <span class="hljs-keyword">logic</span> [<span class="hljs-number">31</span>:<span class="hljs-number">0</span>] gpr_wdata_o        <span class="hljs-comment">// 写数据</span>
+    <span class="hljs-comment">/* ... commit_* 提交口略 */</span>
+);</code></pre></figure>
+<p>trap判定按固定优先级选，先命中的原因生效：</p>
+<figure class="code" data-lang="systemverilog"><div class="code-bar"><button class="code-toggle" type="button" aria-expanded="true" aria-label="折叠代码" title="折叠/展开"><svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="code-title">MEM2 的 trap 判定</span><span class="code-tools"><span class="code-lang">SystemVerilog</span><button class="copy" type="button" aria-label="复制">复制</button></span></div><pre><code><span class="hljs-comment">/* exc/cause/tval：本拍这条指令是否 trap、原因码、附加信息 */</span>
+<span class="hljs-keyword">always_comb</span> <span class="hljs-keyword">begin</span>
+    exc = <span class="hljs-number">1&#x27;b0</span>; cause = EXC_ILLEGAL; tval = &#x27;<span class="hljs-number">0</span>;
+    <span class="hljs-keyword">if</span> (m2_i<span class="hljs-variable">.exc</span>) <span class="hljs-keyword">begin</span>                              <span class="hljs-comment">// ID/EX 已定的异常</span>
+        exc = <span class="hljs-number">1&#x27;b1</span>; cause = m2_i<span class="hljs-variable">.cause</span>; tval = m2_i<span class="hljs-variable">.tval</span>;
+    <span class="hljs-keyword">end</span> <span class="hljs-keyword">else</span> <span class="hljs-keyword">if</span> (m2_i<span class="hljs-variable">.ecall</span>) <span class="hljs-keyword">begin</span>                   <span class="hljs-comment">// ecall：按特权级给原因码</span>
+        exc = <span class="hljs-number">1&#x27;b1</span>; cause = (priv_i == PRIV_M) ? EXC_ECALL_M : EXC_ECALL_U;
+    <span class="hljs-keyword">end</span> <span class="hljs-keyword">else</span> <span class="hljs-keyword">if</span> ((m2_i<span class="hljs-variable">.mret</span> &amp;&amp; priv_i != PRIV_M) || csr_illegal_i) <span class="hljs-keyword">begin</span>
+        exc = <span class="hljs-number">1&#x27;b1</span>; cause = EXC_ILLEGAL; tval = m2_i<span class="hljs-variable">.insn</span>;   <span class="hljs-comment">// 非法指令</span>
+    <span class="hljs-keyword">end</span> <span class="hljs-keyword">else</span> <span class="hljs-keyword">if</span> (mmio_err_i) <span class="hljs-keyword">begin</span>                    <span class="hljs-comment">// MMIO 访问错误</span>
+        exc = <span class="hljs-number">1&#x27;b1</span>;
+        cause = (m2_i<span class="hljs-variable">.mem_op</span> == MEM_LOAD) ? EXC_LACCESS : EXC_SACCESS;
+        tval = m2_i<span class="hljs-variable">.addr</span>;
+    <span class="hljs-keyword">end</span>
+<span class="hljs-keyword">end</span>
+<span class="hljs-keyword">assign</span> trap_o       = m2_go_i &amp;&amp; exc;            <span class="hljs-comment">// 本拍要发 trap</span>
+<span class="hljs-keyword">assign</span> trap_cause_o = cause;                     <span class="hljs-comment">// 原因码</span>
+<span class="hljs-keyword">assign</span> trap_tval_o  = tval;                      <span class="hljs-comment">// 附加信息</span>
+<span class="hljs-keyword">assign</span> mret_o       = m2_go_i &amp;&amp; !exc &amp;&amp; m2_i<span class="hljs-variable">.mret</span>;   <span class="hljs-comment">// 本拍执行 mret</span>
+<span class="hljs-keyword">assign</span> csr_commit_o = m2_go_i &amp;&amp; !exc;           <span class="hljs-comment">// 没有 trap 才能提交 CSR</span>
+<span class="hljs-comment">/* 三种冲刷：trap、mret、fence.i */</span>
+<span class="hljs-keyword">assign</span> flush_o = trap_o || mret_o || (m2_go_i &amp;&amp; !exc &amp;&amp; m2_i<span class="hljs-variable">.fencei</span>);
+
+<span class="hljs-comment">/* trap / mret / fence.i 的改道目标 */</span>
+<span class="hljs-keyword">always_comb</span> <span class="hljs-keyword">begin</span>
+    flush_pc_o = m2_i<span class="hljs-variable">.pc</span> + <span class="hljs-number">32&#x27;d4</span>;   <span class="hljs-comment">// fence.i：从下一条重新取指</span>
+    <span class="hljs-keyword">if</span> (trap_o) flush_pc_o = trap_vec_i;      <span class="hljs-comment">// trap 进向量</span>
+    <span class="hljs-keyword">else</span> <span class="hljs-keyword">if</span> (mret_o) flush_pc_o = mepc_i;     <span class="hljs-comment">// mret 回 mepc</span>
+<span class="hljs-keyword">end</span></code></pre></figure>
+<p><code>wb_d_o</code>把这条指令的<code>pc</code>、指令字、写回值、目的寄存器号和异常信息装成<code>wb_t</code>，下一拍在<span class="st-wb">WB</span>写进<code>mem2_q</code>。<code>flush_o</code>和<code>flush_pc_o</code>寄存在<code>rv32_core</code>里就是<code>flush_q</code>和<code>flush_pc_q</code>。CSR的读写也在<span class="st-mem">MEM2</span>，<code>csr_unit</code>的模块定义：</p>
+<figure class="code" data-lang="systemverilog"><div class="code-bar"><button class="code-toggle" type="button" aria-expanded="true" aria-label="折叠代码" title="折叠/展开"><svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="code-title">csr_unit 模块定义</span><span class="code-tools"><span class="code-lang">SystemVerilog</span><button class="copy" type="button" aria-label="复制">复制</button></span></div><pre><code><span class="hljs-keyword">module</span> csr_unit
+    <span class="hljs-keyword">import</span> rv32_pkg::*;
+#(
+    <span class="hljs-keyword">parameter</span> <span class="hljs-keyword">logic</span> [<span class="hljs-number">31</span>:<span class="hljs-number">0</span>] HART_ID = <span class="hljs-number">32&#x27;d0</span>   <span class="hljs-comment">// 读 mhartid 时返回的核号</span>
+) (
+    <span class="hljs-keyword">input</span>  <span class="hljs-keyword">logic</span>        clk_i, rst_n_i,
+
+    <span class="hljs-comment">/* CSR 指令：在 MEM2 执行 */</span>
+    <span class="hljs-keyword">input</span>  csr_op_e     csr_op_i,          <span class="hljs-comment">// CSR_OP_NONE：本拍无 CSR 指令</span>
+    <span class="hljs-keyword">input</span>  <span class="hljs-keyword">logic</span> [<span class="hljs-number">11</span>:<span class="hljs-number">0</span>] csr_addr_i,        <span class="hljs-comment">// CSR 地址（12 位）</span>
+    <span class="hljs-keyword">input</span>  <span class="hljs-keyword">logic</span> [<span class="hljs-number">31</span>:<span class="hljs-number">0</span>] csr_wdata_i,       <span class="hljs-comment">// rs1 值或 zimm</span>
+    <span class="hljs-keyword">input</span>  <span class="hljs-keyword">logic</span>        csr_wsrc_zero_i,   <span class="hljs-comment">// rs1 字段 / zimm 为 0，csrrs/csrrc 不写</span>
+    <span class="hljs-keyword">input</span>  <span class="hljs-keyword">logic</span>        csr_commit_i,      <span class="hljs-comment">// 本拍 CSR 指令提交</span>
+    <span class="hljs-keyword">output</span> <span class="hljs-keyword">logic</span> [<span class="hljs-number">31</span>:<span class="hljs-number">0</span>] csr_rdata_o,       <span class="hljs-comment">// CSR 读出的值</span>
+    <span class="hljs-keyword">output</span> <span class="hljs-keyword">logic</span>        csr_illegal_o,     <span class="hljs-comment">// CSR 不存在或越权</span>
+
+    <span class="hljs-comment">/* trap / mret */</span>
+    <span class="hljs-keyword">input</span>  <span class="hljs-keyword">logic</span>        trap_i,            <span class="hljs-comment">// 本拍进入 trap</span>
+    <span class="hljs-keyword">input</span>  <span class="hljs-keyword">logic</span>        mret_i,            <span class="hljs-comment">// 本拍执行 mret</span>
+    <span class="hljs-keyword">input</span>  <span class="hljs-keyword">logic</span> [<span class="hljs-number">3</span>:<span class="hljs-number">0</span>]  trap_cause_i,      <span class="hljs-comment">// trap 原因码</span>
+    <span class="hljs-keyword">input</span>  <span class="hljs-keyword">logic</span> [<span class="hljs-number">31</span>:<span class="hljs-number">0</span>] trap_pc_i,         <span class="hljs-comment">// 触发 trap 的 PC</span>
+    <span class="hljs-keyword">input</span>  <span class="hljs-keyword">logic</span> [<span class="hljs-number">31</span>:<span class="hljs-number">0</span>] trap_tval_i,       <span class="hljs-comment">// trap 附加信息</span>
+    <span class="hljs-keyword">output</span> <span class="hljs-keyword">logic</span> [<span class="hljs-number">31</span>:<span class="hljs-number">0</span>] trap_vec_o,        <span class="hljs-comment">// trap 入口地址</span>
+    <span class="hljs-keyword">output</span> <span class="hljs-keyword">logic</span> [<span class="hljs-number">31</span>:<span class="hljs-number">0</span>] mepc_o,            <span class="hljs-comment">// 异常返回地址</span>
+    <span class="hljs-keyword">output</span> priv_e       priv_o             <span class="hljs-comment">// 当前特权级</span>
+);</code></pre></figure>
+<p><code>csr_unit</code>里保存<code>mstatus</code>、<code>mtvec</code>、<code>mepc</code>、<code>mcause</code>、<code>mtval</code>、<code>mscratch</code>和当前特权级<code>priv_q</code>。<code>misa</code>写死为<code>32&#39;h4010_0100</code>，只报I扩展和U模式。<code>csr_illegal_o</code>给<code>wbu</code>做CSR非法判定，<code>trap_vec_o</code>、<code>mepc_o</code>给trap和<code>mret</code>送改道地址。</p>
+<h2 id="tcm的三个端口"><a class="anchor" href="#tcm的三个端口">#</a>TCM的三个端口</h2>
+<p>取指、load、store在流水线里各占一拍，合起来每拍最多可能有三次访问：<span class="st-if">IF1</span>取指读、<span class="st-ex">EX</span>的load读、<span class="st-mem">MEM2</span>的store写。本节没有Cache，每次访问都直接打到TCM，没有命中和缺失之分。</p>
+<h3 id="两份内容相同的阵列"><a class="anchor" href="#两份内容相同的阵列">#</a>两份内容相同的阵列</h3>
+<p>7系列FPGA的BRAM只有两个口，放不下三个口。可选的做法有三种：</p>
+<ol>
+<li><strong>取指和store共用一个口，store优先</strong>：store那一拍取指少取一条。CoreMark里store约占指令的10%，连续几条store时取指队列会被取空。而且<span class="st-if">IF1</span>的读使能要看<span class="st-mem">MEM2</span>有没有store，这个信号会串进BRAM的地址和使能路径，规格限定这类路径最多3级逻辑。</li>
+<li><strong>访存用一块真双口，取指另用一块只读存储</strong>：<code>fence.i</code>之后取指必须能看到store写进去的新指令，取指那块也得能写，结果和第3种一样。</li>
+<li><strong>存两份内容相同的阵列，store同时写两份</strong>：取指副本叫<code>imem</code>，访存副本叫<code>mem</code>，各是「一读一写」的简单双口，三个口互不争用，不需要仲裁。</li>
+</ol>
+<p>本节选第3种。代价是BRAM翻倍：板上TCM 128KiB，两份占256KiB，XC7A100T片上BRAM约600KiB，放得下。ch1.07换成Cache以后TCM整个删除，这份代价只存在到ch1.06。</p>
+<figure class="fig"><img src="img/ch1.01/tcm-ports.svg" alt="图3：TCM的两份阵列与三个端口"><figcaption>图3：TCM的两份阵列与三个端口</figcaption></figure>
+<p>图3中左右两块阵列是<code>imem</code>和<code>mem</code>，各自有一个读口和一个写口；指向<code>imem</code>的读箭头是取指，指向<code>mem</code>的读箭头是load，写箭头同时指向两块是store。图中没有画读口1拍的同步延时，也没有画MMIO口。</p>
+<p><code>tcm</code>的模块定义和内部实现如下，<code>imem</code>、<code>mem</code>两份阵列各是64位宽，A、B两个读口各接一个使用者，W写口同时写两份：</p>
+<figure class="code" data-lang="systemverilog"><div class="code-bar"><button class="code-toggle" type="button" aria-expanded="true" aria-label="折叠代码" title="折叠/展开"><svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="code-title">tcm 模块定义与实现</span><span class="code-tools"><span class="code-lang">SystemVerilog</span><button class="copy" type="button" aria-label="复制">复制</button></span></div><pre><code><span class="hljs-keyword">module</span> tcm #(
+    <span class="hljs-keyword">parameter</span> <span class="hljs-keyword">int</span> <span class="hljs-keyword">unsigned</span> BYTES     = <span class="hljs-number">1024</span> * <span class="hljs-number">1024</span>,  <span class="hljs-comment">// 容量（字节）</span>
+    <span class="hljs-keyword">parameter</span> <span class="hljs-keyword">string</span>       INIT_FILE = <span class="hljs-string">&quot;&quot;</span>,           <span class="hljs-comment">// 镜像文件</span>
+    <span class="hljs-keyword">localparam</span> <span class="hljs-keyword">int</span> <span class="hljs-keyword">unsigned</span> AW       = <span class="hljs-built_in">$clog2</span>(BYTES) - <span class="hljs-number">3</span>  <span class="hljs-comment">// 64 位一行的行地址位数</span>
+) (
+    <span class="hljs-keyword">input</span>  <span class="hljs-keyword">logic</span>          clk_i,
+    <span class="hljs-comment">/* A 口：取指读；B 口：load 读 */</span>
+    <span class="hljs-keyword">input</span>  <span class="hljs-keyword">logic</span>          a_re_i, b_re_i,      <span class="hljs-comment">// 两个读口的读使能</span>
+    <span class="hljs-keyword">input</span>  <span class="hljs-keyword">logic</span> [AW-<span class="hljs-number">1</span>:<span class="hljs-number">0</span>] a_addr_i, b_addr_i,  <span class="hljs-comment">// 两个读口的行地址</span>
+    <span class="hljs-keyword">output</span> <span class="hljs-keyword">logic</span> [<span class="hljs-number">63</span>:<span class="hljs-number">0</span>]   a_rdata_o, b_rdata_o,<span class="hljs-comment">// 读出的 64 位数据</span>
+    <span class="hljs-comment">/* W 口：store 写，同时写两份阵列 */</span>
+    <span class="hljs-keyword">input</span>  <span class="hljs-keyword">logic</span> [<span class="hljs-number">7</span>:<span class="hljs-number">0</span>]    w_be_i,              <span class="hljs-comment">// 8 个字节的写使能</span>
+    <span class="hljs-keyword">input</span>  <span class="hljs-keyword">logic</span> [AW-<span class="hljs-number">1</span>:<span class="hljs-number">0</span>] w_addr_i,            <span class="hljs-comment">// 写行地址</span>
+    <span class="hljs-keyword">input</span>  <span class="hljs-keyword">logic</span> [<span class="hljs-number">63</span>:<span class="hljs-number">0</span>]   w_wdata_i            <span class="hljs-comment">// 写数据</span>
+);
+    <span class="hljs-keyword">logic</span> [<span class="hljs-number">63</span>:<span class="hljs-number">0</span>] imem [BYTES/<span class="hljs-number">8</span>], mem [BYTES/<span class="hljs-number">8</span>]; <span class="hljs-comment">// 取指副本、访存副本</span>
+
+    <span class="hljs-keyword">initial</span> <span class="hljs-keyword">if</span> (INIT_FILE != <span class="hljs-string">&quot;&quot;</span>) <span class="hljs-keyword">begin</span>
+        <span class="hljs-built_in">$readmemh</span>(INIT_FILE, imem);
+        <span class="hljs-built_in">$readmemh</span>(INIT_FILE, mem);
+    <span class="hljs-keyword">end</span>
+
+    <span class="hljs-keyword">always_ff</span> @(<span class="hljs-keyword">posedge</span> clk_i) <span class="hljs-keyword">if</span> (a_re_i) a_rdata_o &lt;= imem[a_addr_i];   <span class="hljs-comment">// 取指读</span>
+    <span class="hljs-keyword">always_ff</span> @(<span class="hljs-keyword">posedge</span> clk_i) <span class="hljs-keyword">if</span> (b_re_i) b_rdata_o &lt;= mem[b_addr_i];    <span class="hljs-comment">// load 读</span>
+    <span class="hljs-keyword">always_ff</span> @(<span class="hljs-keyword">posedge</span> clk_i) <span class="hljs-keyword">begin</span>                                      <span class="hljs-comment">// store 写两份</span>
+        <span class="hljs-keyword">for</span> (<span class="hljs-keyword">int</span> i = <span class="hljs-number">0</span>; i &lt; <span class="hljs-number">8</span>; i++) <span class="hljs-keyword">if</span> (w_be_i[i]) <span class="hljs-keyword">begin</span>
+            imem[w_addr_i][<span class="hljs-number">8</span>*i +: <span class="hljs-number">8</span>] &lt;= w_wdata_i[<span class="hljs-number">8</span>*i +: <span class="hljs-number">8</span>];
+            mem[w_addr_i][<span class="hljs-number">8</span>*i +: <span class="hljs-number">8</span>]  &lt;= w_wdata_i[<span class="hljs-number">8</span>*i +: <span class="hljs-number">8</span>];
+        <span class="hljs-keyword">end</span>
+    <span class="hljs-keyword">end</span>
+<span class="hljs-keyword">endmodule</span></code></pre></figure>
+<p>三段<code>always_ff</code>对应三个口：第一段是取指副本的读口，第二段是访存副本的读口，第三段是写口。写按8个字节分别判断<code>w_be_i</code>，store同时写两份，所以<code>imem</code>和<code>mem</code>的内容始终相同，<code>fence.i</code>之后从<code>imem</code>取到的就是store刚写的指令。</p>
+<p><code>lsu</code>还有一处处理读口不保持的细节：BRAM不使能时输出不保证保持，而<span class="st-mem">MEM1</span>可能被冻结，数据不能丢，所以在读数据到达那一拍无条件存进<code>ld_hold_q</code>；到达拍取端口值，之后的拍取<code>ld_hold_q</code>，到达拍由<code>rd_arrive_q</code>标记。</p>
 <h3 id="store后面的load"><a class="anchor" href="#store后面的load">#</a>store后面的load</h3>
-<p>load在EX读，store在MEM2写，load可能读到旧值。load在第t拍发读时，比它老、还没写进TCM的store只可能有两条：第t拍正在MEM2的那条和正在MEM1的那条。</p>
-<p>第一版的做法是让load在EX停一到两拍，等这两条store写完再读。这样做和规格不符：性能模型里store后的load不停顿(<code>STORE_LOAD_WAIT=0</code>)，规格的load-use和CPI都是按这个算的。改成合并：<code>lsu</code>记下最近一次TCM写的字地址、字节使能和数据(<code>last_st_q</code>)，load到MEM1时拿它和此时MEM2里的store比较字地址，命中的字节按新的覆盖旧的合并，寄存进<code>mem1_q</code>；MEM2只再接一级字节选择：</p>
-<figure class="code"><figcaption><span>SystemVerilog</span><button class="copy" type="button" aria-label="复制">复制</button></figcaption><pre><code><span class="hljs-keyword">assign</span> hit_last = last_v_q &amp;&amp; (last_wa_q == m1_i<span class="hljs-variable">.addr</span>[<span class="hljs-number">31</span>:<span class="hljs-number">2</span>]);
+<p>load在<span class="st-ex">EX</span>发读，store在<span class="st-mem">MEM2</span>写，load可能读到旧值。load在第t拍发读时，比它老、还没写进TCM的store只可能有两处：第t拍正在<span class="st-mem">MEM2</span>的那条，它在t拍末写，和这次读同拍，读口拿到的是写之前的旧值；以及此时在<span class="st-mem">MEM1</span>的那条，它在t+1拍末写，也就是第t+1拍在<span class="st-mem">MEM2</span>。</p>
+<figure class="fig"><img src="img/ch1.01/store-load.svg" alt="图4：store后面的load"><figcaption>图4：store后面的load</figcaption></figure>
+<p>图4横着是拍，竖着是流水级，画的是load和它前面两条store。先找到load在<span class="st-ex">EX</span>发读的那一拍，当时两条store分别在<span class="st-mem">MEM2</span>和<span class="st-mem">MEM1</span>；下一拍load进<span class="st-mem">MEM1</span>，正好和上一拍写的记录以及此时<span class="st-mem">MEM2</span>里的store比较。</p>
+<p>第一版的做法是让load在<span class="st-ex">EX</span>冻结一到两拍，等这两条store写完再读。这样做和规格不符：性能模型里store后面的load不冻结（<code>STORE_LOAD_WAIT=0</code>），规格的load-use延迟和CPI都是按这个算的。第一版在<code>hazard_ctrl</code>里专门有一个<code>ex_stall</code>，改成合并以后它删掉了。</p>
+<p><code>lsu</code>是访存单元，模块的端口按EX、MEM1、MEM2三拍要用的输入输出和TCM、MMIO两个口排：</p>
+<figure class="code" data-lang="systemverilog"><div class="code-bar"><button class="code-toggle" type="button" aria-expanded="true" aria-label="折叠代码" title="折叠/展开"><svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="code-title">lsu 模块定义</span><span class="code-tools"><span class="code-lang">SystemVerilog</span><button class="copy" type="button" aria-label="复制">复制</button></span></div><pre><code><span class="hljs-keyword">module</span> lsu
+    <span class="hljs-keyword">import</span> rv32_pkg::*;
+(
+    <span class="hljs-keyword">input</span>  <span class="hljs-keyword">logic</span>        clk_i, rst_n_i,   <span class="hljs-comment">// 时钟、低有效复位</span>
+
+    <span class="hljs-comment">/* EX：发 load 读 */</span>
+    <span class="hljs-keyword">input</span>  <span class="hljs-keyword">logic</span>        ex_re_i,           <span class="hljs-comment">// 宽松的 BRAM 读使能</span>
+    <span class="hljs-keyword">input</span>  <span class="hljs-keyword">logic</span>        ex_load_go_i,      <span class="hljs-comment">// 本拍真正前进的 TCM load</span>
+    <span class="hljs-keyword">input</span>  <span class="hljs-keyword">logic</span> [<span class="hljs-number">31</span>:<span class="hljs-number">0</span>] ex_addr_i,         <span class="hljs-comment">// EX 算出的访存地址</span>
+
+    <span class="hljs-comment">/* MEM1：收读数据、做 store 对齐 */</span>
+    <span class="hljs-keyword">input</span>  mem_t        m1_i,              <span class="hljs-comment">// EX/MEM1 的内容</span>
+    <span class="hljs-keyword">output</span> <span class="hljs-keyword">logic</span> [<span class="hljs-number">31</span>:<span class="hljs-number">0</span>] m1_ld_word_o,      <span class="hljs-comment">// 读回的字（含漏读的字节）</span>
+    <span class="hljs-keyword">output</span> <span class="hljs-keyword">logic</span> [<span class="hljs-number">31</span>:<span class="hljs-number">0</span>] m1_wdata_o,        <span class="hljs-comment">// 对齐后的 store 写数据</span>
+    <span class="hljs-keyword">output</span> <span class="hljs-keyword">logic</span> [<span class="hljs-number">31</span>:<span class="hljs-number">0</span>] m1_fwd_data_o,     <span class="hljs-comment">// 要补回的 store 数据</span>
+    <span class="hljs-keyword">output</span> <span class="hljs-keyword">logic</span> [<span class="hljs-number">3</span>:<span class="hljs-number">0</span>]  m1_be_o,           <span class="hljs-comment">// store 字节使能</span>
+    <span class="hljs-keyword">output</span> <span class="hljs-keyword">logic</span> [<span class="hljs-number">3</span>:<span class="hljs-number">0</span>]  m1_fwd_be_o,       <span class="hljs-comment">// 要补回的字节位置</span>
+
+    <span class="hljs-comment">/* MEM2：写 store、走 MMIO */</span>
+    <span class="hljs-keyword">input</span>  mem_t        m2_i,              <span class="hljs-comment">// MEM1/MEM2 的内容</span>
+    <span class="hljs-keyword">input</span>  <span class="hljs-keyword">logic</span>        m2_ok_i,           <span class="hljs-comment">// MEM2 有效且未被冲刷</span>
+    <span class="hljs-keyword">input</span>  <span class="hljs-keyword">logic</span>        m2_kill_i,         <span class="hljs-comment">// 这条要 trap，不发访存</span>
+    <span class="hljs-keyword">input</span>  <span class="hljs-keyword">logic</span>        m1_ok_i,           <span class="hljs-comment">// MEM1 有效且未被冲刷</span>
+    <span class="hljs-keyword">input</span>  <span class="hljs-keyword">logic</span>        flush_i,           <span class="hljs-comment">// 本拍发出冲刷</span>
+    <span class="hljs-keyword">output</span> <span class="hljs-keyword">logic</span> [<span class="hljs-number">31</span>:<span class="hljs-number">0</span>] m2_ld_data_o,      <span class="hljs-comment">// 对齐后的 load 结果</span>
+    <span class="hljs-keyword">output</span> <span class="hljs-keyword">logic</span>        m2_err_o,          <span class="hljs-comment">// MMIO 应答错误</span>
+    <span class="hljs-keyword">output</span> <span class="hljs-keyword">logic</span>        freeze_o,          <span class="hljs-comment">// MMIO 等应答，冻结后端</span>
+
+    <span class="hljs-comment">/* TCM 访存口：load 读和 store 写分开 */</span>
+    <span class="hljs-keyword">output</span> <span class="hljs-keyword">logic</span>        d_re_o,            <span class="hljs-comment">// load 读使能</span>
+    <span class="hljs-keyword">output</span> <span class="hljs-keyword">logic</span> [<span class="hljs-number">31</span>:<span class="hljs-number">0</span>] d_raddr_o,         <span class="hljs-comment">// load 读地址</span>
+    <span class="hljs-keyword">output</span> <span class="hljs-keyword">logic</span> [<span class="hljs-number">31</span>:<span class="hljs-number">0</span>] d_waddr_o,         <span class="hljs-comment">// store 写地址</span>
+    <span class="hljs-keyword">output</span> <span class="hljs-keyword">logic</span> [<span class="hljs-number">31</span>:<span class="hljs-number">0</span>] d_wdata_o,         <span class="hljs-comment">// store 写数据</span>
+    <span class="hljs-keyword">input</span>  <span class="hljs-keyword">logic</span> [<span class="hljs-number">31</span>:<span class="hljs-number">0</span>] d_rdata_i,         <span class="hljs-comment">// load 读回的数据</span>
+    <span class="hljs-keyword">output</span> <span class="hljs-keyword">logic</span> [<span class="hljs-number">3</span>:<span class="hljs-number">0</span>]  d_we_o,            <span class="hljs-comment">// store 字节写使能</span>
+
+    <span class="hljs-comment">/* MMIO 口 */</span>
+    <span class="hljs-keyword">output</span> <span class="hljs-keyword">logic</span>        mmio_req_o,        <span class="hljs-comment">// 请求</span>
+    <span class="hljs-keyword">output</span> <span class="hljs-keyword">logic</span>        mmio_we_o,         <span class="hljs-comment">// 1 写 0 读</span>
+    <span class="hljs-keyword">output</span> <span class="hljs-keyword">logic</span> [<span class="hljs-number">31</span>:<span class="hljs-number">0</span>] mmio_addr_o,       <span class="hljs-comment">// 地址</span>
+    <span class="hljs-keyword">output</span> <span class="hljs-keyword">logic</span> [<span class="hljs-number">31</span>:<span class="hljs-number">0</span>] mmio_wdata_o,      <span class="hljs-comment">// 写数据</span>
+    <span class="hljs-keyword">output</span> <span class="hljs-keyword">logic</span> [<span class="hljs-number">3</span>:<span class="hljs-number">0</span>]  mmio_be_o,         <span class="hljs-comment">// 字节使能</span>
+    <span class="hljs-keyword">input</span>  <span class="hljs-keyword">logic</span>        mmio_gnt_i,        <span class="hljs-comment">// 请求被接受</span>
+    <span class="hljs-keyword">input</span>  <span class="hljs-keyword">logic</span>        mmio_rvalid_i,     <span class="hljs-comment">// 读数据有效</span>
+    <span class="hljs-keyword">input</span>  <span class="hljs-keyword">logic</span>        mmio_err_i,        <span class="hljs-comment">// 访问错误</span>
+    <span class="hljs-keyword">input</span>  <span class="hljs-keyword">logic</span> [<span class="hljs-number">31</span>:<span class="hljs-number">0</span>] mmio_rdata_i       <span class="hljs-comment">// 读回的数据</span>
+);</code></pre></figure>
+<p><code>m1_i</code>是<strong>[EX/MEM1]</strong>、<code>m2_i</code>是<strong>[MEM1/MEM2]</strong>，<code>m1_*_o</code>是这一拍算好要写进<code>mem1_d</code>的字段，<code>freeze_o</code>是MMIO等应答时冻结后端的信号。</p>
+<p>改成合并：<code>lsu</code>记下最近一次TCM写的字地址、字节使能和数据（<code>last_v_q</code>、<code>last_wa_q</code>、<code>last_be_q</code>、<code>last_data_q</code>）；load到<span class="st-mem">MEM1</span>时，拿它和此时<span class="st-mem">MEM2</span>里的store分别与load比较字地址，命中的字节按新的覆盖旧的合并，寄存进<code>mem1_q.fwd_be</code>和<code>mem1_q.fwd_data</code>；<span class="st-mem">MEM2</span>只再接一级字节选择，然后进对齐逻辑。</p>
+<figure class="code" data-lang="systemverilog"><div class="code-bar"><button class="code-toggle" type="button" aria-expanded="true" aria-label="折叠代码" title="折叠/展开"><svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="code-title">store 到 load 的合并</span><span class="code-tools"><span class="code-lang">SystemVerilog</span><button class="copy" type="button" aria-label="复制">复制</button></span></div><pre><code><span class="hljs-comment">/* last_v_q/last_wa_q/last_be_q/last_data_q：最近一次 TCM 写的
+ * 有效位、字地址、字节使能和数据；
+ * load 到 MEM1 时，最近一次写和 MEM2 里的 store 都可能比这次读出得新 */</span>
+<span class="hljs-keyword">assign</span> hit_last = last_v_q &amp;&amp; (last_wa_q == m1_i<span class="hljs-variable">.addr</span>[<span class="hljs-number">31</span>:<span class="hljs-number">2</span>]);   <span class="hljs-comment">// 最近的写命中同一字</span>
 <span class="hljs-keyword">assign</span> hit_m2   = m2_ok_i &amp;&amp; !m2_kill_i &amp;&amp; m2_i<span class="hljs-variable">.tcm</span> &amp;&amp; (m2_i<span class="hljs-variable">.mem_op</span> == MEM_STORE)
-               &amp;&amp; (m2_i<span class="hljs-variable">.addr</span>[<span class="hljs-number">31</span>:<span class="hljs-number">2</span>] == m1_i<span class="hljs-variable">.addr</span>[<span class="hljs-number">31</span>:<span class="hljs-number">2</span>]);
-...
-<span class="hljs-comment">// MEM2：漏读的字节换成 store 数据，再进对齐</span>
-tcm_word[<span class="hljs-number">8</span>*i +: <span class="hljs-number">8</span>] = m2_i<span class="hljs-variable">.fwd_be</span>[i] ? m2_i<span class="hljs-variable">.fwd_data</span>[<span class="hljs-number">8</span>*i +: <span class="hljs-number">8</span>] : m2_i<span class="hljs-variable">.ld_word</span>[<span class="hljs-number">8</span>*i +: <span class="hljs-number">8</span>];</code></pre></figure>
-<p>比较放在MEM1而不放在MEM2，是为了不在MEM2的「BRAM输出 -&gt; 对齐 -&gt; 写回」这条路径上再加比较器。定向测试<code>store_load_fwd.S</code>专门测这件事：store后距离1、2、3的同字load，同字不同字节，相邻字，两条store叠加，合并结果立即使用，共21个用例。</p>
+               &amp;&amp; (m2_i<span class="hljs-variable">.addr</span>[<span class="hljs-number">31</span>:<span class="hljs-number">2</span>] == m1_i<span class="hljs-variable">.addr</span>[<span class="hljs-number">31</span>:<span class="hljs-number">2</span>]);          <span class="hljs-comment">// MEM2 的 store 命中同一字</span>
+<span class="hljs-comment">/* 按字节合并：MEM2 的 store 比 last_* 新，同一字节优先取它 */</span>
+<span class="hljs-keyword">assign</span> be_last = hit_last ? last_be_q : <span class="hljs-number">4&#x27;d0</span>;   <span class="hljs-comment">// 最近一次写要补的字节</span>
+<span class="hljs-keyword">assign</span> be_m2   = hit_m2 ? m2_i<span class="hljs-variable">.be</span> : <span class="hljs-number">4&#x27;d0</span>;       <span class="hljs-comment">// MEM2 store 要补的字节</span>
+<span class="hljs-keyword">assign</span> m1_fwd_be_o = be_last | be_m2;           <span class="hljs-comment">// 两来源合并的补回字节</span>
+<span class="hljs-keyword">always_comb</span> <span class="hljs-keyword">begin</span>
+    m1_fwd_data_o = &#x27;<span class="hljs-number">0</span>;
+    <span class="hljs-keyword">for</span> (<span class="hljs-keyword">int</span> i = <span class="hljs-number">0</span>; i &lt; <span class="hljs-number">4</span>; i++)
+        <span class="hljs-keyword">if</span> (be_m2[i])        m1_fwd_data_o[<span class="hljs-number">8</span>*i +: <span class="hljs-number">8</span>] = m2_i<span class="hljs-variable">.sdata</span>[<span class="hljs-number">8</span>*i +: <span class="hljs-number">8</span>];
+        <span class="hljs-keyword">else</span> <span class="hljs-keyword">if</span> (be_last[i]) m1_fwd_data_o[<span class="hljs-number">8</span>*i +: <span class="hljs-number">8</span>] = last_data_q[<span class="hljs-number">8</span>*i +: <span class="hljs-number">8</span>];
+<span class="hljs-keyword">end</span>
+<span class="hljs-comment">/* MEM2：漏读的字节换成 store 数据，再进对齐 */</span>
+<span class="hljs-keyword">for</span> (<span class="hljs-keyword">int</span> i = <span class="hljs-number">0</span>; i &lt; <span class="hljs-number">4</span>; i++)
+    tcm_word[<span class="hljs-number">8</span>*i +: <span class="hljs-number">8</span>] = m2_i<span class="hljs-variable">.fwd_be</span>[i] ? m2_i<span class="hljs-variable">.fwd_data</span>[<span class="hljs-number">8</span>*i +: <span class="hljs-number">8</span>] : m2_i<span class="hljs-variable">.ld_word</span>[<span class="hljs-number">8</span>*i +: <span class="hljs-number">8</span>];</code></pre></figure>
+<p><code>hit_last</code>比较最近一次写记录的字地址和load的字地址，<code>hit_m2</code>比较<span class="st-mem">MEM2</span>里store的字地址，字地址是地址的[31:2]位。两个命中各自给出字节使能，合并时<span class="st-mem">MEM2</span>的store比最近一次写记录新，同一字节两个都命中时取<span class="st-mem">MEM2</span>的数据。load到<span class="st-mem">MEM2</span>时把合并出来的字节覆盖到从TCM读出的字上，再按字内偏移和访存大小选字节、做符号扩展。</p>
+<p>比较放在<span class="st-mem">MEM1</span>而不放在<span class="st-mem">MEM2</span>，是为了不在<span class="st-mem">MEM2</span>的「BRAM输出→对齐→写回」这条路径上再加比较器；<span class="st-mem">MEM1</span>只比寄存器，结果寄存以后，<span class="st-mem">MEM2</span>只剩一级字节选择。</p>
 <h2 id="验证"><a class="anchor" href="#验证">#</a>验证</h2>
+<p><strong>数据来源</strong>: tag <code>ch1.01</code>，TCM 128KiB，<code>rv32i</code>编译，Verilator仿真。</p>
+<p>验证先看执行结果对不对，再看拍数。参与比对的每条指令都经过Difftest比较PC、指令和写回值，用例本身还要通过程序自检。</p>
+<h3 id="riscv-tests和定向测试"><a class="anchor" href="#riscv-tests和定向测试">#</a>riscv-tests和定向测试</h3>
 <table>
 <thead>
+<tr class="tcap"><th colspan="3">验证结果</th></tr>
 <tr>
 <th>测试</th>
 <th>本节</th>
@@ -241,151 +825,166 @@ tcm_word[<span class="hljs-number">8</span>*i +: <span class="hljs-number">8</sp
 <tbody><tr>
 <td>riscv-tests rv32ui</td>
 <td>42个通过41个</td>
-<td><code>ma_data</code>是预期失败用例：它测不对齐访问，规范允许硬件报异常</td>
+<td><code>ma_data</code>是预期失败用例</td>
 </tr>
 <tr>
 <td>riscv-tests rv32mi</td>
 <td>16个通过13个</td>
-<td><code>pmpaddr</code>属1.05，<code>zicntr</code>、<code>instret_overflow</code>属1.02</td>
+<td>3个本节不适用</td>
 </tr>
 <tr>
-<td>定向测试</td>
-<td>5/5</td>
+<td>定向测试用例</td>
+<td>5个全部通过</td>
 <td><code>hazard</code>、<code>store_defer</code>、<code>trap</code>、<code>csr</code>、<code>store_load_fwd</code></td>
 </tr>
 <tr>
 <td>单元测试</td>
-<td>3/3</td>
+<td>3个全部通过</td>
 <td><code>tb_gpr</code>、<code>tb_ifu</code>、<code>tb_mmio_axi_bridge</code></td>
 </tr>
 <tr>
 <td>裸机程序</td>
-<td>2/2</td>
+<td>2个全部通过</td>
 <td><code>hello</code>、<code>coremark_short</code></td>
 </tr>
 </tbody></table>
-<p>riscv-tests和定向测试都经过Difftest，没有不一致。<code>tb_ifu</code>的存储模型故意在不发读的拍填随机值，用来暴露「BRAM不使能时输出保持不变」这种不成立的假设；随机取走和随机改道各跑30万拍，另有2000拍一直取走不改道，要求每拍都出一条。</p>
+<p>参与比对的用例都经过Difftest，没有不一致。<code>ma_data</code>是预期失败用例，预期失败用例名单在<code>sw/tests/xfail.md</code>里：它测地址不对齐访问，规范允许硬件报异常，也可以硬件自己拆开完成，QM2选了报异常。rv32mi组里本节不适用的是<code>pmpaddr</code>、<code>zicntr</code>和<code>instret_overflow</code>，到实现对应功能的章节再加回。</p>
+<p>定向测试用例里的<code>store_load_fwd</code>专门测store后面的load：store后距离1、2、3的同字load，同字不同字节，相邻字，两条store叠加，合并结果立即使用，共21个用例。</p>
+<h3 id="spike按本节范围配置"><a class="anchor" href="#spike按本节范围配置">#</a>Spike按本节范围配置</h3>
+<p>参考模型的范围要和实现一致。Spike的功能比实现宽时，测试程序在Spike上走的路径和真实硬件不同，本节还不存在的CSR在Spike上照样能读写，有些错误会被掩盖。</p>
+<p>开发时Spike一开始按全功能配置运行：<code>rv32ima</code>、M/S/U、16个PMP区域，能执行QM2本节还没实现的CSR和特权级。于是<code>satp</code>、<code>pmpaddr</code>这些本节不存在的CSR在两边都能访问，Difftest没有报错。改成按本节配置（<code>rv32i_zicsr_zifencei</code>、<code>mu</code>、0个PMP区域）以后，rv32ui组参与比对的41个用例全部报不一致，rv32mi组12个不一致、1个自检失败，定向测试用例<code>csr</code>也不一致。</p>
+<p>逐个看<code>spike_cmp.py</code>报的第一处不一致，定位到<code>satp</code>、<code>pmpaddr</code>不该存在，<code>tselect</code>应读0，<code>misa</code>与<code>mstatus</code>的可写位不同。改法在<code>csr_unit</code>：<code>satp</code>、<code>medeleg</code>、<code>mideleg</code>、<code>pmpcfg</code>、<code>pmpaddr</code>不再存在，访问时报非法指令；<code>mie</code>、<code>mip</code>、<code>mcounteren</code>、<code>mstatush</code>、<code>tselect</code>、<code>tdata1</code>到<code>tdata3</code>、<code>tinfo</code>、<code>mcontext</code>读出0、写入忽略；<code>mstatus</code>加上MPRV、TW两个可写位。</p>
+<p>设备树也要按同样的配置生成。Spike带<code>--dtb</code>时以设备树里的<code>riscv,isa</code>为准，只改<code>--isa</code>不起作用。Makefile里用<code>SPIKE_ISA</code>、<code>SPIKE_PRIV</code>、<code>SPIKE_PMP</code>三个变量同时生成Spike参数和设备树。</p>
+<h3 id="单元测试"><a class="anchor" href="#单元测试">#</a>单元测试</h3>
+<p><code>tb_gpr</code>随机读写20万拍，检查复位清零、<code>x0</code>恒0、组合读和同拍写穿。<code>tb_ifu</code>的存储模型按TCM的1拍同步读重写：<span class="st-if">IF1</span>发读的下一拍给数据，不发读之后填随机值，用来暴露「BRAM不使能时输出保持不变」这种不成立的假设；随机取走与随机改道各跑30万拍，另有2000拍一直取走不改道，要求每拍都出一条。<code>tb_mmio_axi_bridge</code>测核的MMIO口到AXI的转换桥。</p>
+<p>Verilator lint静态检查对<code>rv_cpu_top</code>（21个文件）和<code>sim_top</code>两个顶层都没有警告。</p>
 <h2 id="性能"><a class="anchor" href="#性能">#</a>性能</h2>
-<p>CoreMark按<code>rv32i</code>编译，乘除法走libgcc的软件例程。<code>coremark_short</code>(30次迭代)计时区段35948448拍、21801907条指令，CPI 1.649，CoreMark/MHz 0.834。Top-Down拆开是：</p>
-<table>
-<thead>
-<tr>
-<th>类别</th>
-<th>占比</th>
-<th>来源</th>
-</tr>
-</thead>
-<tbody><tr>
-<td>retiring</td>
-<td>60.6%</td>
-<td>指令本身</td>
-</tr>
-<tr>
-<td>br_mispred</td>
-<td>35.4%</td>
-<td>每次跳转在EX纠正，丢3拍</td>
-</tr>
-<tr>
-<td>core_bound</td>
-<td>4.0%</td>
-<td>load-use等待</td>
-</tr>
-<tr>
-<td>mem_bound</td>
-<td>0.02%</td>
-<td>MMIO访问</td>
-</tr>
-</tbody></table>
-<p>用Konata打开<code>hazard</code>的日志，可以逐拍看到这两类损失：分支后面三条被冲刷的指令，以及load后面在ID等2拍的指令。</p>
-<p><strong>分支冲刷占了三分之一以上的拍数</strong>，这是1.04分支预测要解决的问题。乘除法目前藏在retiring里：一条乘法被编译成几十条整数指令，1.03加了M扩展以后指令数会大幅下降。</p>
-<p>性能模型qmodel用同样的配置(关掉分支预测，Cache和TLB设为理想，因为TCM没有缺失)跑同一个程序，计时区段35948442拍，比RTL少6拍，占0.00002%。第一次对照时模型少1.14%，按相邻指令离开EX的间隔逐条比，41万处不同全在JAL之后：模型把BTB没命中的JAL算成在ID改道(2拍)，而本节JAL要到EX才纠正(3拍)。这不是模型的错，是对照时要把模型的ID改道代价也设成3拍，表示本节没有ID级改道。</p>
+<p><strong>数据来源</strong>: tag <code>ch1.01</code>，TCM 128KiB，<code>rv32i</code>编译，Verilator仿真，CoreMark短版30次迭代。</p>
+<p>CoreMark按<code>rv32i</code>编译，指令集里没有M扩展，乘除法走libgcc的软件例程。<code>coremark_short</code>的计时区段35948448拍、21801907条指令，CPI 1.649，CoreMark/MHz 0.834。</p>
+<p>CPI 1.649的意思是每条指令平均1.649拍，比理想流水线每拍一条多0.649拍，多出来的拍数就是CPI栈图要拆的部分。本节没有跑Embench：<code>sw/bench</code>要<code>rv32im</code>和<code>mcycle</code>，到ch1.02才有。</p>
+<h3 id="cpi栈图"><a class="anchor" href="#cpi栈图">#</a>CPI栈图</h3>
+<figure class="fig"><img src="img/ch1.01/cpi-stack.svg" alt="图5：CPI栈图"><figcaption>图5：CPI栈图</figcaption></figure>
+<p>图5的横条按Top-Down类别分段，长度是该类发射槽位的占比：retiring占60.6%，br_mispred占35.4%，core_bound占4.0%，mem_bound占0.02%，其余为0。</p>
+<p><strong>分支冲刷占了三分之一以上的拍数</strong>，这是ch1.04分支预测要解决的问题。本节没有分支预测，所有成立的分支、<code>jal</code>、<code>jalr</code>都在<span class="st-ex">EX</span>纠正，每次丢3拍，Top-Down把被冲掉的发射记在br_mispred里。</p>
+<p>core_bound的4.0%全部是load-use等待，mem_bound的0.02%是MMIO访问等应答。乘除法目前藏在retiring里：一条乘法被编译成几十条整数指令，ch1.03加了M扩展以后指令数会大幅下降。用Konata打开<code>hazard</code>的日志，可以逐拍看到这两类损失：跳转后面三条错误路径上的指令被画成冲刷，load后面使用它的指令在<span class="st-id">ID</span>多等2拍。</p>
+<h3 id="qmodel对照"><a class="anchor" href="#qmodel对照">#</a>qmodel对照</h3>
+<p>性能模型qmodel用同样的配置（关掉分支预测，Cache和TLB设为理想，因为TCM没有缺失）跑同一个程序。第一次对照时模型少了1.14%，模型是35537944拍。用<code>--ex-log</code>和RTL的提交记录逐条比相邻指令的间隔，41万处不同全在JAL之后：模型把BTB没命中的JAL算成在<span class="st-id">ID</span>改道（2拍），而本节JAL要到<span class="st-ex">EX</span>才纠正（3拍）。这不是模型的错。</p>
+<p>对照时要给模型加<code>--set ID_FIX_BUBBLES=3</code>，表示本节没有<span class="st-id">ID</span>级重定向。</p>
+<p>加上以后两边只差几拍，剩下4处间隔不同都在计时区段开头一次UART写附近，模型不需要改。最终的对照结果是：模型计时区段35948442拍，比RTL的35948448拍少6拍，占0.00002%。</p>
 <h2 id="时序收敛"><a class="anchor" href="#时序收敛">#</a>时序收敛</h2>
+<p><strong>数据来源</strong>: Vivado 2025.2.1，器件XC7A100T-2，100MHz约束，<code>rv_cpu_top</code>做OOC实现，TCM 128KiB；整片实现带<code>fpga_top_mini</code>。</p>
+<p>时序在Vivado里做两种实现：OOC实现只对<code>rv_cpu_top</code>本身做，用来判时序预算；整片实现带上板级最小顶层，用来上板。ch1.00b的时序预算要求寄存器到BRAM的地址和写使能最多3级逻辑。功能对、性能也对上了以后，看这版RTL能不能满足这个预算。</p>
 <h3 id="第一次ooc"><a class="anchor" href="#第一次ooc">#</a>第一次OOC</h3>
-<p>功能和性能都对上以后，对<code>rv_cpu_top</code>做OOC实现，100 MHz约束，TCM取板上用的128 KiB。第一次的结果是时序余量 +0.584 ns，按余量换算Fmax约106 MHz。100 MHz能跑，但离新路径要求的1.5 ns差得远。最差的20条路径只有两族，布线都占74%到83%：</p>
+<p>对<code>rv_cpu_top</code>做OOC实现，100MHz约束，TCM取板上用的128KiB。第一次结果是时序余量+0.584ns，按余量换算Fmax约106.2MHz。100MHz能跑，但规格对超过级数预算的路径要求整核OOC实现的余量至少1.5ns，差得还远。最差20条路径只有两族，布线都占74%到83%：</p>
 <table>
 <thead>
+<tr class="tcap"><th colspan="5">第一次OOC的最差两族</th></tr>
 <tr>
 <th>族</th>
 <th>条数</th>
 <th>余量</th>
 <th>级数</th>
-<th>起点 -&gt; 终点</th>
+<th>起点 → 终点</th>
 </tr>
 </thead>
 <tbody><tr>
 <td>A</td>
 <td>17</td>
-<td>+0.584 ns</td>
+<td>+0.584ns</td>
 <td>10</td>
-<td><code>id_ex_q.fwd1</code> -&gt; TCM访存副本的读使能</td>
+<td><code>id_ex_q.fwd1</code> → TCM访存副本的读使能</td>
 </tr>
 <tr>
 <td>B</td>
 <td>3</td>
-<td>+0.922 ns</td>
+<td>+0.922ns</td>
 <td>6</td>
-<td><code>mem1_q.mem_op</code> -&gt; TCM取指副本的写使能</td>
+<td><code>mem1_q.mem_op</code> → TCM取指副本的写使能</td>
 </tr>
 </tbody></table>
-<p>规格规定寄存器到BRAM地址或使能最多3级逻辑，两族分别是10级和6级。</p>
-<h3 id="根因"><a class="anchor" href="#根因">#</a>根因: BRAM使能用了精确条件</h3>
-<p>A族的终点是load读使能<code>d_re</code>。收紧前它是：</p>
-<figure class="code"><figcaption><span>SystemVerilog</span><button class="copy" type="button" aria-label="复制">复制</button></figcaption><pre><code><span class="hljs-variable">.ex_load_go_i</span> (ex_go &amp;&amp; (ex_mem_d<span class="hljs-variable">.mem_op</span> == MEM_LOAD) &amp;&amp; ex_mem_d<span class="hljs-variable">.tcm</span>),
-<span class="hljs-keyword">assign</span> d_re_o = ex_load_go_i;</code></pre></figure>
-<p>意思是这条load这一拍确实前进、确实是load、地址确实在TCM里。问题出在<code>ex_mem_d.mem_op</code>：<code>exu</code>在这条指令有异常时把它清成<code>NONE</code>，而异常里包括分支目标不对齐。于是整条路径是：前递选择 -&gt; 分支目标加法(3段进位链) -&gt; 目标不对齐判定 -&gt; 清<code>mem_op</code> -&gt; <code>d_re</code>，再扇出到32块BRAM的使能端。一个读使能等着EX把分支算完。</p>
-<p>B族的终点是store写使能。它经过MEM2的提交判定：MMIO冻结、CSR非法、MMIO错误。对MEM2里访问TCM的store，这三项永远是假的：冻结只在MEM2是MMIO访问时成立，store不读写CSR，MMIO错误只在MMIO访问时出现。但综合工具推不出这层互斥，仍然把整段判定串在写使能前面。</p>
-<p>两族是同一个问题：<strong>BRAM的使能用了「这次访问一定有效」的精确条件</strong>，而精确条件要等本拍的计算做完。</p>
-<h3 id="改法"><a class="anchor" href="#改法">#</a>改法: 读使能放宽，写使能提前寄存</h3>
-<p>读使能放宽成只看寄存器位：EX有效且没被冲刷，ID译码出来是load，没有ID级异常。错误路径上的load、地址不对齐的load多读一次BRAM，没有任何副作用，读出的值没有指令使用：</p>
-<figure class="code"><figcaption><span>SystemVerilog</span><button class="copy" type="button" aria-label="复制">复制</button></figcaption><pre><code><span class="hljs-comment">// BRAM 读使能只看寄存器位；ex_ok 已含冲刷，freeze 期间多读无害</span>
+<p>这次实现的资源是LUT 2231（其中LUTRAM 44）、FF 2327、BRAM 64（TCM两份各32块）、DSP 0；报告里没有CRITICAL WARNING，没有推断出Latch，没有多驱动。</p>
+<h3 id="最差路径归族"><a class="anchor" href="#最差路径归族">#</a>最差路径归族</h3>
+<p>定位用Vivado的时序报告和<code>sim/syn/path_families.py</code>：起点寄存器、终点寄存器相同的路径归成一组，叫<strong>路径族</strong>。每族看条数、最差余量、逻辑级数、布线延迟占比，再沿着这一族展开的路径逐段看是哪几个信号串起来的。两族的布线延迟占74%到83%，说明延迟里既有逻辑级数，也有走线。</p>
+<p>A族17条，终点全是load读使能<code>d_re</code>，接到<code>mem</code>阵列32块BRAM的使能端；B族3条，终点是store写使能，接到<code>imem</code>阵列32块BRAM的写使能端。两族分别是10级和6级，规格限定寄存器到BRAM地址或使能最多3级。</p>
+<h3 id="bram使能的精确条件"><a class="anchor" href="#bram使能的精确条件">#</a>BRAM使能的精确条件</h3>
+<p>A族的路径从<code>id_ex_q.fwd1</code>开始：先做前递选择得到<code>ex_rs1</code>（扇出14），经过分支比较的3段进位链，算出分支是否成立、分支目标是否不对齐，再决定这条指令有没有异常；有异常时<code>exu</code>把<code>ex_mem_d.mem_op</code>清成<code>NONE</code>，于是<code>d_re</code>（扇出34）要等分支算完。整条路径10级，最后一段线长2.29ns。一个读使能等着<span class="st-ex">EX</span>把分支算完，这就是A族。</p>
+<p>B族的路径从<code>mem1_q.mem_op</code>开始，经过<span class="st-mem">MEM2</span>是否MMIO访问的判断<code>m2_mmio</code>、冻结信号<code>freeze</code>（扇出86）、<code>m2_go</code>（扇出141）、<code>csr_commit</code>，到<code>st_go</code>（扇出75）和<code>imem</code>的字节写使能，最后一段线长2.72ns。它经过的是<span class="st-mem">MEM2</span>的提交判定，有冻结、CSR非法、MMIO错误三项。对<span class="st-mem">MEM2</span>里访问TCM的store，这三项永远为假：冻结只在<span class="st-mem">MEM2</span>是MMIO访问时为1，store不读写CSR也不是<code>mret</code>，MMIO错误只在MMIO访问进行中出现。但综合工具推不出这层互斥，仍然把整段判定串在写使能前面。</p>
+<figure class="fig"><img src="img/ch1.01/timing-path.svg" alt="图6：收紧前的A族路径"><figcaption>图6：收紧前的A族路径</figcaption></figure>
+<p>图6从左到右是A族这一条路径的几段逻辑，每个框标出这一段的功能和主要信号，右端接到<code>mem</code>阵列BRAM的使能端；箭头是信号方向。图里只画了最差这一条，同族其余16条走同样的逻辑，分支比较的另一支输入也省略了。</p>
+<p>两族是同一个问题：<strong>BRAM的使能用了「这次访问一定有效」的精确条件</strong>，而精确条件要等这一拍的计算做完。</p>
+<h3 id="读使能放宽，写使能寄存"><a class="anchor" href="#读使能放宽，写使能寄存">#</a>读使能放宽，写使能寄存</h3>
+<p>处理器的行为不变，改两处。读使能放宽成只看寄存器位：</p>
+<figure class="code" data-lang="systemverilog"><div class="code-bar"><button class="code-toggle" type="button" aria-expanded="true" aria-label="折叠代码" title="折叠/展开"><svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="code-title">BRAM 读使能</span><span class="code-tools"><span class="code-lang">SystemVerilog</span><button class="copy" type="button" aria-label="复制">复制</button></span></div><pre><code><span class="hljs-comment">/* ex_ok：EX 有效且未被冲刷；id_ex_q.exc：ID 已定的异常
+ * BRAM 读使能只看寄存器位：ex_ok 已含冲刷，freeze 期间多读无害 */</span>
 <span class="hljs-keyword">assign</span> ex_re  = ex_ok &amp;&amp; (id_ex_q<span class="hljs-variable">.dec</span><span class="hljs-variable">.mem_op</span> == MEM_LOAD) &amp;&amp; !id_ex_q<span class="hljs-variable">.exc</span>;
-<span class="hljs-keyword">assign</span> d_re_o = ex_re;</code></pre></figure>
-<p>读出的数据用不用，仍按原来的精确条件决定：<code>lsu</code>里的到达标志<code>rd_arrive_q</code>仍由<code>ex_load_go</code>产生，只有真正发出读的那条load才取BRAM端口的值。</p>
-<p>写使能改成在MEM1进MEM2时提前寄存一位<code>st_q</code>，表示「下一拍MEM2是一条TCM store，而且不会被冲刷」。MEM1之前的异常已经把<code>mem_op</code>清成<code>NONE</code>，冲刷由<code>!flush_i</code>排除，加上前面说的互斥关系，<code>st_q</code>和原来的条件逐拍相同：</p>
-<figure class="code"><figcaption><span>SystemVerilog</span><button class="copy" type="button" aria-label="复制">复制</button></figcaption><pre><code><span class="hljs-keyword">always_ff</span> @(<span class="hljs-keyword">posedge</span> clk_i) <span class="hljs-keyword">begin</span>
-    <span class="hljs-keyword">if</span> (!rst_n_i)      st_q &lt;= <span class="hljs-number">1&#x27;b0</span>;
-    <span class="hljs-keyword">else</span> <span class="hljs-keyword">if</span> (freeze_o) st_q &lt;= <span class="hljs-number">1&#x27;b0</span>;
-    <span class="hljs-keyword">else</span>               st_q &lt;= m1_ok_i &amp;&amp; !flush_i &amp;&amp; m1_i<span class="hljs-variable">.tcm</span> &amp;&amp; (m1_i<span class="hljs-variable">.mem_op</span> == MEM_STORE);
+<span class="hljs-keyword">assign</span> d_re_o = ex_re;   <span class="hljs-comment">// 送 TCM 读口</span></code></pre></figure>
+<p>它不再看地址不对齐、分支目标不对齐、TCM窗口和冻结。错误路径上的load、地址不对齐的load会多读一次BRAM，读出的值没有指令使用，没有副作用。读出的数据用不用，仍按原来的精确条件决定：<code>lsu</code>里的到达标志<code>rd_arrive_q</code>仍由<code>ex_load_go</code>产生，只有真正发出读的那条load到达<span class="st-mem">MEM1</span>时才取BRAM端口的值，其余拍取保存下来的<code>ld_hold_q</code>。</p>
+<p>写使能改成在<span class="st-mem">MEM1</span>进<span class="st-mem">MEM2</span>时提前寄存一位<code>st_q</code>，表示下一拍<span class="st-mem">MEM2</span>是一条TCM store，而且不会被冲刷：</p>
+<figure class="code" data-lang="systemverilog"><div class="code-bar"><button class="code-toggle" type="button" aria-expanded="true" aria-label="折叠代码" title="折叠/展开"><svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="code-title">store 写使能 st_q</span><span class="code-tools"><span class="code-lang">SystemVerilog</span><button class="copy" type="button" aria-label="复制">复制</button></span></div><pre><code><span class="hljs-comment">/* st_q：下一拍 MEM2 是 TCM store 且不会被冲刷
+ * m1_ok_i 是 MEM1 有效未冲刷，freeze_o 是 MMIO 冻结 */</span>
+<span class="hljs-keyword">always_ff</span> @(<span class="hljs-keyword">posedge</span> clk_i) <span class="hljs-keyword">begin</span>
+    <span class="hljs-keyword">if</span> (!rst_n_i || freeze_o) st_q &lt;= <span class="hljs-number">1&#x27;b0</span>;   <span class="hljs-comment">// 复位或冻结清 0</span>
+    <span class="hljs-keyword">else</span> st_q &lt;= m1_ok_i &amp;&amp; !flush_i &amp;&amp; m1_i<span class="hljs-variable">.tcm</span> &amp;&amp; (m1_i<span class="hljs-variable">.mem_op</span> == MEM_STORE);
 <span class="hljs-keyword">end</span>
-<span class="hljs-keyword">assign</span> st_go = st_q;</code></pre></figure>
-<p>改完重跑全部回归测试，结果和改前相同；CoreMark计时区段仍是35948448拍。多读的BRAM不改变任何指令的执行拍数。</p>
+<span class="hljs-keyword">assign</span> st_go = st_q;   <span class="hljs-comment">// 送 TCM 写口使能</span></code></pre></figure>
+<p>条件里的<code>m1_ok_i &amp;&amp; !flush_i</code>排除被冲刷的store，<code>m1_i.tcm</code>和<code>m1_i.mem_op == MEM_STORE</code>排除MMIO访问和非store的指令。由前面说的互斥关系，<code>st_q</code>和原来的条件逐拍相同，写使能不再经过<span class="st-mem">MEM2</span>的提交判定，最多两级逻辑。</p>
+<p>改完重跑全部回归测试，结果和改前相同；CoreMark计时区段仍是35948448拍，多读的BRAM不改变任何指令的执行拍数。</p>
 <h3 id="收紧以后"><a class="anchor" href="#收紧以后">#</a>收紧以后</h3>
-<p>重跑OOC，时序余量 +0.584 ns -&gt; +1.383 ns，Fmax约116 MHz。A、B两族已经不在最差的20条里，剩下四族：</p>
+<p>重跑OOC，时序余量从+0.584ns升到+1.383ns，Fmax约116MHz。A、B两族已经不在最差的20条里，剩下四族：</p>
 <table>
 <thead>
+<tr class="tcap"><th colspan="6">收紧后的最差路径族</th></tr>
 <tr>
 <th>族</th>
+<th>条数</th>
 <th>余量</th>
 <th>级数</th>
-<th>起点 -&gt; 终点</th>
+<th>布线</th>
+<th>起点 → 终点</th>
 </tr>
 </thead>
 <tbody><tr>
 <td>T1</td>
-<td>+1.383 ns</td>
+<td>5</td>
+<td>+1.383ns</td>
 <td>9</td>
-<td><code>id_ex_q.fwd2</code> -&gt; 前递 -&gt; 分支比较 -&gt; 目标不对齐 -&gt; <code>ex_mem_q</code>的复位端</td>
+<td>77%</td>
+<td><code>id_ex_q.fwd2</code> → 前递 → 分支比较 → 分支目标不对齐 → <code>ex_mem_q</code>的复位端（<code>csr_op</code>等字段）</td>
 </tr>
 <tr>
 <td>T2</td>
-<td>+1.865 ns</td>
+<td>3</td>
+<td>+1.865ns</td>
 <td>6</td>
-<td><code>id_ex_q.fwd1</code> -&gt; 前递 -&gt; 访存地址 -&gt; TCM读地址</td>
+<td>81%</td>
+<td><code>id_ex_q.fwd1</code> → 前递 → AGU → TCM访存副本BRAM读地址</td>
+</tr>
+<tr>
+<td>T3</td>
+<td>1</td>
+<td>+1.992ns</td>
+<td>6</td>
+<td>81%</td>
+<td>同T2，另一块BRAM</td>
 </tr>
 <tr>
 <td>T4</td>
-<td>+2.066 ns</td>
+<td>11</td>
+<td>+2.066ns</td>
 <td>8</td>
-<td>取指队列读指针 -&gt; 冒险检查 -&gt; <code>id_ex_q</code>的使能</td>
+<td>77%</td>
+<td><code>ifu</code>的<code>rd_ptr_q</code> → 冒险检查 → <code>id_ex_q</code>的时钟使能</td>
 </tr>
 </tbody></table>
-<p>离1.5 ns还差0.117 ns。打标签的硬条件是余量≥0，所以没有为这0.117 ns再改RTL。T1这一族在1.04加分支预测时会重写EX的分支核对逻辑，到时一起处理；T4在1.04的ID加了逻辑后变紧，1.05用队首寄存器修掉。</p>
+<p>离1.5ns的余量还差0.117ns。打标签的时序条件是OOC实现在100MHz下时序余量不小于0，所以没有为这0.117ns再改RTL。T1这一族在ch1.04加分支预测时会重写<span class="st-ex">EX</span>的分支核对逻辑，到时一起处理；T4在ch1.04的<span class="st-id">ID</span>加逻辑后变紧，ch1.05用队首寄存器修掉。</p>
 <h3 id="整片实现"><a class="anchor" href="#整片实现">#</a>整片实现</h3>
-<p>带上板级最小顶层<code>fpga_top_mini</code>做整片实现，收紧前 +1.074 ns，收紧后 +1.609 ns，约119 MHz。整片实现的最差族是OOC里没有的：<code>flush_q</code>和<code>ex_redirect_q</code>经过1级LUT，接到32块取指副本BRAM的地址端，布线占93%。64块BRAM在整片上铺开，最远的那块离源寄存器很远，这条路径的延迟几乎全在线上，和逻辑级数无关。1.07删掉TCM以后，这一族随之消失。</p>
+<p>带上板级最小顶层<code>fpga_top_mini</code>做整片实现，100MHz约束，装coremark镜像。收紧前是+1.074ns，收紧后是+1.609ns（保持余量+0.036ns），约119MHz。整片的资源是LUT 2513（其中LUTRAM 46）、FF 2559、BRAM 64、DSP 0。</p>
+<p>整片实现的最差路径是OOC里没有的：<code>flush_q</code>和<code>ex_redirect_q</code>经过1级LUT，接到32块取指副本BRAM的地址端，布线占93%。64块BRAM在整片上铺开，最远的那块离源寄存器很远，这条路径的延迟几乎全在线上，和逻辑级数无关。ch1.07删掉TCM以后，这一族随之消失。</p>
 <h2 id="本节结果"><a class="anchor" href="#本节结果">#</a>本节结果</h2>
-<p>所有数字取自tag <code>ch1.01</code>，TCM 128 KiB，<code>rv32i</code>编译。</p>
+<p><strong>数据来源</strong>: tag <code>ch1.01</code>，TCM 128KiB，<code>rv32i</code>编译；功能与性能为Verilator仿真，时序为Vivado 2025.2.1。本节是QM2的第一节，没有上一节可比。</p>
 <table>
 <thead>
+<tr class="tcap"><th colspan="2">本节结果</th></tr>
 <tr>
 <th>类别</th>
 <th>结果</th>
@@ -393,36 +992,36 @@ tcm_word[<span class="hljs-number">8</span>*i +: <span class="hljs-number">8</sp
 </thead>
 <tbody><tr>
 <td>功能</td>
-<td>Verilator lint无警告；rv32ui 42个通过41个，rv32mi 16个通过13个，定向测试5/5，都经过Difftest；单元测试3/3</td>
+<td>Verilator lint静态检查没有警告；riscv-tests的rv32ui组42个通过41个（<code>ma_data</code>是预期失败用例），rv32mi组16个通过13个（3个本节不适用），参与比对的用例都经过Difftest，没有不一致；5个定向测试用例全部通过；3个单元测试全部通过；2个裸机程序全部通过</td>
 </tr>
 <tr>
 <td>性能</td>
-<td>CoreMark/MHz 0.834，CPI 1.649；retiring 60.6%，br_mispred 35.4%，core_bound 4.0%</td>
+<td>CoreMark/MHz 0.834，CPI 1.649；retiring 60.6%，br_mispred 35.4%，core_bound 4.0%，mem_bound 0.02%</td>
 </tr>
 <tr>
 <td>模型校准</td>
-<td>qmodel比RTL少6拍(0.00002%)</td>
+<td>qmodel计时区段35948442拍，比RTL少6拍，占0.00002%</td>
 </tr>
 <tr>
 <td>时序</td>
-<td>OOC +1.383 ns(116.0 MHz)，最差族为前递 -&gt; 分支比较 -&gt; <code>ex_mem_q</code>，9级，布线77%；整片 +1.609 ns(约119 MHz)</td>
+<td>OOC时序余量+1.383ns，Fmax 116.0MHz，最差族为前递→分支比较→分支目标不对齐→<code>ex_mem_q</code>，9级，布线77%；整片时序余量+1.609ns（约119MHz）</td>
 </tr>
 <tr>
 <td>资源</td>
-<td>OOC LUT 2233、FF 2328、BRAM 64(TCM两份各32块)、DSP 0</td>
+<td>OOC LUT 2233、FF 2328、BRAM 64（TCM两份各32块）、DSP 0；整片LUT 2513（其中LUTRAM 46）、FF 2559、BRAM 64、DSP 0</td>
 </tr>
 <tr>
 <td>板上</td>
-<td>100 MHz下CoreMark 1000次迭代11.98 s，83.4分，与仿真的0.834一致</td>
+<td>100MHz下CoreMark 1000次迭代11.98s，83.4分，CoreMark/MHz 0.834，与仿真一致；本节没有硬件性能计数器，没有三方计数器对比</td>
 </tr>
 </tbody></table>
 
       </article>
-      <nav class="pager"><a class="prev" href="ch1.00b.html"><small>← 上一节</small><strong>1.00b CPU 设计方法</strong></a><span class="next"><small>下一节 →（未写）</small><strong>1.02 CSR、异常、中断与性能计数器</strong></span></nav>
+      <nav class="pager"><a class="prev" href="ch1.00b.html"><small>← 上一节</small><strong>1.00b CPU微架构设计流程</strong></a><span class="next"><small>下一节 →（未写）</small><strong>1.02 CSR、异常、中断与性能计数器</strong></span></nav>
     </main>
     <aside class="toc" aria-label="本页内容">
       <div class="toc-h">本页内容</div>
-      <ul><li class="d2"><a href="#骨架的范围">骨架的范围</a></li><li class="d2"><a href="#七级流水线">七级流水线</a></li><li class="d2"><a href="#取指">取指</a></li><li class="d2"><a href="#数据冒险与前递">数据冒险与前递</a></li><li class="d3"><a href="#前递来源">前递来源</a></li><li class="d3"><a href="#前递选择在id算好">前递选择在ID算好</a></li><li class="d3"><a href="#ex停住时的前递">EX停住时的前递</a></li><li class="d2"><a href="#控制冒险与trap">控制冒险与trap</a></li><li class="d2"><a href="#tcm">TCM</a></li><li class="d3"><a href="#三个口">三个口</a></li><li class="d3"><a href="#store后面的load">store后面的load</a></li><li class="d2"><a href="#验证">验证</a></li><li class="d2"><a href="#性能">性能</a></li><li class="d2"><a href="#时序收敛">时序收敛</a></li><li class="d3"><a href="#第一次ooc">第一次OOC</a></li><li class="d3"><a href="#根因">根因: BRAM使能用了精确条件</a></li><li class="d3"><a href="#改法">改法: 读使能放宽，写使能提前寄存</a></li><li class="d3"><a href="#收紧以后">收紧以后</a></li><li class="d3"><a href="#整片实现">整片实现</a></li><li class="d2"><a href="#本节结果">本节结果</a></li></ul>
+      <ul><li class="d2"><a href="#最小可运行cpu的结构">最小可运行CPU的结构</a></li><li class="d3"><a href="#tcm">TCM</a></li><li class="d3"><a href="#cpu核">CPU核</a></li><li class="d2"><a href="#cpu核的rtl实现">CPU核的RTL实现</a></li><li class="d3"><a href="#模块与级间寄存器">模块与级间寄存器</a></li><li class="d3"><a href="#取指">取指：队列隔开停顿和PC选择</a></li><li class="d3"><a href="#前递选择在id算好">前递选择在ID算好</a></li><li class="d3"><a href="#ex冻结时的前递">EX冻结时的前递</a></li><li class="d3"><a href="#分支在ex纠正，丢3拍">分支在EX纠正，丢3拍</a></li><li class="d3"><a href="#trap在mem2判定">trap在MEM2判定</a></li><li class="d2"><a href="#tcm的三个端口">TCM的三个端口</a></li><li class="d3"><a href="#两份内容相同的阵列">两份内容相同的阵列</a></li><li class="d3"><a href="#store后面的load">store后面的load</a></li><li class="d2"><a href="#验证">验证</a></li><li class="d3"><a href="#riscv-tests和定向测试">riscv-tests和定向测试</a></li><li class="d3"><a href="#spike按本节范围配置">Spike按本节范围配置</a></li><li class="d3"><a href="#单元测试">单元测试</a></li><li class="d2"><a href="#性能">性能</a></li><li class="d3"><a href="#cpi栈图">CPI栈图</a></li><li class="d3"><a href="#qmodel对照">qmodel对照</a></li><li class="d2"><a href="#时序收敛">时序收敛</a></li><li class="d3"><a href="#第一次ooc">第一次OOC</a></li><li class="d3"><a href="#最差路径归族">最差路径归族</a></li><li class="d3"><a href="#bram使能的精确条件">BRAM使能的精确条件</a></li><li class="d3"><a href="#读使能放宽，写使能寄存">读使能放宽，写使能寄存</a></li><li class="d3"><a href="#收紧以后">收紧以后</a></li><li class="d3"><a href="#整片实现">整片实现</a></li><li class="d2"><a href="#本节结果">本节结果</a></li></ul>
       <div class="toc-note">每节对应一个 Git 标签，<br>checkout 后即可复现本页输出。</div>
     </aside>
   </div>
@@ -485,10 +1084,20 @@ tcm_word[<span class="hljs-number">8</span>*i +: <span class="hljs-number">8</sp
   addEventListener('keydown', e => { if (e.key === 'Escape') collapse(); });
   addEventListener('message', e => { if (e.data === 'qm-lab-close') collapse(); });
 })();
-document.querySelectorAll('figure.code .copy').forEach(b => b.addEventListener('click', () => {
-  const code = b.closest('figure').querySelector('code').innerText.replace(/^\$ /gm, '');
-  navigator.clipboard.writeText(code).then(() => { b.textContent = '已复制'; setTimeout(() => b.textContent = '复制', 1200); });
-}));
+(() => {
+  document.querySelectorAll('figure.code').forEach(fig => {
+    const toggle = fig.querySelector('.code-toggle');
+    if (toggle) toggle.addEventListener('click', () => {
+      const collapsed = fig.classList.toggle('collapsed');
+      toggle.setAttribute('aria-expanded', String(!collapsed));
+    });
+    const copy = fig.querySelector('.copy');
+    if (copy) copy.addEventListener('click', () => {
+      const text = fig.querySelector('code').innerText.replace(/^\$ /gm, '');
+      navigator.clipboard.writeText(text).then(() => { copy.textContent = '已复制'; setTimeout(() => copy.textContent = '复制', 1200); });
+    });
+  });
+})();
 // 滚动高亮：右栏目录和浮动面板里指向同一小节的条目一起亮起
 const links = [...document.querySelectorAll('.toc a')];
 const map = new Map(), all = [];
@@ -550,6 +1159,21 @@ document.getElementById('themeBtn').addEventListener('click', () => {
       try { localStorage.setItem('qm-side', off ? 'off' : 'on'); } catch (e) {}
     }
     label();
+  });
+  // 窄屏抽屉打开时：点抽屉外面或按 Esc 收起
+  document.addEventListener('click', e => {
+    if (!narrow() || !side.classList.contains('open')) return;
+    if (side.contains(e.target) || btn.contains(e.target)) return;
+    side.classList.remove('open');
+    document.body.classList.remove('drawer-open');
+    label();
+  });
+  addEventListener('keydown', e => {
+    if (e.key === 'Escape' && narrow() && side.classList.contains('open')) {
+      side.classList.remove('open');
+      document.body.classList.remove('drawer-open');
+      label();
+    }
   });
   addEventListener('resize', label);
   label();
