@@ -359,7 +359,7 @@ body.booting{overflow:hidden}
 
 <section class="hero" id="top">
   <div class="hero-media">
-    <video class="hero-video" data-src="assets/hero_blender_1080p.mp4?v=5" poster="assets/hero_blender_1080p_poster.jpg?v=5"
+    <video class="hero-video" data-src="assets/hero_blender_1080p.mp4?v=6" poster="assets/hero_blender_1080p_poster.jpg?v=6"
            muted loop playsinline preload="none" aria-hidden="true"></video>
   </div>
   <div class="hero-scrim"></div>
@@ -449,7 +449,7 @@ body.booting{overflow:hidden}
    下载结果存进 Cache Storage，第二次访问直接从本地读取，几乎瞬间进入。
    版本号 VER 跟着视频文件走：换视频时改 VER，旧缓存会被清掉。 */
 (function(){
-  const VER='hero-v5', v=document.querySelector('.hero-video'), boot=document.getElementById('boot');
+  const VER='hero-v6', v=document.querySelector('.hero-video'), boot=document.getElementById('boot');
   const bar=document.getElementById('bootBar'), txt=document.getElementById('bootTxt'), skip=document.getElementById('bootSkip');
   if(!v||!boot)return;
   const url=new URL(v.dataset.src,location.href).href;
