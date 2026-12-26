@@ -2120,18 +2120,20 @@ addEventListener('keydown',e=>{if(mode!=='view')return;if(e.code==='Space'){e.pr
 
 /* 子图双指缩放 + 拖拽（竖屏看清小字） */
 (function(){
-  let sc=1,tx=0,ty=0,mode='',d0=0,s0=1,x0=0,y0=0,cx=0,cy=0,t0=0,t1=0;
-  const apply=()=>{if(!V||!V.root)return;const r=V.root;if(sc<=1.01){sc=1;tx=0;ty=0;r.style.transform='';r.style.transformOrigin='';return}r.style.transformOrigin='0 0';r.style.transform=`translate(${tx.toFixed(1)}px,${ty.toFixed(1)}px) scale(${sc.toFixed(3)})`};
+  let sc=1,tx=0,ty=0,gMode='',d0=0,s0=1,x0=0,y0=0,cx=0,cy=0,t0=0,t1=0;
+  const reset=()=>{sc=1;tx=0;ty=0;if(V&&V.root){V.root.style.transform='';V.root.style.transformOrigin=''}};
+  const apply=()=>{if(!V||!V.root)return;const r=V.root;if(sc<=1.01){reset();return}r.style.transformOrigin='0 0';r.style.transform=`translate(${tx.toFixed(1)}px,${ty.toFixed(1)}px) scale(${sc.toFixed(3)})`};
   const clampT=()=>{const R=main.getBoundingClientRect(),w=R.width,h=R.height;tx=Math.min(0,Math.max(w-w*sc,tx));ty=Math.min(0,Math.max(h-h*sc,ty))};
   const dist=ts=>Math.hypot(ts[0].clientX-ts[1].clientX,ts[0].clientY-ts[1].clientY);
-  main.addEventListener('touchstart',e=>{if(mode!=='view'&&document.getElementById('view').classList.contains('on')===false)return;if(lock)return;
-    if(e.touches.length===2){mode='pinch';d0=dist(e.touches);s0=sc;const R=main.getBoundingClientRect();cx=(e.touches[0].clientX+e.touches[1].clientX)/2-R.left;cy=(e.touches[0].clientY+e.touches[1].clientY)/2-R.top;t0=tx;t1=ty;e.preventDefault()}
-    else if(e.touches.length===1&&sc>1.01){mode='pan';x0=e.touches[0].clientX;y0=e.touches[0].clientY;t0=tx;t1=ty}},{passive:false});
-  main.addEventListener('touchmove',e=>{if(mode==='pinch'&&e.touches.length===2){const ns=Math.max(1,Math.min(4,s0*dist(e.touches)/Math.max(1,d0))),k=ns/s0;sc=ns;tx=cx-(cx-t0)*k;ty=cy-(cy-t1)*k;clampT();apply();e.preventDefault()}
-    else if(mode==='pan'&&e.touches.length===1){tx=t0+(e.touches[0].clientX-x0);ty=t1+(e.touches[0].clientY-y0);clampT();apply();e.preventDefault()}},{passive:false});
-  main.addEventListener('touchend',e=>{if(e.touches.length<2&&mode==='pinch')mode='';if(e.touches.length===0&&mode==='pan')mode=''});
+  main.addEventListener('touchstart',e=>{if(mode!=='view'||lock)return;
+    if(e.touches.length===2){gMode='pinch';d0=dist(e.touches);s0=sc;const R=main.getBoundingClientRect();cx=(e.touches[0].clientX+e.touches[1].clientX)/2-R.left;cy=(e.touches[0].clientY+e.touches[1].clientY)/2-R.top;t0=tx;t1=ty;e.preventDefault()}
+    else if(e.touches.length===1&&sc>1.01){gMode='pan';x0=e.touches[0].clientX;y0=e.touches[0].clientY;t0=tx;t1=ty}},{passive:false});
+  main.addEventListener('touchmove',e=>{if(gMode==='pinch'&&e.touches.length===2){const ns=Math.max(1,Math.min(4,s0*dist(e.touches)/Math.max(1,d0))),k=ns/s0;sc=ns;tx=cx-(cx-t0)*k;ty=cy-(cy-t1)*k;clampT();apply();e.preventDefault()}
+    else if(gMode==='pan'&&e.touches.length===1){tx=t0+(e.touches[0].clientX-x0);ty=t1+(e.touches[0].clientY-y0);clampT();apply();e.preventDefault()}},{passive:false});
+  main.addEventListener('touchend',e=>{if(e.touches.length<2&&gMode==='pinch')gMode='';if(e.touches.length===0&&gMode==='pan')gMode=''});
+  addEventListener('resize',()=>{if(sc>1)reset()});
   const _sw=switchTo;switchTo=function(id,dir){sc=1;tx=0;ty=0;_sw(id,dir)};
-  const _lv=leave;leave=function(){sc=1;tx=0;ty=0;apply();_lv()};
+  const _lv=leave;leave=function(){reset();_lv()};
 })();
 
 /* ---------- 主循环：子图完全显示后停掉，返回时由 begin 重新启动 ---------- */
@@ -4428,10 +4430,11 @@ var a=document.createElement('script');a.type='module';a.textContent=document.ge
       movL = el('g', {}, svg), noteL = el('g', {}, svg);
     // 中性面板（容器，不是部件）
     const panel = (x, y, w, h, title, right) => {
-      el('rect', { x, y, width: w, height: h, rx: 3, fill: 'rgba(255,236,210,.015)', stroke: PANEL,
+      const rect = el('rect', { x, y, width: w, height: h, rx: 3, fill: 'rgba(255,236,210,.015)', stroke: PANEL,
         'stroke-width': 1 }, baseL);
       txt(baseL, x + 8, y + 17, title, { 'font-size': 13, 'font-weight': 600 });
-      if (right) txt(baseL, x + w - 8, y + 17, right, { 'font-size': 11, fill: SUB, 'text-anchor': 'end' });
+      const rTxt = right ? txt(baseL, x + w - 8, y + 17, right, { 'font-size': 11, fill: SUB, 'text-anchor': 'end' }) : null;
+      return { rect, rTxt };
     };
     // 部件：该色细边 + 淡同色底；dashed = 片外 / 第三方
     const parts = [];
@@ -4468,20 +4471,20 @@ var a=document.createElement('script');a.type='module';a.textContent=document.ge
     };
 
     // ---------- 启动链时间线 ----------
-    panel(36, 52, 1048 + extra, 62, '启动链', '复位向量 0x0000_1000 → shell');
+    const tlPanel = panel(36, 52, 1048 + extra, 62, '启动链', '复位向量 0x0000_1000 → shell');
     const NODES = [{ n: '复位', t: 0 }, { n: 'BootROM', t: PHASES[1].t }, { n: 'OpenSBI', t: PHASES[4].t },
       { n: 'Linux', t: PHASES[5].t }, { n: 'shell', t: PHASES[6].t }];
     const NODE_OF = [0, 1, 1, 1, 2, 3, 4];
     const NX = [130, 300, 640, 830, 1000 + extra], TLY = 80;
-    el('line', { x1: NX[0], y1: TLY, x2: NX[4], y2: TLY, stroke: LN, 'stroke-width': 1.2 }, baseL);
+    const tlLine = el('line', { x1: NX[0], y1: TLY, x2: NX[4], y2: TLY, stroke: LN, 'stroke-width': 1.2 }, baseL);
     const prog = el('line', { x1: NX[0], y1: TLY, x2: NX[0], y2: TLY, stroke: GOLD, 'stroke-width': 2,
       'stroke-linecap': 'round' }, movL);
     const nodes = NODES.map((p, i) => {
-      el('circle', { cx: NX[i], cy: TLY, r: 5.5, fill: BGC, stroke: 'rgba(255,236,210,.45)', 'stroke-width': 1.2 }, baseL);
+      const ring = el('circle', { cx: NX[i], cy: TLY, r: 5.5, fill: BGC, stroke: 'rgba(255,236,210,.45)', 'stroke-width': 1.2 }, baseL);
       const dot = el('circle', { cx: NX[i], cy: TLY, r: 5.5, fill: GOLD, opacity: 0 }, movL);
-      txt(baseL, NX[i], 105, p.n, { 'text-anchor': 'middle', 'font-size': 12, fill: SUB });
+      const off = txt(baseL, NX[i], 105, p.n, { 'text-anchor': 'middle', 'font-size': 12, fill: SUB });
       const on = txt(movL, NX[i], 105, p.n, { 'text-anchor': 'middle', 'font-size': 12, fill: INK, opacity: 0 });
-      return { dot, on };
+      return { ring, dot, off, on };
     });
     // BootROM 段内的子步骤：小字挂在 BootROM → OpenSBI 这段线下面
     const SUBS = [{ n: 'MIG 校准', w: [PHASES[2].t, SELFT[0]] }, { n: 'DDR 自检', w: [SELFT[0], PHASES[3].t] },
@@ -4583,20 +4586,21 @@ var a=document.createElement('script');a.type='module';a.textContent=document.ge
     txt(dRom.g, 312, 588, '魔数检测 · QFLM 等待 · QFM2 搬运', { fill: SIG, 'font-size': 11 });
 
     // ---------- 右列：串口终端（中性；宽屏只拉宽终端，不拉伸左两列） ----------
-    const TX = 676, TY = 126, TW = 408 + extra, TH = 498;
-    panel(TX, TY, TW, TH, '串口终端', 'COM7 · 115200 · QM2 实录');
-    el('rect', { x: TX + 1, y: TY + 26, width: TW - 2, height: TH - 27, fill: 'rgba(8,6,4,.28)' }, baseL);
-    el('line', { x1: TX, y1: TY + 26, x2: TX + TW, y2: TY + 26, stroke: PANEL }, baseL);
+    const TX = 676, TY = 126, TH = 498;
+    let TW = 408 + extra;
+    const termPanel = panel(TX, TY, TW, TH, '串口终端', 'COM7 · 115200 · QM2 实录');
+    const termBg = el('rect', { x: TX + 1, y: TY + 26, width: TW - 2, height: TH - 27, fill: 'rgba(8,6,4,.28)' }, baseL);
+    const termSep = el('line', { x1: TX, y1: TY + 26, x2: TX + TW, y2: TY + 26, stroke: PANEL }, baseL);
     const clipId = 'memTermClip' + (++uid);
     const cp = el('clipPath', { id: clipId }, defs);
     const BODY0 = TY + 30, BODYH = TH - 36;
-    el('rect', { x: TX + 2, y: BODY0, width: TW - 4, height: BODYH }, cp);
+    const termClip = el('rect', { x: TX + 2, y: BODY0, width: TW - 4, height: BODYH }, cp);
     const term = el('g', { 'clip-path': `url(#${clipId})` }, movL);
     const FS = 12, LH = 16;
     const probe = mono(term, 0, -100, 'M'.repeat(20), { 'font-size': FS });
     const CW = (probe.getComputedTextLength() || 144) / 20;
     probe.remove();
-    const COLS = Math.max(30, Math.floor((TW - 22) / CW));
+    let COLS = Math.max(30, Math.floor((TW - 22) / CW));
     const ROWS = Math.floor((BODYH - 6) / LH);
     const NP = ROWS + 2;
     const pool = Array.from({ length: NP }, () => {
@@ -4819,6 +4823,33 @@ var a=document.createElement('script');a.type='module';a.textContent=document.ge
       raf = 0;
       notify();
     };
+    function relayout() {
+      const ne = calcExtra();
+      if (ne === extra) return;
+      extra = ne;
+      TW = 408 + extra;
+      COLS = Math.max(30, Math.floor((TW - 22) / CW));
+      svg.setAttribute('viewBox', `0 0 ${W0 + extra} ${H0}`);
+      subTitle.setAttribute('x', 1084 + extra);
+      tlPanel.rect.setAttribute('width', 1048 + extra);
+      if (tlPanel.rTxt) tlPanel.rTxt.setAttribute('x', 36 + 1048 + extra - 8);
+      NX[4] = 1000 + extra;
+      tlLine.setAttribute('x2', NX[4]);
+      nodes[4].ring.setAttribute('cx', NX[4]);
+      nodes[4].dot.setAttribute('cx', NX[4]);
+      nodes[4].off.setAttribute('x', NX[4]);
+      nodes[4].on.setAttribute('x', NX[4]);
+      termPanel.rect.setAttribute('width', TW);
+      if (termPanel.rTxt) termPanel.rTxt.setAttribute('x', TX + TW - 8);
+      termBg.setAttribute('width', TW - 2);
+      termSep.setAttribute('x2', TX + TW);
+      termClip.setAttribute('width', TW - 4);
+      noteFor = -1;
+      setNote(Math.max(0, curPh));
+      render(t);
+    }
+    addEventListener('resize', relayout);
+
     show();
     last = performance.now();
     raf = requestAnimationFrame(frame);
@@ -4829,6 +4860,7 @@ var a=document.createElement('script');a.type='module';a.textContent=document.ge
         alive = false;
         if (raf) cancelAnimationFrame(raf);
         raf = 0;
+        removeEventListener('resize', relayout);
         root.innerHTML = '';
         root.style.background = oldBg;
       },
