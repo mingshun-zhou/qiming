@@ -81,6 +81,10 @@ html.fs,html.fs body,html.fs .stage{background:transparent}
   .main{top:36.43px;bottom:30.1px}
   .hint{font-size:8.71px;padding:4.75px 9.5px;bottom:9.5px}
 }
+/* 触屏设备：隐藏桌面快捷键提示 */
+@media(pointer:coarse){
+  .bar .keys{display:none}
+}
 </style>
 </head>
 <body>
@@ -2113,6 +2117,22 @@ function switchTo(id,dir){if(mode!=='view'||lock)return;lock=true;dir=dir||1;
    lock=false},320)})}
 function step(k){const i=(ORDER.indexOf(cur)+k+ORDER.length)%ORDER.length;switchTo(ORDER[i],k)}
 addEventListener('keydown',e=>{if(mode!=='view')return;if(e.code==='Space'){e.preventDefault();const c=ctlOf();if(c&&!lock){c.playing?c.pause():c.play();updCtl()}return}if(e.key==='Escape')leave();else if(e.key==='ArrowRight')step(1);else if(e.key==='ArrowLeft')step(-1)});
+
+/* 子图双指缩放 + 拖拽（竖屏看清小字） */
+(function(){
+  let sc=1,tx=0,ty=0,mode='',d0=0,s0=1,x0=0,y0=0,cx=0,cy=0,t0=0,t1=0;
+  const apply=()=>{if(!V||!V.root)return;const r=V.root;if(sc<=1.01){sc=1;tx=0;ty=0;r.style.transform='';r.style.transformOrigin='';return}r.style.transformOrigin='0 0';r.style.transform=`translate(${tx.toFixed(1)}px,${ty.toFixed(1)}px) scale(${sc.toFixed(3)})`};
+  const clampT=()=>{const R=main.getBoundingClientRect(),w=R.width,h=R.height;tx=Math.min(0,Math.max(w-w*sc,tx));ty=Math.min(0,Math.max(h-h*sc,ty))};
+  const dist=ts=>Math.hypot(ts[0].clientX-ts[1].clientX,ts[0].clientY-ts[1].clientY);
+  main.addEventListener('touchstart',e=>{if(mode!=='view'&&document.getElementById('view').classList.contains('on')===false)return;if(lock)return;
+    if(e.touches.length===2){mode='pinch';d0=dist(e.touches);s0=sc;const R=main.getBoundingClientRect();cx=(e.touches[0].clientX+e.touches[1].clientX)/2-R.left;cy=(e.touches[0].clientY+e.touches[1].clientY)/2-R.top;t0=tx;t1=ty;e.preventDefault()}
+    else if(e.touches.length===1&&sc>1.01){mode='pan';x0=e.touches[0].clientX;y0=e.touches[0].clientY;t0=tx;t1=ty}},{passive:false});
+  main.addEventListener('touchmove',e=>{if(mode==='pinch'&&e.touches.length===2){const ns=Math.max(1,Math.min(4,s0*dist(e.touches)/Math.max(1,d0))),k=ns/s0;sc=ns;tx=cx-(cx-t0)*k;ty=cy-(cy-t1)*k;clampT();apply();e.preventDefault()}
+    else if(mode==='pan'&&e.touches.length===1){tx=t0+(e.touches[0].clientX-x0);ty=t1+(e.touches[0].clientY-y0);clampT();apply();e.preventDefault()}},{passive:false});
+  main.addEventListener('touchend',e=>{if(e.touches.length<2&&mode==='pinch')mode='';if(e.touches.length===0&&mode==='pan')mode=''});
+  const _sw=switchTo;switchTo=function(id,dir){sc=1;tx=0;ty=0;_sw(id,dir)};
+  const _lv=leave;leave=function(){sc=1;tx=0;ty=0;apply();_lv()};
+})();
 
 /* ---------- 主循环：子图完全显示后停掉，返回时由 begin 重新启动 ---------- */
 let t0=performance.now();let last=t0;const FT=[];
@@ -4374,7 +4394,16 @@ var a=document.createElement('script');a.type='module';a.textContent=document.ge
       'radial-gradient(ellipse at center, #1d1811 0%, #17130e 55%, #110e0a 100%)';
     root.style.backgroundColor = BGC;
 
-    const svg = el('svg', { viewBox: '0 0 1120 700', preserveAspectRatio: 'xMidYMid meet' });
+    const W0 = 1120, H0 = 700, WMAX = 1920;
+    let extra = 0;
+    const calcExtra = () => {
+      const r = root.getBoundingClientRect();
+      const asp = r.height > 0 ? r.width / r.height : W0 / H0;
+      return Math.round(Math.min(WMAX, Math.max(W0, H0 * asp))) - W0;
+    };
+    extra = calcExtra();
+    const VW = W0 + extra;
+    const svg = el('svg', { viewBox: `0 0 ${VW} ${H0}`, preserveAspectRatio: 'xMidYMid meet' });
     svg.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block';
     svg.style.fontFamily = SANS;
     root.appendChild(svg);
@@ -4392,7 +4421,7 @@ var a=document.createElement('script');a.type='module';a.textContent=document.ge
 
     // 标题与技术说明
     txt(svg, 40, 36, '存储与启动\u00a0\u00a0BootROM → OpenSBI → Linux', { 'font-size': 14, 'font-weight': 600 });
-    txt(svg, 1084, 36, 'BootROM 检 0x800F_F000 魔数或以 SCK=25MHz 搬运 QFM2（15 段 10.5MB），' +
+    const subTitle = txt(svg, 1084 + extra, 36, 'BootROM 检 0x800F_F000 魔数或以 SCK=25MHz 搬运 QFM2（15 段 10.5MB），' +
       '经 OpenSBI → Linux switch_root 到 SD ext4', { fill: SUB, 'text-anchor': 'end' });
 
     const baseL = el('g', {}, svg), partL = el('g', {}, svg), flowL = el('g', {}, svg),
@@ -4439,11 +4468,11 @@ var a=document.createElement('script');a.type='module';a.textContent=document.ge
     };
 
     // ---------- 启动链时间线 ----------
-    panel(36, 52, 1048, 62, '启动链', '复位向量 0x0000_1000 → shell');
+    panel(36, 52, 1048 + extra, 62, '启动链', '复位向量 0x0000_1000 → shell');
     const NODES = [{ n: '复位', t: 0 }, { n: 'BootROM', t: PHASES[1].t }, { n: 'OpenSBI', t: PHASES[4].t },
       { n: 'Linux', t: PHASES[5].t }, { n: 'shell', t: PHASES[6].t }];
     const NODE_OF = [0, 1, 1, 1, 2, 3, 4];
-    const NX = [130, 300, 640, 830, 1000], TLY = 80;
+    const NX = [130, 300, 640, 830, 1000 + extra], TLY = 80;
     el('line', { x1: NX[0], y1: TLY, x2: NX[4], y2: TLY, stroke: LN, 'stroke-width': 1.2 }, baseL);
     const prog = el('line', { x1: NX[0], y1: TLY, x2: NX[0], y2: TLY, stroke: GOLD, 'stroke-width': 2,
       'stroke-linecap': 'round' }, movL);
@@ -4553,8 +4582,8 @@ var a=document.createElement('script');a.type='module';a.textContent=document.ge
     txt(dRom.g, 312, 570, '片上 · 复位向量 0x1000', { fill: SUB, 'font-size': 11 });
     txt(dRom.g, 312, 588, '魔数检测 · QFLM 等待 · QFM2 搬运', { fill: SIG, 'font-size': 11 });
 
-    // ---------- 右列：串口终端（中性） ----------
-    const TX = 676, TY = 126, TW = 408, TH = 498;
+    // ---------- 右列：串口终端（中性；宽屏只拉宽终端，不拉伸左两列） ----------
+    const TX = 676, TY = 126, TW = 408 + extra, TH = 498;
     panel(TX, TY, TW, TH, '串口终端', 'COM7 · 115200 · QM2 实录');
     el('rect', { x: TX + 1, y: TY + 26, width: TW - 2, height: TH - 27, fill: 'rgba(8,6,4,.28)' }, baseL);
     el('line', { x1: TX, y1: TY + 26, x2: TX + TW, y2: TY + 26, stroke: PANEL }, baseL);
@@ -4613,7 +4642,7 @@ var a=document.createElement('script');a.type='module';a.textContent=document.ge
       const n = NOTE[ph];
       noteT.textContent = PHASES[ph].cap;
       const w = noteT.getComputedTextLength();
-      const tx = clamp(n.gx - 14, 40, 1084 - w);
+      const tx = clamp(n.gx - 14, 40, 1084 + extra - w);
       noteT.setAttribute('x', tx);
       noteLine.setAttribute('points', `${n.a[0]},${n.a[1]} ${n.gx},${n.a[1]} ${n.gx},${NBY - 13}`);
       noteLine.setAttribute('stroke', n.c);

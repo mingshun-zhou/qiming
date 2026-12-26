@@ -398,12 +398,11 @@ body.booting{overflow:hidden}
     <div class="spec-groups">
       <div class="spec-group">
         <div class="spec-group-hd"><h3>CPU</h3></div>
-        <div class="spec-tiles c5">
-          <div class="tile"><b>3.317</b><span>CoreMark/MHz</span><small>Verilator · 板上 3.314</small></div>
-          <div class="tile"><b>110.7<em>MHz</em></b><span>Fmax</span><small>整片 fpga_top · +0.963ns</small></div>
-          <div class="tile"><b>331.4</b><span>CoreMark 总分</span><small>板上 100MHz · 4000 次</small></div>
-          <div class="tile"><b class="sm">RV32IMA</b><span>指令集与特权</span><small>M/S/U · Sv32 · PMP 16</small></div>
-          <div class="tile"><b class="sm">7<em>级</em> · 2<em>发射</em></b><span>微架构与缓存</span><small>BTB/BHT/RAS · I16K/D8K</small></div>
+        <div class="spec-tiles c4">
+          <div class="tile"><b>331.4</b><span>CoreMark 实测</span><small>3.314/MHz@100MHz · Fmax 110.7MHz</small></div>
+          <div class="tile"><b class="sm">RV32IMA</b><span>指令集与特权</span><small>M/S/U · Sv32 · PMP 16 · Zicbom</small></div>
+          <div class="tile"><b class="sm">7<em>级</em> · 2<em>发射</em></b><span>顺序双发射流水线</span><small>BTB 64 · BHT 256 · RAS 4</small></div>
+          <div class="tile"><b class="sm">16<em>KB</em> / 8<em>KB</em></b><span>L1 I-Cache / D-Cache</span><small>4 路 / 2 路 · ITLB/DTLB 各 8 项</small></div>
         </div>
       </div>
       <div class="spec-group">
@@ -430,7 +429,7 @@ body.booting{overflow:hidden}
 <section class="sec arch" id="arch">
   <h2 class="sec-h2 arch-title">系统架构</h2>
   <div class="arch-frame">
-    <iframe id="arch3d" src="system_arch3d.html?embed&v=r12" title="QIMING 系统架构" loading="lazy"></iframe>
+    <iframe id="arch3d" src="system_arch3d.html?embed&v=r13" title="QIMING 系统架构" loading="lazy"></iframe>
     <button class="fs-close" id="fsClose" title="返回">✕</button>
   </div>
   <div class="arch-hold" id="archHold" aria-hidden="true"></div>
