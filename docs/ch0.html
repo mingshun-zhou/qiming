@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>0 开发环境 · QIMING 教程</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230c0b0a'/%3E%3Ccircle cx='16' cy='12' r='4' fill='%23e07a2b'/%3E%3Cline x1='6' y1='20' x2='26' y2='20' stroke='%23f4f1ea' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
+<script>try{if(localStorage.getItem('qm-theme')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}</script>
+<link rel="stylesheet" href="docs.css?v=e402c331">
+</head>
+<body>
+
+<aside class="sidebar" id="sidebar">
+  <a class="brand" href="../index.html" aria-label="QIMING 首页">
+    <svg viewBox="0 0 38 22" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="19" cy="8.5" r="4" fill="#e07a2b"/>
+      <line x1="2" y1="16.5" x2="36" y2="16.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <span><b>QIMING</b><small>从零手搓 RISC-V SoC</small></span>
+  </a>
+  <div class="side-ver"><i></i>教程草稿 · 未发布</div>
+  <nav><details class="nav-group" data-g="00" open><summary><span>00</span>环境与方法<i class="chev"></i></summary><a href="ch0.html" class="active"><em>0</em>开发环境</a><ul class="ptree"><li class="p2" data-sec="前置条件"><div class="prow"><span class="ptog none"></span><a href="#前置条件" data-h="前置条件">前置条件</a></div></li><li class="p2" data-sec="获取代码"><div class="prow"><span class="ptog none"></span><a href="#获取代码" data-h="获取代码">获取代码</a></div></li><li class="p2" data-sec="构建镜像"><div class="prow"><span class="ptog none"></span><a href="#构建镜像" data-h="构建镜像">构建镜像</a></div></li><li class="p2" data-sec="运行与验证"><div class="prow"><span class="ptog none"></span><a href="#运行与验证" data-h="运行与验证">运行与验证</a></div></li><li class="p2" data-sec="vivado-与开发板"><div class="prow"><span class="ptog none"></span><a href="#vivado-与开发板" data-h="vivado-与开发板">Vivado 与开发板</a></div></li><li class="p2" data-sec="参考"><div class="prow"><span class="ptog none"></span><a href="#参考" data-h="参考">参考</a></div></li></ul></details><details class="nav-group" data-g="01"><summary><span>01</span>CPU<i class="chev"></i></summary><a href="ch1.00.html"><em>1.0</em>CPU微架构基础</a><a href="ch1.00b.html"><em>1.00b</em>CPU微架构设计流程</a><a href="ch1.01.html"><em>1.01</em>最小可运行CPU</a><span class="todo"><em>1.02</em>CSR、异常、中断与性能计数器</span><span class="todo"><em>1.03</em>M 扩展：乘除法</span><a href="ch1.04.html"><em>1.04</em>分支预测</a><span class="todo"><em>1.05</em>S/U 特权级与 PMP</span><span class="todo"><em>1.06</em>Sv32 地址转换</span><span class="todo"><em>1.07</em>L1 Cache 与 AXI</span><span class="todo"><em>1.08</em>总线接口 BIU</span><span class="todo"><em>1.09</em>A 扩展：原子指令</span><span class="todo"><em>1.10</em>顺序双发射</span><span class="todo"><em>1.11</em>性能优化</span></details><details class="nav-group" data-g="02"><summary><span>02</span>SoC 集成与外设<i class="chev"></i></summary><span class="todo"><em>2.01</em>最小 SoC 与仿真平台</span><span class="todo"><em>2.02</em>地址映射与 AXI crossbar</span><span class="todo"><em>2.03</em>APB 总线、SYSCON 与 GPIO</span><span class="todo"><em>2.04</em>UART 串口</span><span class="todo"><em>2.05</em>中断：CLINT 与 PLIC</span><span class="todo"><em>2.06</em>跨时钟域与 DDR3</span><span class="todo"><em>2.07</em>SPI：QSPI Flash 与 SD 卡</span></details><details class="nav-group" data-g="03"><summary><span>03</span>Tiny-GPU<i class="chev"></i></summary><span class="todo"><em>3.01</em>SIMT 核与指令集</span><span class="todo"><em>3.02</em>GPU 访存</span><span class="todo"><em>3.03</em>GPU 接入 SoC</span></details><details class="nav-group" data-g="04"><summary><span>04</span>启动 Linux<i class="chev"></i></summary><span class="todo"><em>4.01</em>BootROM</span><span class="todo"><em>4.02</em>OpenSBI 与设备树</span><span class="todo"><em>4.03</em>内核与根文件系统</span><span class="todo"><em>4.04</em>RTL 仿真启动 Linux</span><span class="todo"><em>4.05</em>GPU 驱动与用户程序</span><span class="todo"><em>4.06</em>SD 卡驱动、关机与重启</span></details><details class="nav-group" data-g="05"><summary><span>05</span>固化启动<i class="chev"></i></summary><span class="todo"><em>5.01</em>JTAG 加载</span><span class="todo"><em>5.02</em>从 QSPI Flash 启动</span></details></nav>
+  <div class="side-foot">
+    <a href="../index.html">↗ 项目首页</a>
+    <a href="https://github.com/mingshun-zhou" target="_blank" rel="noreferrer">↗ GitHub</a>
+    <p>Qiming-SoC · Apache-2.0</p>
+  </div>
+</aside>
+
+<header class="topbar">
+  <div class="crumb"><button class="menu-btn" id="menuBtn" type="button" aria-label="收起目录" title="收起目录"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="8.5,4 4.5,8 8.5,12"/><polyline points="12.5,4 8.5,8 12.5,12"/></svg></button><a href="../index.html">QIMING 教程</a><i>/</i>环境与方法</div>
+  <div class="top-actions">
+    <a href="https://github.com/mingshun-zhou" target="_blank" rel="noreferrer">反馈与讨论</a>
+    <button type="button" id="themeBtn"><span class="theme-dot"></span>阅读外观</button>
+  </div>
+</header>
+
+<div class="shell">
+  <div class="page">
+    <main>
+      <div class="eyebrow">CHAPTER 00<i>/</i><b>0</b></div>
+      <h1>0 开发环境</h1>
+      <div class="meta-row"><div><span>环境说明</span><span>Docker + Verilator + Spike</span></div></div>
+      <article class="prose">
+<p>本仓库的仿真、编译和回归在 Docker 镜像 <code>riscv-dev</code> 中执行。主机上运行 <code>make</code>，Makefile 经 <code>./dev.sh</code> 调用容器内的命令。</p>
+<h2 id="前置条件"><a class="anchor" href="#前置条件">#</a>前置条件</h2>
+<p>主机上需要 Docker、Git（含子模块支持）和 GNU Make。Windows 上使用 WSL2，仓库放在 WSL 的文件系统（如 <code>/home/...</code>），不要放在 <code>/mnt/c</code> 下：Verilator 编译和仿真在 9P 挂载上会慢很多。</p>
+<p>Vivado 和开发板不在镜像内，只有时序检查和上板相关的命令需要，见后面「Vivado 与开发板」。</p>
+<h2 id="获取代码"><a class="anchor" href="#获取代码">#</a>获取代码</h2>
+<p>克隆仓库并初始化子模块：</p>
+<figure class="code term" data-lang="bash"><div class="code-bar"><button class="code-toggle" type="button" aria-expanded="true" aria-label="折叠代码" title="折叠代码"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="code-tools"><span class="code-lang">终端</span><button class="copy" type="button" aria-label="复制代码" title="复制代码">复制</button></span></div><pre><code><span class="line"><span class="prompt">$ </span><span style="color:var(--shiki-token-function)">git</span><span style="color:var(--shiki-token-string)"> clone</span><span style="color:var(--shiki-token-keyword)"> &#x3C;</span><span style="color:var(--shiki-token-string)">仓库地</span><span style="color:var(--shiki-foreground)">址</span><span style="color:var(--shiki-token-keyword)">></span><span style="color:var(--shiki-token-string)"> qiming-soc2</span></span>
+<span class="line"><span class="prompt">$ </span><span style="color:var(--shiki-token-function)">cd</span><span style="color:var(--shiki-token-string)"> qiming-soc2</span></span>
+<span class="line"><span class="prompt">$ </span><span style="color:var(--shiki-token-function)">git</span><span style="color:var(--shiki-token-string)"> submodule</span><span style="color:var(--shiki-token-string)"> update</span><span style="color:var(--shiki-token-string)"> --init</span><span style="color:var(--shiki-token-string)"> --recursive</span></span></code></pre></figure>
+<p>子模块有三个：<code>sw/tests/riscv-tests</code>（含嵌套的 <code>env</code>）、<code>sw/third_party/coremark</code> 和 <code>sw/bench/embench</code>。来源与许可证见 <code>THIRD_PARTY.md</code>。</p>
+<h2 id="构建镜像"><a class="anchor" href="#构建镜像">#</a>构建镜像</h2>
+<p>在仓库根目录执行：</p>
+<figure class="code term" data-lang="bash"><div class="code-bar"><button class="code-toggle" type="button" aria-expanded="true" aria-label="折叠代码" title="折叠代码"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="code-tools"><span class="code-lang">终端</span><button class="copy" type="button" aria-label="复制代码" title="复制代码">复制</button></span></div><pre><code><span class="line"><span class="prompt">$ </span><span style="color:var(--shiki-token-function)">docker</span><span style="color:var(--shiki-token-string)"> build</span><span style="color:var(--shiki-token-string)"> -t</span><span style="color:var(--shiki-token-string)"> riscv-dev:latest</span><span style="color:var(--shiki-token-string)"> docker/</span></span></code></pre></figure>
+<p><code>docker/Dockerfile</code> 分两阶段构建：第一阶段在 Ubuntu 24.04 中从源码编译 Spike（固定提交 <code>6e18887</code>），安装到 <code>/opt/spike</code>；第二阶段安装 Verilator、RISC-V 工具链等软件包，复制 <code>/opt/spike</code>，并创建与宿主同 UID（默认 1000）的用户 <code>dev</code>。</p>
+<p>镜像内主要工具：</p>
+<table>
+<thead>
+<tr class="tcap"><th colspan="2">镜像内主要工具</th></tr>
+<tr>
+<th>工具</th>
+<th>版本</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Verilator</td>
+<td>5.020</td>
+</tr>
+<tr>
+<td>riscv64-unknown-elf-gcc</td>
+<td>13.2.0（含 picolibc）</td>
+</tr>
+<tr>
+<td>Spike</td>
+<td>提交 6e18887，安装在 <code>/opt/spike</code></td>
+</tr>
+<tr>
+<td>Python</td>
+<td>3.12（含 <code>python3-serial</code>）</td>
+</tr>
+</tbody></table>
+<p>其他软件包有 dtc、gdb-multiarch、gtkwave、libboost-regex、libboost-system。Verilator 换版本后 lint 警告和仿真速度可能变化，Spike 换提交后 CSR 的 WARL 行为也可能不同，复现仓库中的数字请使用上述版本。</p>
+<h2 id="运行与验证"><a class="anchor" href="#运行与验证">#</a>运行与验证</h2>
+<p>全部命令在仓库根目录执行。主机上执行 <code>make &lt;目标&gt;</code> 时，Makefile 经 <code>./dev.sh</code> 在容器内执行；<code>./dev.sh &lt;命令&gt;</code> 也可以直接在容器内运行命令，不带参数时进入交互 shell：</p>
+<figure class="code term" data-lang="bash"><div class="code-bar"><button class="code-toggle" type="button" aria-expanded="true" aria-label="折叠代码" title="折叠代码"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="code-tools"><span class="code-lang">终端</span><button class="copy" type="button" aria-label="复制代码" title="复制代码">复制</button></span></div><pre><code><span class="line"><span class="prompt">$ </span><span style="color:var(--shiki-token-function)">./dev.sh</span><span style="color:var(--shiki-token-string)"> verilator</span><span style="color:var(--shiki-token-string)"> --version</span></span>
+<span class="line"><span class="prompt">$ </span><span style="color:var(--shiki-token-function)">./dev.sh</span><span style="color:var(--shiki-token-string)"> make</span><span style="color:var(--shiki-token-string)"> help</span></span></code></pre></figure>
+<p>不同章节（git 标签）的 make 目标名不完全相同：ch1.01、ch1.02 使用 <code>make regress</code>、<code>make sw-sim</code> 等旧名；ch1.03 起统一为 <code>make sim-regress</code>、<code>make sim-sw</code> 等。当前标签的全部目标与参数用 <code>make help</code> 查看。</p>
+<p>检出某一节的标签后，用 <code>make lint</code> 和回归测试检查环境：</p>
+<figure class="code term" data-lang="bash"><div class="code-bar"><button class="code-toggle" type="button" aria-expanded="true" aria-label="折叠代码" title="折叠代码"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="code-tools"><span class="code-lang">终端</span><button class="copy" type="button" aria-label="复制代码" title="复制代码">复制</button></span></div><pre><code><span class="line"><span class="prompt">$ </span><span style="color:var(--shiki-token-function)">make</span><span style="color:var(--shiki-token-string)"> lint</span></span>
+<span class="line"><span class="prompt">$ </span><span style="color:var(--shiki-token-function)">make</span><span style="color:var(--shiki-token-string)"> sim-regress</span><span style="color:var(--shiki-token-comment)">      # ch1.01、ch1.02 上为 make regress</span></span></code></pre></figure>
+<p><code>make lint</code> 对 <code>rv_cpu_top</code> 和 <code>sim_top</code> 两个顶层各做一次 Verilator lint 静态检查（<code>-Wall</code>），要求无警告，输出两行 <code>[lint] PASS</code>。</p>
+<p><code>make sim-regress</code> 在 RTL 上运行 riscv-tests，每个用例与 Spike 逐条比对，每个套件输出一行汇总。以 ch1.01 标签为例：</p>
+<figure class="code plain" data-lang="text"><div class="code-bar"><button class="code-toggle" type="button" aria-expanded="true" aria-label="折叠代码" title="折叠代码"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="code-tools"><span class="code-lang"></span><button class="copy" type="button" aria-label="复制代码" title="复制代码">复制</button></span></div><pre><code>[regress] rv32ui: PASS 41 / TRACE_MISMATCH 0 / FAIL 0 / 豁免 1 / 本节不适用 0（共 42）
+[regress] rv32mi: PASS 13 / TRACE_MISMATCH 0 / FAIL 0 / 豁免 0 / 本节不适用 3（共 16）</code></pre></figure>
+<p><code>TRACE_MISMATCH</code> 和 <code>FAIL</code> 都为 0 即通过。预期失败和本节不适用的用例不计入失败：ch1.01 的 <code>rv32ui-p-ma_data</code> 是预期失败用例（ch1.01、ch1.02 的清单为 <code>sw/tests/waivers.md</code>，ch1.03 起为 <code>sw/tests/xfail.md</code>），<code>rv32mi</code> 的 <code>pmpaddr</code>、<code>zicntr</code>、<code>instret_overflow</code> 在该节尚未实现。各节的预期结果见该节正文的「验证结果」表。</p>
+<p><code>make ci</code> 依次运行 lint、单元测试、平台自检、回归、定向测试和裸机程序，并打印汇总。</p>
+<h2 id="vivado-与开发板"><a class="anchor" href="#vivado-与开发板">#</a>Vivado 与开发板</h2>
+<p>Vivado 不在镜像内，时序检查和上板相关的命令需要本机安装 Vivado 2025.2.1。开发板为正点原子达芬奇 Pro（XC7A100T），ch2.06 起用到。</p>
+<p>板级综合、实现和下载的脚本在 <code>hw/fpga/scripts/</code> 下，Vivado 调用路径、Windows 构建目录和开发板串口写在脚本开头的变量里，与本机不同时修改。整台机器同一时刻只允许一个 Vivado，脚本启动前会检查。</p>
+<h2 id="参考"><a class="anchor" href="#参考">#</a>参考</h2>
+<ul>
+<li><code>README.md</code>：仓库结构、仿真平台与全部 make 目标</li>
+<li><code>docs/environment.md</code>：工具版本与 <code>./dev.sh</code> 的用法</li>
+<li><code>docker/Dockerfile</code>：镜像构建脚本</li>
+<li><code>THIRD_PARTY.md</code>：第三方代码的来源与许可证</li>
+</ul>
+
+      </article>
+      <nav class="pager"><span></span><a class="next" href="ch1.00.html"><small>下一节 →</small><strong>1.0 CPU微架构基础</strong></a></nav>
+    </main>
+    <aside class="toc" aria-label="本页内容">
+      <div class="toc-h">本页内容</div>
+      <ul><li class="d2"><a href="#前置条件">前置条件</a></li><li class="d2"><a href="#获取代码">获取代码</a></li><li class="d2"><a href="#构建镜像">构建镜像</a></li><li class="d2"><a href="#运行与验证">运行与验证</a></li><li class="d2"><a href="#vivado-与开发板">Vivado 与开发板</a></li><li class="d2"><a href="#参考">参考</a></li></ul>
+      <div class="toc-note">每节对应一个 Git 标签，<br>checkout 后即可复现本页输出。</div>
+    </aside>
+  </div>
+</div>
+
+<footer class="footer"><span>QIMING · 开源 RISC-V SoC 教程</span><span><a href="../index.html">项目首页</a> · Apache-2.0</span></footer>
+
+<script>
+// 实验台：卡片可展开到全屏；正文里的实验链接在当前页弹出全屏实验台，载入对应的实验。
+// Esc 或"收起"回到原来的阅读位置。实验台在 iframe 里按 Esc 时，会通过 postMessage 通知这里。
+(() => {
+  let cur = null;
+  const lock = on => { document.documentElement.classList.toggle('lab-lock', on); };
+  const collapse = () => {
+    if (!cur) return;
+    if (cur.classList.contains('lab-pop')) { ro && ro.unobserve(cur.querySelector('.lab-view')); cur.remove(); }
+    else { cur.classList.remove('lab-full'); cur.querySelector('.lab-exp').textContent = '展开'; fit(cur.querySelector('.lab-view')); }
+    cur = null; lock(false);
+  };
+  const expand = card => {
+    collapse();
+    card.classList.add('lab-full'); card.querySelector('.lab-exp').textContent = '收起';
+    cur = card; lock(true); fit(card.querySelector('.lab-view'));
+  };
+  // 缩放比只看外层尺寸，不依赖 iframe 里的内容。设计宽是 CSS 变量 --lab-w。
+  // 未展开：--lab-s = 卡片宽 / 设计宽；全屏：--lab-fs = min(1, 视口宽 / 设计宽)，窄屏也保持三栏
+  const fit = view => {
+    const card = view.closest('.lab-card');
+    const w = parseFloat(getComputedStyle(card).getPropertyValue('--lab-w')) || 1280;
+    if (!view.clientWidth) return;
+    if (card.classList.contains('lab-full')) card.style.setProperty('--lab-fs', Math.min(1, view.clientWidth / w).toFixed(4));
+    else card.style.setProperty('--lab-s', (view.clientWidth / w).toFixed(4));
+  };
+  const ro = 'ResizeObserver' in window ? new ResizeObserver(es => es.forEach(e => fit(e.target))) : null;
+  document.querySelectorAll('.lab-card .lab-view').forEach(v => { fit(v); ro && ro.observe(v); });
+  document.querySelectorAll('.lab-card .lab-exp').forEach(b => b.addEventListener('click', () => {
+    const card = b.closest('.lab-card');
+    card === cur ? collapse() : expand(card);
+  }));
+  document.querySelectorAll('.prose a[href^="../lab/"]:not(.lab-acts a)').forEach(a => {
+    a.classList.add('lab-link');
+    a.addEventListener('click', e => {
+      if (e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;   // 想开新标签页的照旧
+      e.preventDefault();
+      const href = a.getAttribute('href');
+      const src = href + (href.includes('?') ? '&' : '?') + 'embed=1';
+      const card = document.createElement('div');
+      card.className = 'lab-card lab-pop';
+      card.innerHTML = '<div class="lab-bar"><span class="lab-title"></span><span class="lab-acts">'
+        + '<button class="lab-exp" type="button">收起</button><a target="_blank" rel="noreferrer">新窗口 ↗</a></span></div><div class="lab-view"><iframe></iframe></div>';
+      card.querySelector('.lab-title').textContent = '实验：' + a.textContent.trim();
+      card.querySelector('.lab-acts a').href = href;
+      card.querySelector('.lab-exp').addEventListener('click', collapse);
+      card.querySelector('iframe').src = src;
+      document.body.append(card);
+      ro && ro.observe(card.querySelector('.lab-view'));
+      expand(card);
+    });
+  });
+  addEventListener('keydown', e => { if (e.key === 'Escape') collapse(); });
+  addEventListener('message', e => { if (e.data === 'qm-lab-close') collapse(); });
+})();
+(() => {
+  document.querySelectorAll('figure.code').forEach(fig => {
+    const toggle = fig.querySelector('.code-toggle');
+    if (toggle) toggle.addEventListener('click', () => {
+      const collapsed = fig.classList.toggle('collapsed');
+      toggle.setAttribute('aria-expanded', String(!collapsed));
+      toggle.setAttribute('aria-label', collapsed ? '展开代码' : '折叠代码');
+      toggle.title = collapsed ? '展开代码' : '折叠代码';
+    });
+    const copy = fig.querySelector('.copy');
+    if (copy) copy.addEventListener('click', () => {
+      const text = fig.querySelector('code').innerText.replace(/^\$ /gm, '');
+      let timer = 0;
+      const done = () => {
+        copy.classList.add('copied');
+        copy.textContent = '已复制';
+        copy.setAttribute('aria-label', '已复制');
+        copy.title = '已复制';
+        clearTimeout(timer);
+        timer = setTimeout(() => {
+          copy.classList.remove('copied');
+          copy.textContent = '复制';
+          copy.setAttribute('aria-label', '复制代码');
+          copy.title = '复制代码';
+        }, 1200);
+      };
+      if (navigator.clipboard) navigator.clipboard.writeText(text).then(done, () => {});
+    });
+  });
+})();
+// 滚动高亮：右栏目录和浮动面板里指向同一小节的条目一起亮起
+const links = [...document.querySelectorAll('.toc a')];
+const map = new Map(), all = [];
+const track = a => { const k = decodeURIComponent(a.getAttribute('href').slice(1)); all.push(a); if (!map.has(k)) map.set(k, []); map.get(k).push(a); };
+links.forEach(track);
+let onMark = null;
+const mark = id => { all.forEach(a => a.classList.remove('on')); (map.get(id) || []).forEach(a => a.classList.add('on')); if (onMark) onMark(id); };
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) mark(e.target.id); }), { rootMargin: '-80px 0px -70% 0px' });
+document.querySelectorAll('.prose h2[id], .prose h3[id], .prose h4[id]').forEach(h => io.observe(h));
+document.getElementById('themeBtn').addEventListener('click', () => {
+  const d = document.documentElement, dark = d.dataset.theme !== 'dark';
+  if (dark) d.dataset.theme = 'dark'; else delete d.dataset.theme;
+  try { localStorage.setItem('qm-theme', dark ? 'dark' : 'light'); } catch (e) {}
+});
+// 左栏章节分组：展开/收起状态记在浏览器里；当前章节总是展开
+(() => {
+  let st = {}; try { st = JSON.parse(localStorage.getItem('qm-nav') || '{}'); } catch (e) {}
+  document.querySelectorAll('.nav-group').forEach(d => {
+    const g = d.dataset.g, cur = !!d.querySelector('a.active');
+    if (!cur && g in st) d.open = st[g];
+    d.addEventListener('toggle', () => { st[g] = d.open; try { localStorage.setItem('qm-nav', JSON.stringify(st)); } catch (e) {} });
+  });
+})();
+// 左栏本页标题树：点箭头展开或收起；滚动时高亮当前小节，并自动展开它所在的上层标题
+(() => {
+  const tree = document.querySelector('.ptree'); if (!tree) return;
+  tree.querySelectorAll('.ptog:not(.none)').forEach(b => b.addEventListener('click', e => { e.preventDefault(); b.closest('li').classList.toggle('open'); }));
+  const links = [...tree.querySelectorAll('a[data-h]')];
+  const byId = new Map(links.map(a => [a.dataset.h, a]));
+  const mark = id => {
+    const a = byId.get(id); if (!a) return;
+    links.forEach(x => x.classList.toggle('on', x === a));
+    for (let li = a.closest('li'); li; li = li.parentElement.closest('li')) {
+      if (li.classList.contains('has')) li.classList.add('open');
+    }
+  };
+  const hs = [...document.querySelectorAll('.prose h2[id], .prose h3[id], .prose h4[id]')];
+  const io2 = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) mark(e.target.id); }), { rootMargin: '-80px 0px -70% 0px' });
+  hs.forEach(h => io2.observe(h));
+})();
+// 目录栏开关：宽屏收起/展开整栏并记住状态；窄屏作为抽屉弹出
+(() => {
+  const btn = document.getElementById('menuBtn'), side = document.getElementById('sidebar');
+  const narrow = () => matchMedia('(max-width:900px)').matches;
+  try { if (localStorage.getItem('qm-side') === 'off') document.body.classList.add('side-off'); } catch (e) {}
+  const label = () => {
+    const shown = narrow() ? side.classList.contains('open') : !document.body.classList.contains('side-off');
+    const t = shown ? '收起目录' : '展开目录';
+    btn.title = t; btn.setAttribute('aria-label', t);
+  };
+  btn.addEventListener('click', () => {
+    if (narrow()) {
+      document.body.classList.toggle('drawer-open', side.classList.toggle('open'));
+    } else {
+      const off = document.body.classList.toggle('side-off');
+      try { localStorage.setItem('qm-side', off ? 'off' : 'on'); } catch (e) {}
+    }
+    label();
+  });
+  // 窄屏抽屉打开时：点抽屉外面或按 Esc 收起
+  document.addEventListener('click', e => {
+    if (!narrow() || !side.classList.contains('open')) return;
+    if (side.contains(e.target) || btn.contains(e.target)) return;
+    side.classList.remove('open');
+    document.body.classList.remove('drawer-open');
+    label();
+  });
+  addEventListener('keydown', e => {
+    if (e.key === 'Escape' && narrow() && side.classList.contains('open')) {
+      side.classList.remove('open');
+      document.body.classList.remove('drawer-open');
+      label();
+    }
+  });
+  addEventListener('resize', label);
+  label();
+})();
+// 层次（本页大纲）：按钮放在左上角目录开关旁边，只在左栏收起时出现；点开后占住左侧一栏并一直显示，
+// 展开目录树时收起。列表从右栏 .toc 克隆，接上同一套滚动高亮
+(() => {
+  const src = document.querySelector('.toc ul');
+  const menuBtn = document.getElementById('menuBtn');
+  if (!src || !src.querySelector('a') || !menuBtn) return;
+  const btn = document.createElement('button');
+  btn.type = 'button'; btn.id = 'outlineBtn'; btn.className = 'outline-fab';
+  btn.title = '本页内容'; btn.setAttribute('aria-label', '本页内容'); btn.setAttribute('aria-expanded', 'false'); btn.setAttribute('aria-controls', 'outlinePanel');
+  btn.innerHTML = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><circle cx="3" cy="4" r=".9" fill="currentColor" stroke="none"/><line x1="5.5" y1="4" x2="13.5" y2="4"/><circle cx="5" cy="8" r=".9" fill="currentColor" stroke="none"/><line x1="7.5" y1="8" x2="13.5" y2="8"/><circle cx="7" cy="12" r=".9" fill="currentColor" stroke="none"/><line x1="9.5" y1="12" x2="13.5" y2="12"/></svg>';
+  const panel = document.createElement('nav');
+  panel.id = 'outlinePanel'; panel.className = 'outline-panel'; panel.hidden = true; panel.setAttribute('aria-label', '本页内容');
+  const head = document.createElement('div'); head.className = 'outline-h'; head.textContent = '本页内容';
+  panel.append(head, src.cloneNode(true));
+  menuBtn.after(btn);
+  document.body.append(panel);
+  const links = [...panel.querySelectorAll('a')];
+  links.forEach(track);
+  // 让当前小节的条目留在面板可见范围内（只滚动面板，不动页面）
+  const reveal = () => {
+    const on = panel.querySelector('a.on'); if (!on) return;
+    const top = on.offsetTop, bot = top + on.offsetHeight;
+    if (top < panel.scrollTop + 4) panel.scrollTop = Math.max(0, top - 4);
+    else if (bot > panel.scrollTop + panel.clientHeight - 4) panel.scrollTop = bot - panel.clientHeight + 4;
+  };
+  const set = open => {
+    panel.hidden = !open;
+    document.body.classList.toggle('outline-open', open);
+    btn.classList.toggle('on', open); btn.setAttribute('aria-expanded', String(open));
+    if (!open) return;
+    const cur = document.querySelector('.toc a.on');
+    if (cur) { const h = cur.getAttribute('href'); links.forEach(a => a.classList.toggle('on', a.getAttribute('href') === h)); }
+    else if (!panel.querySelector('a.on')) links[0].classList.add('on'); // 还没滚到任何小节：先亮第一项
+    reveal();
+  };
+  onMark = () => { if (!panel.hidden) reveal(); };
+  // 按钮常显：点一下，左边就是本页大纲。目录树开着时先收起目录树再显示大纲；再点一次收起大纲。
+  btn.addEventListener('click', () => {
+    if (!panel.hidden) { set(false); return; }
+    const side = document.getElementById('sidebar');
+    const drawerOpen = matchMedia('(max-width:900px)').matches && side.classList.contains('open');
+    if (drawerOpen || !document.body.classList.contains('side-off')) menuBtn.click();
+    set(true);
+  });
+  // 展开目录树时收起层次面板；点面板里的条目只跳转，不收起
+  menuBtn.addEventListener('click', () => set(false));
+})();
+// 阅读进度条：页面顶部一条细线，按滚动进度变长
+(() => {
+  const bar = document.createElement('div'); bar.className = 'progress'; bar.setAttribute('aria-hidden', 'true');
+  document.body.append(bar);
+  const upd = () => {
+    const max = document.documentElement.scrollHeight - innerHeight;
+    bar.style.width = (max > 0 ? Math.min(1, Math.max(0, scrollY / max)) : 0) * 100 + '%';
+  };
+  addEventListener('scroll', upd, { passive: true });
+  addEventListener('resize', upd);
+  upd();
+})();
+</script>
+</body>
+</html>

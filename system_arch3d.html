@@ -1757,7 +1757,7 @@ const COLOR={gold:'255,181,71',ref:'160,122,230',ext:'111,143,181'};
 
 /* ---------- 数据：与 index.html 一致（平面坐标 1600x1000） ---------- */
 const M={
- cpu:{x:60,y:60,w:860,h:340,L:5,tex:'cpu',tag:'',name:'CPU',br:'RV32IMA · 双发射 · Sv32'},
+ cpu:{x:60,y:60,w:860,h:340,L:5,tex:'cpu',tag:'',name:'CPU',br:'RV32IMA · 7 级双发射 · Sv32'},
  gpu:{x:980,y:60,w:560,h:340,L:5,tex:'gpu',ref:1,tag:'',name:'Tiny-GPU',br:'SIMT · 2 × 4 线程 · 参考 tiny-gpu'},
  bus:{x:60,y:440,w:1480,h:200,L:3,tex:'bus',bus:1,nf:'38px',tag:'',name:'互联'},
  mem:{x:60,y:680,w:700,h:270,L:5,tex:'mem',nf:'44px',tag:'',name:'存储与启动',br:'BootROM → DDR3 → Linux',
@@ -1768,7 +1768,7 @@ const M={
 const MP={cpu:{d:'M490 400 V505 H700'},gpu:{d:'M1260 400 V505 H1000'}};
 const SP={rom:{sx:720,d:'V572 H240 V680'},sram:{sx:740,d:'V580 H340 V680'},ddr:{sx:800,d:'V612 H520 V680'},apb:{sx:900,d:'V612 H1330 V680'}};
 const route=(m,s)=>`${MP[m].d} H${SP[s].sx} V560 ${SP[s].d}`;
-const BOX=[['crossbar',700,470,300,90,'2 主 × 4 从 · 轮转仲裁'],['CDC',440,596,160,32],['axi2apb',1050,596,160,32],['apb_mux',1250,596,160,32]];
+const BOX=[['crossbar',700,470,300,90,'2 主 × 4 从 · 轮转 · OT=4'],['CDC',520,489,130,32],['axi2apb',1050,596,160,32],['apb_mux',1250,596,160,32]];
 function poly(d){const t=d.trim().split(/\s+/);let x=0,y=0;const p=[];
  for(let i=0;i<t.length;i++){const c=t[i][0],v=t[i].slice(1);
   if(c==='M'){x=+v;y=+t[++i]}else if(c==='H')x=+v;else if(c==='V')y=+v;p.push([x,y])}
@@ -1782,16 +1782,16 @@ const ENTER_ORDER=['cpu','gpu','bus','mem','periph'];
 const ORDER=['cpu','bus','gpu','mem','periph'];
 /* 模块名与配色：顶栏按钮用 */
 const META={
- cpu:{name:'CPU',eye:'MASTER 0 · CH1',chapter:'ch1 · CPU',desc:'五级流水线，顺序双发射。BTB/BHT/RAS 分支预测，两路 ALU 加前递网络；MMU 与 L1 Cache 在核内，BIU 汇成一个 AXI4 主口。',
-  specs:[['流水线','5 级顺序双发射'],['分支预测','BTB 16 · BHT · RAS'],['MMU/Cache','Sv32 · I 16KB / D 8KB'],['CoreMark/MHz','3.521 · RTL 仿真']]},
- bus:{name:'互联',eye:'INTERCONNECT · CH2',chapter:'ch2 · SoC',desc:'交叉开关连起主设备 CPU、GPU 和四个从口。DDR 一侧跨到 100MHz，外设一侧降到 APB。',
-  specs:[['拓扑','2 主 × 4 从'],['位宽','AXI4 64 位'],['仲裁','轮转'],['地址表','memmap.yaml 生成']]},
+ cpu:{name:'CPU',eye:'MASTER 0 · CH1',chapter:'ch1 · CPU',desc:'七级流水线，顺序双发射（IF1/IF2/取指队列/ID/EX/MEM1/MEM2/WB）。BTB/BHT/RAS 分支预测，两路 ALU 加前递网络；MMU 与 L1 Cache 在核内，BIU 汇成一个 AXI4 主口。',
+  specs:[['流水线','7 级顺序双发射'],['分支预测','BTB 64 项 2 路 · BHT 256 · RAS'],['MMU/Cache','Sv32 · I 16KB / D 8KB'],['CoreMark/MHz','3.314 · 板上 100MHz']]},
+ bus:{name:'互联',eye:'INTERCONNECT · CH2',chapter:'ch2 · SoC',desc:'CPU 独立 100MHz 时钟域经 axi_cdc 接入 axi_xbar M0，交叉开关连起 CPU、GPU 与四个从口；SoC/xbar/APB/DDR 同在 ui_clk 100MHz 域。',
+  specs:[['拓扑','2 主 × 4 从'],['位宽','AXI4 64 位'],['仲裁','轮转 · OT=4'],['地址表','memmap.yaml 生成']]},
  gpu:{name:'Tiny-GPU',ref:true,eye:'MASTER 2 · CH5 · 参考 tiny-gpu',chapter:'ch5 · GPU',desc:'基于 tiny-gpu 改造的 SIMT 加速器。四线程共用一条指令，访存合并成突发直达 DDR。',
   specs:[['结构','2 core × 4 线程'],['IMEM','512 字'],['驱动','/dev/tinygpu'],['64×64 矩阵乘','比 CPU 快 3.06×']]},
  mem:{name:'存储与启动',eye:'SLAVE 0-2 · CH3',chapter:'ch3 · 启动链',desc:'从 0x1000 的第一条指令到 Linux 提示符。BootROM 校准 DDR、搬运镜像，再交给 OpenSBI。',
-  specs:[['BootROM','16KB @ 0x0000_1000'],['SRAM','64KB @ 0x0800_0000'],['DDR3','512MB @ 0x8000_0000'],['搬镜像','9.5MB · 1.93 s']]},
+  specs:[['BootROM','16KB @ 0x0000_1000'],['SRAM','64KB @ 0x0800_0000'],['DDR3','512MB @ 0x8000_0000'],['搬镜像','10.5MB · QFM2']]},
  periph:{name:'外设',eye:'SLAVE 3 · APB · CH2',chapter:'ch2 · SoC',desc:'七个外设，寄存器按上游规范实现。Linux 不改一行驱动，开机即识别。',
-  specs:[['定时器','CLINT · 10MHz'],['中断','PLIC · 31 源 · M/S'],['串口','16550 · 115200'],['Flash','QSPI 0x6B 四线读']]}
+  specs:[['定时器','CLINT · 100MHz'],['中断','PLIC · 31 源 · M/S'],['串口','16550 · 115200'],['Flash','QSPI 0x6B 四线读 · 25MHz']]}
 };
 
 /* ---------- WebGL ---------- */
@@ -1865,14 +1865,14 @@ function texLines(g,b){const {w,h}=b;const hl=(st,a)=>{g.fillStyle=`rgba(${b.c},
 function detail(g,b){const c=b.c;g.save();g.lineWidth=1.2;g.textAlign='center';g.textBaseline='middle';
  const box=(x,y,w,h,a,t,fs)=>{g.beginPath();g.roundRect(x,y,w,h,5);g.fillStyle=`rgba(${c},.035)`;g.fill();g.strokeStyle=`rgba(${c},${a})`;g.stroke();
   if(t){g.font=`${fs||14}px ${MONO}`;g.fillStyle='rgba(236,230,216,.42)';g.fillText(t,x+w/2,y+h/2+1)}};
- if(b.tex==='cpu'){/* 五级流水分区 + I$/D$ + 双发射两路 */
-  const X0=30,X1=830,Y0=160,Y1=316,st=['IF','ID','EX','MEM','WB'],zw=(X1-X0)/5;
+ if(b.tex==='cpu'){/* 7 级流水分区 + I$/D$ + 双发射两路 */
+  const X0=30,X1=830,Y0=160,Y1=316,st=['IF1','IF2','ID','EX','MEM1','MEM2','WB'],zw=(X1-X0)/7;
   g.strokeStyle=`rgba(${c},.20)`;g.beginPath();g.roundRect(X0,Y0,X1-X0,Y1-Y0,6);g.stroke();
-  g.setLineDash([4,5]);g.beginPath();for(let i=1;i<5;i++){g.moveTo(X0+zw*i,Y0+8);g.lineTo(X0+zw*i,Y1-8)}g.stroke();g.setLineDash([]);
-  st.forEach((t,i)=>{g.font=`15px ${MONO}`;g.fillStyle=`rgba(${c},.55)`;g.fillText(t,X0+zw*i+zw/2,Y0+20)});
-  for(let k=0;k<2;k++)for(let i=1;i<4;i++)box(X0+zw*i+22,Y0+44+k*30,zw-44,20,.18);
-  box(X0+18,Y0+92,zw-36,44,.32,'I$ 16KB');box(X0+zw*3+18,Y0+92,zw-36,44,.32,'D$ 8KB');
-  box(X0+zw+18,Y0+108,zw-36,28,.2,'GPR',13);box(X0+zw*2+18,Y0+108,zw-36,28,.2,'ALU×2',13);box(X0+zw*4+18,Y0+108,zw-36,28,.2,'BIU',13)}
+  g.setLineDash([4,5]);g.beginPath();for(let i=1;i<7;i++){g.moveTo(X0+zw*i,Y0+8);g.lineTo(X0+zw*i,Y1-8)}g.stroke();g.setLineDash([]);
+  st.forEach((t,i)=>{g.font=`14px ${MONO}`;g.fillStyle=`rgba(${c},.55)`;g.fillText(t,X0+zw*i+zw/2,Y0+20)});
+  for(let k=0;k<2;k++)for(let i=2;i<6;i++)box(X0+zw*i+14,Y0+44+k*30,zw-28,20,.18);
+  box(X0+12,Y0+92,zw*2-24,44,.32,'I$ 16KB');box(X0+zw*4+12,Y0+92,zw*2-24,44,.32,'D$ 8KB');
+  box(X0+zw*2+12,Y0+108,zw-24,28,.2,'GPR',12);box(X0+zw*3+12,Y0+108,zw-24,28,.2,'ALU×2',12);box(X0+zw*6+12,Y0+108,zw-24,28,.2,'BIU',12)}
  else if(b.tex==='gpu'){/* 2 core × 4 线程 */
   for(let k=0;k<2;k++){const x=30+k*255,y=150,w=235,h=160;
    g.beginPath();g.roundRect(x,y,w,h,6);g.fillStyle='rgba(10,9,14,.6)';g.fill();g.strokeStyle=`rgba(${c},.28)`;g.stroke();
@@ -2193,12 +2193,12 @@ var a=document.createElement('script');a.type='module';a.textContent=document.ge
   eye: 'MASTER · CH1',
   ref: false,
   chapter: 'ch1 · CPU',
-  desc: '五级流水线，顺序双发射。BTB/BHT/RAS 分支预测，两路 ALU 加前递网络；MMU 与 L1 Cache 在核内，BIU 汇成一个 AXI4 主口。',
+  desc: '七级流水线，顺序双发射（IF1→IF2→取指队列→ID→EX→MEM1→MEM2→WB，乘法 2 级）。BTB 64 项 2 路 / BHT 256 项 / RAS；VIPT I/D Cache + ITLB/DTLB 8 项，BIU 汇成 AXI4 64 位主口。',
   specs: [
-    ['流水线', '5 级顺序双发射'],
-    ['分支预测', 'BTB 16 · BHT · RAS'],
-    ['MMU/Cache', 'Sv32 · I 16KB / D 8KB'],
-    ['CoreMark/MHz', '3.521 · RTL 仿真']
+    ['流水线', '7 级顺序双发射 · 乘法 2 级'],
+    ['分支预测', 'BTB 64 项 2 路 · BHT 256 · RAS'],
+    ['MMU/Cache', 'Sv32 · VIPT I 16KB / D 8KB'],
+    ['CoreMark/MHz', '3.314 · 板上 100MHz（仿真 3.312）']
   ],
 
   mount(root, api) {
@@ -2256,6 +2256,52 @@ var a=document.createElement('script');a.type='module';a.textContent=document.ge
     snapCss.textContent = '.qm-snap, .qm-snap * { transition: none !important; }';
     root.appendChild(snapCss);
 
+    // ---------- 弹性画幅 ----------
+    // 设计画幅 1316×822；容器比 1.6 更宽时，把多出来的宽度按权重分给这些只有走线 / 空白的竖向空隙带，
+    // 方块与文字尺寸不变，只是间距变松；容器不比设计宽时保持原样。
+    const W0 = 1316, H0 = 822, WMAX = 2240;
+    const FLEX = [
+      [0, 18, .4],       // 左边界留白（DDR 程序段表之外）
+      [268, 286, 1.2],   // DDR 程序段表 → 流水线左缘
+      [293, 338, .8],    // 流水线左侧回送线走廊（BPU / redirect 折返线到 PCsrc 之间）
+      [776, 786, 1],     // 前递选择器输出 → ALU/BRU/MDU 列
+      [1101, 1112, 1],   // D-Cache/CSR 右缘 → MEM2/WB 流水线寄存器
+      [1296, 1316, .4]   // 右边界留白
+    ];
+    let VW = W0, FX = x => x;
+    function layout() {
+      const r = root.getBoundingClientRect();
+      const asp = r.height > 0 ? r.width / r.height : W0 / H0;
+      VW = Math.round(Math.min(WMAX, Math.max(W0, H0 * asp)));
+      const extra = VW - W0;
+      if (extra <= 0) { FX = x => x; return; }
+      const sum = FLEX.reduce((a, b) => a + b[2], 0);
+      let acc = 0;
+      const seg = FLEX.map(([a, b, w]) => { const s = { a, b, e: extra * w / sum, base: acc }; acc += s.e; return s; });
+      FX = x => {
+        let off = 0;
+        for (const s of seg) { if (x <= s.a) break; off = s.base + s.e * Math.min(1, (x - s.a) / (s.b - s.a)); }
+        return x + off;
+      };
+    }
+    // 主图组 translate(286,86)：组内坐标先加 286 走根坐标系的 FX，再减回 FX(286)
+    const TOPX = 286;
+    const FXL = x => FX(x + TOPX) - FX(TOPX);
+    // 路径 d 逐点换 x：M / L 每对改第一个数，H 改唯一数；V 与相对指令（l/h/v 等小装饰）原样保留
+    function mapD(d, fx) {
+      const toks = d.match(/[A-Za-z]|-?(?:\d+\.?\d*|\.\d+)/g) || [];
+      const out = [];
+      let i = 0, cmd = '';
+      while (i < toks.length) {
+        const tk = toks[i];
+        if (/^[A-Za-z]$/.test(tk)) { cmd = tk; out.push(tk); i++; continue; }
+        if (cmd === 'H') { out.push(+fx(+toks[i++]).toFixed(2)); continue; }
+        if (cmd === 'M' || cmd === 'L') { out.push(+fx(+toks[i++]).toFixed(2)); out.push(toks[i++]); continue; }
+        out.push(toks[i++]);
+      }
+      return out.join(' ');
+    }
+
     const svg = el('svg', { viewBox: '0 0 1316 822', width: '100%', height: '100%',
       preserveAspectRatio: 'xMidYMid meet' });
     svg.style.display = 'block';
@@ -2263,18 +2309,58 @@ var a=document.createElement('script');a.type='module';a.textContent=document.ge
     root.appendChild(svg);
     const defs = el('defs', {}, svg);
     // 图标题与技术说明
-    txt(svg, 24, 36, 'CPU\u00a0\u00a0五级流水线', { 'font-size': 14, 'font-weight': 600 });
-    txt(svg, 1292, 36, '5 级顺序双发射，issue 做配对检查；两路 ALU，MEM→EX、WB→EX 前递；' +
-      'BTB/BHT/RAS 分支预测；I/D Cache 经 BIU 汇成 AXI4 64 位主口。',
+    txt(svg, 24, 36, 'CPU\u00a0\u00a0七级流水线', { 'font-size': 14, 'font-weight': 600 });
+    txt(svg, 1292, 36, '7 级顺序双发射：IF1→IF2→取指队列→ID→EX→MEM1→MEM2→WB（乘法 2 级）；' +
+      'BTB 64×2/BHT 256/RAS；VIPT I/D Cache + 8 项 TLB 经 BIU 汇成 AXI4 64 位主口。',
       { 'font-size': 12, fill: SUB, 'text-anchor': 'end' });
     const top = el('g', { transform: 'translate(286,86)' }, svg);
     const baseL = el('g', {}, top);
     const wireL = el('g', {}, top);
     const lblL = el('g', {}, top);
     const boxL = el('g', {}, top);
-    const dotL = el('g', {}, top);
-    const capL = el('g', {}, top);
-    const noteL = el('g', {}, top);
+    const dotL = el('g', { 'data-local': '' }, top);
+    const capL = el('g', { 'data-local': '' }, top);
+    const noteL = el('g', { 'data-local': '' }, top);
+
+    // 静态元素统一换到拉伸后的坐标：rect 改 x 与 width，文字只挪锚点，path / 点列逐点换 x。
+    // 设计值缓存在元素上，重复调用（窗口缩放）不会叠加映射；dotL / capL / noteL 由动画按 FX 现算。
+    function stretch() {
+      top.setAttribute('transform', `translate(${+FX(TOPX).toFixed(2)},86)`);
+      const num = (e, k, at) => { if (e[k] === undefined) e[k] = +e.getAttribute(at) || 0; return e[k]; };
+      const walk = (e, fx) => {
+        if (e.hasAttribute && e.hasAttribute('data-local')) return;
+        const t = e.tagName;
+        if (t === 'rect') {
+          if (e.hasAttribute('x') || e.hasAttribute('width')) {
+            const x = num(e, '__fx', 'x'), w = num(e, '__fw', 'width');
+            e.setAttribute('x', +fx(x).toFixed(2));
+            if (e.hasAttribute('width')) e.setAttribute('width', Math.max(0, +(fx(x + w) - fx(x)).toFixed(2)));
+          }
+        } else if (t === 'text') {
+          if (e.hasAttribute('x')) e.setAttribute('x', +fx(num(e, '__fx', 'x')).toFixed(2));
+          if (e.__rot) e.setAttribute('transform', `rotate(-90 ${+fx(e.__rot[0]).toFixed(2)} ${e.__rot[1]})`);
+        } else if (t === 'line') {
+          if (e.hasAttribute('x1')) e.setAttribute('x1', +fx(num(e, '__fx1', 'x1')).toFixed(2));
+          if (e.hasAttribute('x2')) e.setAttribute('x2', +fx(num(e, '__fx2', 'x2')).toFixed(2));
+        } else if (t === 'circle') {
+          if (e.hasAttribute('cx')) e.setAttribute('cx', +fx(num(e, '__fcx', 'cx')).toFixed(2));
+        } else if (t === 'polyline' || t === 'polygon') {
+          const p = e.getAttribute('points');
+          if (p) e.setAttribute('points', p.trim().split(/\s+/).map(q => {
+            const [x, y] = q.split(','); return +fx(+x).toFixed(2) + ',' + y;
+          }).join(' '));
+        } else if (t === 'path') {
+          if (e.__fd === undefined) e.__fd = e.getAttribute('d');
+          if (e.__fd) e.setAttribute('d', mapD(e.__fd, fx));
+        }
+        for (const c of e.children) walk(c, fx);
+      };
+      for (const c of svg.children) {
+        if (c === defs || c === top) continue;
+        walk(c, FX);
+      }
+      for (const c of top.children) walk(c, FXL);
+    }
 
     // 箭头：常态 / 活动 / 控制
     const uid = 'qmc' + Math.random().toString(36).slice(2, 7);
@@ -2301,7 +2387,7 @@ var a=document.createElement('script');a.type='module';a.textContent=document.ge
       (labels || []).forEach(([x, y, s, a, rot]) => {
         const t = txt(lblL, x, y, s, { 'font-size': 11, fill: ctrl ? CTL : SIG,
           'font-family': MONO, 'text-anchor': a || 'start' });
-        if (rot) t.setAttribute('transform', `rotate(-90 ${x} ${y})`);
+        if (rot) { t.__rot = [x, y]; t.setAttribute('transform', `rotate(-90 ${x} ${y})`); }
       });
     };
     let curG = null;
@@ -2351,16 +2437,16 @@ var a=document.createElement('script');a.type='module';a.textContent=document.ge
         'text-anchor': 'end', 'font-family': MONO }));
     };
 
-    // 级名：中性小号文字
-    const COLS = [['IF', 'IF 取指', 100], ['ID', 'ID 译码', 288], ['EX', 'EX 执行', 510],
-      ['MEM', 'MEM 访存', 735], ['WB', 'WB 写回', 915]];
+    // 级名：中性小号文字（7 级：IF1 · IF2 → 取指队列 → ID → EX → MEM1 · MEM2 → WB）
+    const COLS = [['IF1', 'IF1 取指', 60], ['IF2', 'IF2 取指', 146], ['ID', 'ID 译码', 288],
+      ['EX', 'EX 执行', 510], ['MEM1', 'MEM1 访存', 690], ['MEM2', 'MEM2 访存', 782], ['WB', 'WB 写回', 915]];
     COLS.forEach(([k, s, x]) => txt(baseL, x, 22, s, { 'text-anchor': 'middle', 'font-size': 13,
       'font-weight': 600 }));
     el('line', { x1: 20, y1: 32, x2: 980, y2: 32, stroke: 'rgba(255,236,210,.12)', 'stroke-width': 1 }, baseL);
 
     // 流水线寄存器：竖向细条，流水级只靠它和级名区分
     const BX = [196, 380, 640, 830];
-    const BNAME = ['IF/ID', 'ID/EX', 'EX/MEM', 'MEM/WB'];
+    const BNAME = ['取指队列', 'ID/EX', 'EX/MEM1', 'MEM2/WB'];
     const BT = 104, BB = 470;
     const stallT = [];
     BX.forEach((x, i) => {
@@ -2390,11 +2476,12 @@ var a=document.createElement('script');a.type='module';a.textContent=document.ge
     frame(gIC, 64, 232, 116, 82, CA, 'I-Cache', '16KB');
     cell(gIC, 72, 256, 48, 20, CA, 'ITLB');
     txt(gIC, 128, 270, '8 项', { 'font-size': 11, fill: SUB });
-    txt(gIC, 72, 302, '4 路 · 2 拍流水', { 'font-size': 11, fill: SUB });
+    txt(gIC, 72, 302, '4 路 · VIPT(IF1/2)', { 'font-size': 11, fill: SUB });
     wire('w_pc_ic', 'M150 174 V232', 'IF', false, [[154, 222, 'PC']]);
     wire('w_ic_bar', 'M180 282 H193', 'IF', false, []);
     const gBP = group('bpu');
-    frame(gBP, 64, 340, 116, 74, DP, 'BPU', '16 项');
+    frame(gBP, 64, 340, 116, 74, DP, 'BPU', '64×2·256');
+    txt(gBP, 72, 375, 'IF1读 · IF2生效', { 'font-size': 10.5, fill: SUB });
     cell(gBP, 72, 384, 32, 20, DP, 'BTB');
     cell(gBP, 106, 384, 32, 20, DP, 'BHT');
     cell(gBP, 140, 384, 32, 20, DP, 'RAS');
@@ -2405,7 +2492,7 @@ var a=document.createElement('script');a.type='module';a.textContent=document.ge
     frame(gDec, 210, 140, 144, 80, CT, '译码 ×2');
     cell(gDec, 218, 164, 62, 20, CT, 'dec0');
     cell(gDec, 286, 164, 60, 20, CT, 'dec1');
-    txt(gDec, 218, 208, 'issue 配对检查', { 'font-size': 11, fill: CT });
+    txt(gDec, 218, 208, 'issue 配对 · 取指 PMP', { 'font-size': 11, fill: CT });
     wire('w_bar_dec', 'M199 172 H210', 'ID', false, []);
     wire('w_dec_gpr', 'M285 220 V250', 'ID', false, [[290, 239, 'rs1/rs2 ×2']]);
     wire('w_dec_bar', 'M354 192 H377', 'ID', false, [[356, 187, 'ctl']]);
@@ -2423,19 +2510,19 @@ var a=document.createElement('script');a.type='module';a.textContent=document.ge
 
     // ---------- EX ----------
     const gF = group('fwd');
-    mux(gF, 446, 150, 110, 'fwd_sel A', [['GPR', 165], ['EX/MEM', 205], ['MEM/WB', 245]]);
-    mux(gF, 446, 306, 116, 'fwd_sel B', [['GPR', 320], ['Imm', 350], ['EX/MEM', 380], ['MEM/WB', 410]]);
+    mux(gF, 446, 150, 110, 'fwd_sel A', [['GPR', 165], ['EX/MEM1', 205], ['MEM2/WB', 245]]);
+    mux(gF, 446, 306, 116, 'fwd_sel B', [['GPR', 320], ['Imm', 350], ['EX/MEM1', 380], ['MEM2/WB', 410]]);
     wire('w_bar_fwd0', 'M383 165 H446', 'EX', false, [], true);
     wire('w_bar_fwd1', 'M383 320 H446 M383 350 H446', 'EX', false, [], true);
-    // 前递回送线：EX/MEM、MEM/WB 结果送回两个操作数选择器
-    wire('f_exmem', 'M640 470 V488 H394 V205 H446', 'EX', false, [[636, 484, 'EX/MEM 前递', 'end']]);
-    wire('f_memwb', 'M830 470 V500 H388 V245 H446', 'EX', false, [[826, 496, 'MEM/WB 前递', 'end']]);
+    // 前递回送线：EX/MEM1、MEM2/WB 结果送回两个操作数选择器
+    wire('f_exmem', 'M640 470 V488 H394 V205 H446', 'EX', false, [[636, 484, 'EX/MEM1 前递', 'end']]);
+    wire('f_memwb', 'M830 470 V500 H388 V245 H446', 'EX', false, [[826, 496, 'MEM2/WB 前递', 'end']]);
     wire('f_b', 'M394 380 H446 M388 410 H446', 'EX', false, [], true);
     // 选择器输出：A/B 两根操作数总线
     wire('w_busA', 'M458 205 H472 V410', 'EX', false, [[462, 200, 'A']], true);
     wire('w_busB', 'M458 364 H484 V140', 'EX', false, [[474, 360, 'B']], true);
     const UN = [['alu0', 140, 'ALU0', '槽 0', true], ['alu1', 215, 'ALU1', '槽 1', true],
-      ['bru', 290, 'BRU', '分支判定'], ['mdu', 365, 'MDU · AGU', '乘除 · 访存地址']];
+      ['bru', 290, 'BRU', '分支判定'], ['mdu', 365, 'MDU · AGU', '乘 2 级 · 访存地址']];
     const UY = {};
     UN.forEach(([k, y, t, s, isAlu]) => {
       const g = group(k);
@@ -2460,10 +2547,11 @@ var a=document.createElement('script');a.type='module';a.textContent=document.ge
     const gDC = group('dcache');
     frame(gDC, 655, 140, 160, 170, CA, 'D-Cache', '8KB · 2 路');
     cell(gDC, 663, 166, 60, 20, CA, 'DTLB');
-    txt(gDC, 730, 180, '8 项', { 'font-size': 11, fill: SUB });
+    txt(gDC, 730, 180, '8 项 · PMP', { 'font-size': 11, fill: SUB });
     txt(gDC, 663, 210, '写回 · 写分配', { 'font-size': 11, fill: SUB });
     txt(gDC, 663, 228, 'AMO / LR / SC', { 'font-size': 11, fill: SUB });
     txt(gDC, 663, 246, 'PTW 经此读页表', { 'font-size': 11, fill: SUB });
+    txt(gDC, 663, 264, 'VIPT：EX 读 · MEM1 比较标签', { 'font-size': 10.5, fill: SUB });
     wire('w_bar_dc', 'M643 260 H655', 'MEM', false, []);
     wire('w_dc_bar', 'M815 225 H827', 'MEM', false, [[816, 220, 'rd']]);
     wire('w_pass', 'M643 322 H827', 'MEM', false, [[700, 318, 'Result']]);
@@ -2493,13 +2581,13 @@ var a=document.createElement('script');a.type='module';a.textContent=document.ge
     const gXB = group('xbar');
     frame(gXB, 840, 532, 140, 40, BR, '互联 M0', 'S2 DDR');
     const gCDC = group('cdc');
-    // axi_cdc 左右两半：左侧（DDR 一侧）为 ui_clk 100MHz 冷色底
+    // axi_cdc 左右两半：左侧（DDR/SoC 一侧）为 clk_soc 100MHz 冷色底，右侧为 clk_cpu 100MHz
     el('rect', { x: 150, y: 636, width: 70, height: 28, fill: 'rgba(111,160,210,.07)',
       stroke: 'rgba(111,160,210,.35)', 'stroke-width': 1 }, gCDC);
     outline(el('rect', { x: 220, y: 636, width: 70, height: 28, 'stroke-width': 1 }, gCDC), BR);
     txt(gCDC, 220, 630, 'axi_cdc', { 'font-size': 11, fill: BR, 'text-anchor': 'middle', 'font-family': MONO });
     el('line', { x1: 220, y1: 636, x2: 220, y2: 664, stroke: BR, 'stroke-opacity': 0.6, 'stroke-dasharray': '2 2' }, gCDC);
-    mono(gCDC, 220, 680, 'ui_clk 100MHz | clk 50MHz', { 'font-size': 11, fill: SIG, 'text-anchor': 'middle' });
+    mono(gCDC, 220, 680, 'clk_soc 100MHz | clk_cpu 100MHz', { 'font-size': 11, fill: SIG, 'text-anchor': 'middle' });
     wire('w_ddr_xb', 'M-144 556 V650 H150 M290 650 H910 V572', 'BUS', false,
       [[-136, 644, 'S2 · AXI4 64 位'], [300, 644, 'Cache 行填充：DDR 经 axi_cdc、互联回到 BIU']]);
 
@@ -2567,7 +2655,7 @@ var a=document.createElement('script');a.type='module';a.textContent=document.ge
       if (dots.size) raf = requestAnimationFrame(loop);
     };
     const runDot = (d, dur, color, rt) => {
-      const p = el('path', { d, fill: 'none', stroke: 'none' }, dotL);
+      const p = el('path', { d: mapD(d, FXL), fill: 'none', stroke: 'none' }, dotL);
       const g = el('g', {}, dotL);
       el('circle', { r: 7, fill: color, opacity: 0.16 }, g);
       el('circle', { r: 3.5, fill: color }, g);
@@ -2625,14 +2713,14 @@ var a=document.createElement('script');a.type='module';a.textContent=document.ge
       noteT.textContent = b.cap;
       const w = noteT.getComputedTextLength();
       const lx = L[L.length - 1][0];
-      const tx = Math.max(20, Math.min(990 - w, lx - 14));
+      const tx = Math.max(FXL(20), Math.min(FXL(990) - w, FXL(lx) - 14));
       noteT.setAttribute('x', tx);
       noteBg.setAttribute('x', tx - 6); noteBg.setAttribute('y', NB - 9);
       noteBg.setAttribute('width', w + 12);
-      noteLine.setAttribute('points', L.map(p => p.join(',')).join(' '));
+      noteLine.setAttribute('points', L.map(p => [FXL(p[0]), p[1]].join(',')).join(' '));
       noteLine.setAttribute('stroke', NOTEC[bi]); noteLine.setAttribute('stroke-opacity', 0.8);
       noteDot.setAttribute('fill', NOTEC[bi]);
-      noteDot.setAttribute('cx', L[0][0]); noteDot.setAttribute('cy', L[0][1]);
+      noteDot.setAttribute('cx', FXL(L[0][0])); noteDot.setAttribute('cy', L[0][1]);
       noteG.style.transition = `opacity ${FADE}ms ease`;
       noteG.style.opacity = 1;
     };
@@ -2661,36 +2749,36 @@ var a=document.createElement('script');a.type='module';a.textContent=document.ge
     const NY = 444;
     const SCRIPT = [
       { g: B('a b', '- -', '- -', '- -', '- -'),
-        n: N([175, 291], [95, NY], C.IF, '取指：一次从 I-Cache 取 64 位，即两条指令'),
-        cap: 'IF：PC 经 ITLB 查 I-Cache，一次取 64 位即两条指令，PC 加 8' },
+        n: N([175, 291], [95, NY], C.IF, '取指：IF1 读 I-Cache/ITLB，IF2 比较标签并写取指队列'),
+        cap: 'IF1→IF2：PC 经 ITLB 查 I-Cache（VIPT），一次取 64 位即两条指令入取指队列，PC 加 8' },
       { g: B('c e', 'a b', '- -', '- -', '- -'),
-        n: N([365, 203], [285, NY], C.ID, '双路译码：GPR 4 个读口同时读出源操作数'),
-        cap: 'ID：两个译码器同时译码，GPR 的 4 个读口读出两条指令的源操作数' },
+        n: N([365, 203], [285, NY], C.ID, '双路译码：并行查取指 PMP，GPR 4 读口读出操作数'),
+        cap: 'ID：从取指队列取两条同时译码并并行查取指 PMP，GPR 4 读口读出两条指令的源操作数' },
       { g: B('d f', 'c e', 'a b', '- -', '- -'),
         n: N([625, 252], [545, NY], C.EX, '双发射：两条无相关指令同拍执行'),
         cap: '双发射：addi 与 add 无相关，issue 放行，ALU0、ALU1 同拍执行' },
       { g: B('g h', 'd f', 'c e', 'a b', '- -'),
         n: N([625, 405], [545, NY], C.EX, 'lw 走 AGU 算地址，slli 走 ALU1'),
-        cap: 'lw 走 AGU 算地址，slli 走 ALU1：一条访存加一条 ALU 也能配对' },
+        cap: 'lw 走 AGU 算地址（EX 读 D-Cache 页内偏移），slli 走 ALU1：一条访存加一条 ALU 也能配对' },
       { g: B('g h', 'd f', 'o1 o2', 'c e', 'a b'), stall: [0, 1], hz: [0, 1],
-        n: N([300, 128], [220, NY], C.CTRL, 'Load-Use：addi 要等 lw 的 t0，冻结并插 1 拍气泡'),
-        cap: 'Load-Use：addi 要用 lw 的 t0，hazard_ctrl 冻结 IF/ID，向 ID/EX 插入气泡' },
+        n: N([300, 128], [220, NY], C.CTRL, 'Load-Use：addi 要等 lw 的 t0，冻结并插气泡'),
+        cap: 'Load-Use：addi 要用 lw 的 t0，hazard_ctrl 冻结取指队列，向 ID/EX 插入气泡' },
       { g: B('u i', 'g h', 'd f', 'o1 o2', 'c e'), fwd: 'memwb',
-        n: N([700, 494], [620, NY], C.EX, '前递：t0 从 MEM/WB 直接送回 ALU0'),
-        cap: 'lw 读完 D-Cache 进 MEM/WB，t0 沿前递线回到 ALU0 输入' },
+        n: N([700, 494], [620, NY], C.EX, '前递：t0 从 MEM2/WB 直接送回 ALU0'),
+        cap: 'lw 读完 D-Cache 进 MEM2/WB，t0 沿前递线回到 ALU0 输入' },
       { g: B('u i', 'h -', 'g -', 'd f', 'o1 o2'), stall: [0], hz: [0],
         n: N([285, 261], [205, NY], C.ID, 'sub 写 s0、xor 读 s0：这一组只发 sub'),
         cap: 'sub 写 s0、xor 读 s0：issue 判定相关，这一组只发 sub' },
       { g: B('j k', 'u i', 'h -', 'g -', 'd f'), fwd: 'exmem',
-        n: N([540, 482], [460, NY], C.EX, '前递：s0 从 EX/MEM 送回 ALU0，不等写回'),
-        cap: 'sub 的结果在 EX/MEM，经前递选择直接送进 ALU0，xor 不用等写回' },
+        n: N([540, 482], [460, NY], C.EX, '前递：s0 从 EX/MEM1 送回 ALU0，不等写回'),
+        cap: 'sub 的结果在 EX/MEM1，经前递选择直接送进 ALU0，xor 不用等写回' },
       { g: B('l m', 'j k', 'u i', 'h -', 'g -'), flush: ['l', 'm', 'j', 'k'], hz: [0],
         redirect: true,
-        n: N([632, 216], [552, NY], C.CTRL, '预测错：BRU 把 .L2 送回 PC，冲刷 IF/ID'),
-        cap: 'beq 在 BRU 判定跳转，与预测相反：重定向线把 .L2 送回 PC，冲刷 IF/ID' },
+        n: N([632, 216], [552, NY], C.CTRL, '预测错：BRU 把 .L2 送回 PC，冲刷前级'),
+        cap: 'beq 在 BRU 判定跳转，与预测相反：重定向线把 .L2 送回 PC，冲刷 IF1/IF2/队列/ID' },
       { g: B('p q', '- -', '- -', 'u i', 'h -'),
-        n: N([175, 183], [95, NY], C.IF, '从 .L2 重新取指，误预测损失 2 拍'),
-        cap: 'IF 从 .L2 重新取指，误预测损失 2 拍' },
+        n: N([175, 183], [95, NY], C.IF, '从 .L2 重新取指，EX 分支纠正损失 3 拍'),
+        cap: 'IF1 从 .L2 重新取指，EX 分支纠正损失 3 拍（MEM1 更新 BTB/BHT）' },
       { g: B('r s', 'p q', '- -', '- -', 'u i'),
         n: N([600, 506], [520, NY], C.WB, '写回：andi 的结果沿回线写进 GPR'),
         cap: '写回：andi 的结果经 WB 选择沿长回线写进 GPR 写口' },
@@ -2698,8 +2786,8 @@ var a=document.createElement('script');a.type='module';a.textContent=document.ge
         n: N([365, 203], [285, NY], C.ID, 'lw a4 与 addi 同组发射'),
         cap: 'lw a4 与 addi 配对发射' },
       { g: B('w x', 't v', 'r s', 'p q', '- -'), miss: true, stall: [3], hz: [3],
-        n: N([800, 410], [720, NY], C.MEM, 'D-Cache 未命中：MEM 停住，经 BIU 发 AXI4 读'),
-        cap: 'lw a4 经 DTLB 翻译后查 D-Cache 未命中：MEM 停住，经 BIU 发 AXI4 读' },
+        n: N([800, 410], [720, NY], C.MEM, 'D-Cache 未命中：MEM1/2 停住，经 BIU 发 AXI4 读'),
+        cap: 'lw a4 经 DTLB（含缓存 PMP）翻译并在 MEM1 比较标签未命中：MEM2 停住，经 BIU 发 AXI4 读' },
       { g: B('w x', 't v', 'r s', 'p q', '- -'), stall: [0, 1, 2, 3], hz: [0, 1, 2, 3],
         n: N([500, 128], [420, NY], C.CTRL, '冻结整条流水线，各级寄存器保持原值'),
         cap: 'hazard_ctrl 冻结整条流水线，各级寄存器保持原值' },
@@ -2710,8 +2798,8 @@ var a=document.createElement('script');a.type='module';a.textContent=document.ge
         n: N([800, 317], [700, NY], C.MEM, '回填完成，lw 拿到数据，下一拍放行'),
         cap: '回填完成，lw 拿到数据，下一拍放行' },
       { g: B('p2 q2', 'w x', 't v', 'r s', 'p q'), bpu: true,
-        n: N([97, 436], [20, NY], C.IF, 'BPU 命中 BTB：PC 直接选预测目标'),
-        cap: 'bnez 命中 BTB，BHT 预测跳转：PC 直接选 BPU 给的目标，不插气泡' },
+        n: N([97, 436], [20, NY], C.IF, 'BPU 命中 BTB：IF1 读表、IF2 生效（1 拍气泡）'),
+        cap: 'bnez 在 IF1 读 BTB/BHT、IF2 命中生效：PC 选 BPU 预测目标（1 拍气泡），MEM1 写表' },
       { g: B('r2 s2', 'p2 q2', 'w x', 't v', 'r s'),
         n: N([625, 328], [545, NY], C.EX, 'bnez 预测正确，不冲刷'),
         cap: 'bnez 在 BRU 判定，与预测一致，不冲刷' },
@@ -2771,7 +2859,7 @@ var a=document.createElement('script');a.type='module';a.textContent=document.ge
     const CAPX = [20 + CAPW / 2, BX[0], BX[1], BX[2], BX[3]];
     const SLOTY = [52, 78];
     const live = new Map();
-    const posOf = (st, sl) => [CAPX[st] - CAPW / 2, SLOTY[sl] - CAPH / 2];
+    const posOf = (st, sl) => [FXL(CAPX[st]) - CAPW / 2, SLOTY[sl] - CAPH / 2];
     const setPos = (g, x, y) => { g.style.transform = `translate(${x}px,${y}px)`; };
     const makeCap = (key) => {
       const g = el('g', {}, capL);
@@ -2820,7 +2908,7 @@ var a=document.createElement('script');a.type='module';a.textContent=document.ge
     // I-Cache 驻留按 64 位一组（两条指令）标记；剧本没有 I-Cache 缺失事件，
     // 按"程序首次进入时整段已在 cache"处理，只把本拍 IF 命中的那一组提亮。
     const TX = -268, TW = 250, TY = 36, ROWH = 20, ROW0 = TY + 84;
-    const STG = ['IF', 'ID', 'EX', 'MEM', 'WB'];
+    const STG = ['IF1/2', 'ID', 'EX', 'MEM1/2', 'WB'];
     const tbl = el('g', {}, top);
     el('rect', { x: TX, y: TY, width: TW, height: ROW0 - TY + ORDER.length * ROWH + 10, rx: 3,
       fill: ST, 'fill-opacity': 0.06, stroke: ST, 'stroke-opacity': 0.6, 'stroke-width': 1,
@@ -2842,7 +2930,7 @@ var a=document.createElement('script');a.type='module';a.textContent=document.ge
     txt(tbl, TX + 8, LGY + 34, '剧本无 I-Cache 缺失：整段已驻留', { 'font-size': 11, fill: SIG });
     el('line', { x1: TX + 6, y1: ROW0 - 6, x2: TX + TW - 6, y2: ROW0 - 6,
       stroke: ST, 'stroke-opacity': 0.3, 'stroke-width': 1 }, tbl);
-    const RX = { arrow: TX + 7, addr: TX + 20, asm: TX + 80, tag: TX + 210, ic: TX + 238 };
+    const RX = { arrow: TX + 7, addr: TX + 20, asm: TX + 80, tag: TX + 208, ic: TX + 238 };
     const rows = ORDER.map((k, i) => {
       const y = ROW0 + i * ROWH;
       const g = el('g', {}, tbl);
@@ -2926,7 +3014,7 @@ var a=document.createElement('script');a.type='module';a.textContent=document.ge
         r.g.style.opacity = inPipe ? 1 : (ret || flu ? 0.38 : 0.85);
       });
       const pcI = S ? (S.pc - 0x80000000) / 4 : 0;
-      pcArrow.style.transform = `translate(${RX.arrow}px,${ROW0 + pcI * ROWH + ROWH / 2}px)`;
+      pcArrow.style.transform = `translate(${FXL(RX.arrow)}px,${ROW0 + pcI * ROWH + ROWH / 2}px)`;
       const fg = b && b.g[0][0] && b.g[0][0][0] !== 'o' && !(b.stall || []).includes(0)
         ? Math.floor(ORDER.indexOf(baseOf(b.g[0][0])) / 2) : -1;
       icSq.forEach((q, gi) => { q.style.fillOpacity = gi === fg ? 1 : 0.5; q.style.strokeOpacity = gi === fg ? 1 : 0; });
@@ -3047,6 +3135,11 @@ var a=document.createElement('script');a.type='module';a.textContent=document.ge
     };
     const clearCaps = () => { for (const [, rec] of live) rec.g.remove(); live.clear(); capL.innerHTML = ''; };
 
+    // 先按当前容器定档，再把静态元素（含 DDR 表、图例、连线）换到拉伸后的坐标
+    layout();
+    svg.setAttribute('viewBox', `0 0 ${VW} ${H0}`);
+    stretch();
+
     setPC(0x80000000);
     resetRegs();
     showCounter();
@@ -3088,10 +3181,24 @@ var a=document.createElement('script');a.type='module';a.textContent=document.ge
     };
     notify();
 
+    // 窗口尺寸变化：重算档位（VW），重排静态元素与动态层
+    let lastW = VW;
+    function relayout() {
+      layout();
+      if (VW === lastW) return;
+      lastW = VW;
+      svg.setAttribute('viewBox', `0 0 ${VW} ${H0}`);
+      stretch();
+      snapTo(beat);
+      if (playing) later(tick, BEAT);
+    }
+    addEventListener('resize', relayout);
+
     return {
       ctl,
       destroy() {
         alive = false;
+        removeEventListener('resize', relayout);
         timers.forEach(t => clearTimeout(t));
         timers.clear();
         if (raf) cancelAnimationFrame(raf);
@@ -3106,16 +3213,16 @@ var a=document.createElement('script');a.type='module';a.textContent=document.ge
 
 </script>
 <script>
-// 互联视图（左右布局）：左 Master 区、中 Interconnect 区（axi_xbar 2x4 + axi_cdc + axi2apb + apb_mux）、右 Slave 区
+// 互联视图（左右布局）：左 Master 区、中 Interconnect 区（axi_cdc + axi_xbar 2x4 + axi2apb + apb_mux）、右 Slave 区
 // 所有动态量都由循环内时间 t 推出（平滑插值），没有任何突变或随机闪烁。
 (window.QM_VIEWS = window.QM_VIEWS || {}).bus = {
   name: '互联',
   eye: 'INTERCONNECT · CH2',
   ref: false,
   chapter: 'ch2 · SoC',
-  desc: '交叉开关连起主设备 CPU · GPU 和四个从口。DDR 一侧跨到 100MHz，外设一侧降到 APB。',
-  specs: [['拓扑', '2 主 × 4 从'], ['总线', 'AXI4 64 位'], ['仲裁', '轮转 · 每方向 1 笔在途'],
-    ['跨时钟', '50MHz → 100MHz']],
+  desc: 'CPU 独立 100MHz 时钟域经 axi_cdc 接入 axi_xbar M0，交叉开关连起 CPU、GPU 与四个从口；SoC/xbar/APB/DDR 同在 ui_clk 100MHz 域。',
+  specs: [['拓扑', '2 主 × 4 从'], ['总线', 'AXI4 64 位'], ['仲裁', '轮转 · OT=4'],
+    ['跨时钟', 'clk_cpu 100MHz → ui_clk 100MHz']],
 
   mount(root, api) {
     const C = api.color;
@@ -3124,26 +3231,56 @@ var a=document.createElement('script');a.type='module';a.textContent=document.ge
     const MONO = '"JetBrains Mono",Consolas,monospace';
     const uid = 'bus' + Math.random().toString(36).slice(2, 7);
     const CYCLE = 23000;
+    const BEATS = [0, 3000, 8000, 15200, 19600];
     // ---------- 几何 ----------
-    // 三区：Master 12–140，Interconnect 156–832，Slave 848–990
+    // 三区：Master 12–140，Interconnect 156–912，Slave 928–1070
     const CY = '#86b4f0', CYR = '134,180,240';       // 互联主题色
     const SG = '#8a8f98', SGR = '138,143,152';      // 从设备中性灰
-    const MY = [340, 430];                 // 主设备横线（M0 CPU、M2 GPU）
-    const CX = [230, 280, 330, 380];       // 从口竖线
+    const MY = [330, 440];                 // 主设备横线（M0 CPU、M2 GPU）
+    const CX = [364, 414, 464, 514];       // 从口竖线
     const ST = [56, 110, 168, 222];        // 从口仲裁器所在高度
-    const ARX = 404, ARW = 108, ARE = ARX + ARW;
+    const ARX = 536, ARW = 108, ARE = ARX + ARW;
     const MBX = 130;                       // 主设备方块右边
-    const SVX = 858, SVW = 122;            // 从设备方块
+    const SVX = 938, SVW = 122;            // 从设备方块
     const MCOL = ['#ffb547', '#a07ae6'];
     const MRGB = [C.gold, C.ref];
-    const SLOT0 = 548, SLOTW = 24, SLOTP = 28, FY = ST[2], SLOTY = FY - 18, SLOTH = 36;
+    const SLOT0 = 160, SLOTW = 14, SLOTP = 17, FY = MY[0], SLOTY = FY - 16, SLOTH = 32;
+    const SLOT_END = SLOT0 + 8 * SLOTP;
     const slotX = k => SLOT0 + k * SLOTP + SLOTW / 2;
     const MIGC = SVX + SVW / 2, DDRY = 223;
     const APB = ['CLINT', 'PLIC', 'UART', 'GPIO', 'SPI', 'QSPI', 'SYSCON', 'GPU'];
     const muxOut = k => 276 + k * 38;
     const apbY = k => 268 + k * 42;
 
-    const route = (i, j) => [[MBX, MY[i]], [CX[j], MY[i]], [CX[j], ST[j]], [ARX, ST[j]]];
+    // ---------- 弹性画幅 ----------
+    // 设计画幅 1080×600；容器比 1.8 更宽时，把多出来的宽度按权重分给这些只有走线的空隙
+    const W0 = 1080, H0 = 600, WMAX = 1800;
+    const FLEX = [
+      [0, 12, .4], [140, 152, 1.2], [350, 364, .8],
+      [370.5, 407.5, 1], [420.5, 457.5, 1], [470.5, 507.5, 1],
+      [520.5, 536, .7], [644, 660, 1], [856, 870, .8],
+      [900, 938, 1.8], [1070, 1080, .4]
+    ];
+    let VW = W0, FX = x => x;
+    function layout() {
+      const r = root.getBoundingClientRect();
+      const asp = r.height > 0 ? r.width / r.height : W0 / H0;
+      VW = Math.round(Math.min(WMAX, Math.max(W0, H0 * asp)));
+      const extra = VW - W0;
+      if (extra <= 0) { FX = x => x; return; }
+      const sum = FLEX.reduce((a, b) => a + b[2], 0);
+      let acc = 0;
+      const seg = FLEX.map(([a, b, w]) => { const s = { a, b, e: extra * w / sum, base: acc }; acc += s.e; return s; });
+      FX = x => {
+        let off = 0;
+        for (const s of seg) { if (x <= s.a) break; off = s.base + s.e * Math.min(1, (x - s.a) / (s.b - s.a)); }
+        return x + off;
+      };
+    }
+
+    const route = (i, j) => i === 0
+      ? [[SLOT_END, MY[0]], [CX[j], MY[0]], [CX[j], ST[j]], [ARX, ST[j]]]
+      : [[MBX, MY[1]], [CX[j], MY[1]], [CX[j], ST[j]], [ARX, ST[j]]];
     const rev = p => p.slice().reverse();
 
     // ---------- 工具 ----------
@@ -3167,54 +3304,71 @@ var a=document.createElement('script');a.type='module';a.textContent=document.ge
     const ease = u => 0.5 - 0.5 * Math.cos(Math.PI * u);
 
     // ---------- 静态 SVG ----------
-    let s = `<svg xmlns="${NS}" viewBox="0 0 1000 600" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" style="display:block;font-family:${FONT}">`;
-    s += `<defs><clipPath id="${uid}c"><rect id="${uid}cr" x="612" y="302" width="0" height="120"/></clipPath></defs>`;
+    let s = `<svg xmlns="${NS}" viewBox="0 0 1080 600" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" style="display:block;font-family:${FONT}">`;
+    s += `<defs><clipPath id="${uid}c"><rect id="${uid}cr" x="737" y="302" width="0" height="120"/></clipPath></defs>`;
     // 三区底板：互联区面积最大、最亮
     s += `<rect x="12" y="10" width="128" height="582" rx="12" fill="rgba(255,255,255,.025)" stroke="rgba(255,255,255,.12)" stroke-width="1"/>`;
     s += `<text x="76" y="32" fill="#7f7b72" font-size="13" text-anchor="middle">主设备</text>`;
-    s += `<rect x="156" y="10" width="676" height="582" rx="12" fill="rgba(${CYR},.06)" stroke="rgba(${CYR},.4)" stroke-width="1.2"/>`;
+    s += `<rect x="156" y="10" width="756" height="582" rx="12" fill="rgba(${CYR},.06)" stroke="rgba(${CYR},.4)" stroke-width="1.2"/>`;
     s += `<text x="174" y="34" fill="#a9c8f2" font-size="14" font-weight="600">互联</text>`;
-    s += `<rect x="848" y="10" width="142" height="582" rx="12" fill="rgba(${SGR},.04)" stroke="rgba(${SGR},.3)" stroke-width="1"/>`;
-    s += `<text x="919" y="32" fill="#7f7b72" font-size="13" text-anchor="middle">从设备</text>`;
+    s += `<rect x="928" y="10" width="142" height="582" rx="12" fill="rgba(${SGR},.04)" stroke="rgba(${SGR},.3)" stroke-width="1"/>`;
+    s += `<text x="999" y="32" fill="#7f7b72" font-size="13" text-anchor="middle">从设备</text>`;
     // xbar 标题（网格下方）
     s += `<text x="174" y="532" fill="#e8eef8" font-size="15" font-weight="700">axi_xbar · 2 主 × 4 从</text>`;
-    s += `<text x="174" y="554" fill="#8ea3bf" font-size="12">AXI4 64 位 · 地址译码 · 每从口轮转仲裁 · 每主设备每方向 1 笔在途</text>`;
+    s += `<text x="174" y="554" fill="#8ea3bf" font-size="12">AXI4 64 位 · 地址译码 · 每从口轮转仲裁 · 每主设备每方向 4 笔在途 (OT=4)</text>`;
     // 竖线（从口）
     for (let j = 0; j < 4; j++) {
       s += `<polyline points="${pts2s([[CX[j], 470], [CX[j], ST[j]], [ARX, ST[j]]])}" fill="none" stroke="rgba(${CYR},.35)" stroke-width="1.4"/>`;
       s += `<text x="${CX[j]}" y="490" fill="#7fa6e0" font-size="12" font-family="${MONO}" text-anchor="middle">S${j}</text>`;
     }
     // 横线（主设备）
-    for (let i = 0; i < 2; i++)
-      s += `<line x1="${MBX}" y1="${MY[i]}" x2="${i === 0 ? 400 : CX[3] + 14}" y2="${MY[i]}" stroke="rgba(${CYR},.35)" stroke-width="1.4"/>`;
+    s += `<line x1="${MBX}" y1="${MY[0]}" x2="${SLOT0}" y2="${MY[0]}" stroke="rgba(${CYR},.35)" stroke-width="1.4"/>`;
+    s += `<line x1="${SLOT_END}" y1="${MY[0]}" x2="${CX[3] + 18}" y2="${MY[0]}" stroke="rgba(${CYR},.35)" stroke-width="1.4"/>`;
+    s += `<line x1="${MBX}" y1="${MY[1]}" x2="${CX[3] + 18}" y2="${MY[1]}" stroke="rgba(${CYR},.35)" stroke-width="1.4"/>`;
     // 点亮路径叠层（互联色）
     for (let i = 0; i < 2; i++) for (let j = 0; j < 4; j++)
       s += `<polyline data-r="${i}${j}" points="${pts2s(route(i, j))}" fill="none" stroke="${CY}" stroke-width="2.2" opacity="0"/>`;
     // 主设备
-    const MNAME = [['M0 CPU', 'rv_cpu BIU'], ['M2 GPU', 'tiny-gpu']];
+    const MNAME = [['M0 CPU', 'clk_cpu 100MHz'], ['M2 GPU', 'ui_clk 100MHz']];
     for (let i = 0; i < 2; i++) {
       s += `<rect x="22" y="${MY[i] - 27}" width="108" height="54" rx="8" fill="#0f0d0a" stroke="rgba(${MRGB[i]},.6)" stroke-width="1.4"/>`;
       s += `<text x="32" y="${MY[i] - 4}" fill="${MCOL[i]}" font-size="14" font-weight="700">${MNAME[i][0]}</text>`;
-      s += `<text x="32" y="${MY[i] + 13}" fill="#7f7b72" font-size="12">${MNAME[i][1]}</text>`;
+      s += `<text x="32" y="${MY[i] + 13}" fill="#7f7b72" font-size="11" font-family="${MONO}">${MNAME[i][1]}</text>`;
     }
+    // M0 → axi_cdc → axi_xbar
+    s += `<text x="${SLOT0}" y="284" fill="${CY}" font-size="13" font-weight="700">axi_cdc · 异步 FIFO</text>`;
+    s += `<text x="${SLOT0}" y="300" fill="#8ea3bf" font-size="11">5 通道 AW/W/B/AR/R</text>`;
+    s += `<rect data-k="fifo" x="${SLOT0 - 6}" y="${SLOTY - 6}" width="${8 * SLOTP + 8}" height="${SLOTH + 12}" rx="7" fill="rgba(${CYR},.08)" stroke="${CY}" stroke-width="1.5" opacity="0"/>`;
+    for (let k = 0; k < 8; k++) {
+      s += `<rect x="${SLOT0 + k * SLOTP}" y="${SLOTY}" width="${SLOTW}" height="${SLOTH}" rx="3" fill="#0c111a" stroke="rgba(${CYR},.6)" stroke-width="1.1"/>`;
+      s += `<rect data-f="${k}" x="${SLOT0 + k * SLOTP}" y="${SLOTY}" width="${SLOTW}" height="${SLOTH}" rx="3" fill="rgba(${C.gold},.3)" opacity="0"/>`;
+    }
+    const DIVX = SLOT0 + 4 * SLOTP - 1.5;
+    s += `<line x1="${DIVX}" y1="${SLOTY - 5}" x2="${DIVX}" y2="${SLOTY + SLOTH + 4}" stroke="#7fa6e0" stroke-width="1.2" stroke-dasharray="4 4"/>`;
+    s += `<text x="${SLOT0}" y="369" fill="#ffb547" font-size="11" font-family="${MONO}">clk_cpu 100MHz</text>`;
+    s += `<text x="${SLOT_END}" y="385" fill="#8fb0d6" font-size="11" font-family="${MONO}" text-anchor="end">ui_clk 100MHz</text>`;
+    s += `<text x="${SLOT0}" y="403" fill="#7f7b72" font-size="11">写指针 wptr</text>`;
+    s += `<text x="${SLOT_END}" y="403" fill="#7f7b72" font-size="11" text-anchor="end">读指针 rptr</text>`;
+    s += `<polygon data-p="w0" points="-4,-5 4,-5 0,0" fill="${CY}"/><polygon data-p="w1" points="-4,-5 4,-5 0,0" fill="${CY}"/>`;
+    s += `<polygon data-p="r0" points="-4,5 4,5 0,0" fill="#8fb0d6"/><polygon data-p="r1" points="-4,5 4,5 0,0" fill="#8fb0d6"/>`;
     // 地址译码（每主口一个）
     for (let i = 0; i < 2; i++) {
-      s += `<rect x="162" y="${MY[i] - 15}" width="46" height="30" rx="5" fill="#0c111a" stroke="rgba(${CYR},.7)" stroke-width="1.3"/>`;
-      s += `<rect data-d="${i}" x="162" y="${MY[i] - 15}" width="46" height="30" rx="5" fill="rgba(${CYR},.25)" stroke="${CY}" stroke-width="1.6" opacity="0"/>`;
-      s += `<text x="185" y="${MY[i] + 4}" fill="${CY}" font-size="12" text-anchor="middle">译码</text>`;
+      s += `<rect x="304" y="${MY[i] - 15}" width="46" height="30" rx="5" fill="#0c111a" stroke="rgba(${CYR},.7)" stroke-width="1.3"/>`;
+      s += `<rect data-d="${i}" x="304" y="${MY[i] - 15}" width="46" height="30" rx="5" fill="rgba(${CYR},.25)" stroke="${CY}" stroke-width="1.6" opacity="0"/>`;
+      s += `<text x="327" y="${MY[i] + 4}" fill="${CY}" font-size="12" text-anchor="middle">译码</text>`;
     }
     // 交点
     for (let i = 0; i < 2; i++) for (let j = 0; j < 4; j++) {
-      s += `<circle cx="${CX[j]}" cy="${MY[i]}" r="7" fill="#0c111a" stroke="rgba(${CYR},.6)" stroke-width="1.3"/>`;
-      s += `<circle data-x="${i}${j}" cx="${CX[j]}" cy="${MY[i]}" r="7" fill="${CY}" opacity="0"/>`;
+      s += `<circle cx="${CX[j]}" cy="${MY[i]}" r="6.5" fill="#0c111a" stroke="rgba(${CYR},.6)" stroke-width="1.3"/>`;
+      s += `<circle data-x="${i}${j}" cx="${CX[j]}" cy="${MY[i]}" r="6.5" fill="${CY}" opacity="0"/>`;
     }
-    s += `<text data-k="wait" x="${CX[2] - 22}" y="${MY[0] - 14}" fill="#dce6f5" font-size="12" text-anchor="middle" opacity="0">等待</text>`;
-    s += `<text data-k="decerr" x="406" y="${MY[0] + 4}" fill="#9a968c" font-size="12" font-family="${MONO}" opacity="0">DECERR</text>`;
+    s += `<text data-k="wait" x="${CX[2] - 18}" y="${MY[0] - 13}" fill="#dce6f5" font-size="12" text-anchor="middle" opacity="0">等待</text>`;
+    s += `<text data-k="decerr" x="536" y="${MY[0] + 4}" fill="#9a968c" font-size="12" font-family="${MONO}" opacity="0">DECERR</text>`;
     // 每从口仲裁器 / 多路选择器
     for (let j = 0; j < 4; j++) {
       s += `<rect x="${ARX}" y="${ST[j] - 15}" width="${ARW}" height="30" rx="6" fill="#0c111a" stroke="rgba(${CYR},.7)" stroke-width="1.3"/>`;
       s += `<rect data-s="${j}" x="${ARX}" y="${ST[j] - 15}" width="${ARW}" height="30" rx="6" fill="rgba(${CYR},.22)" stroke="${CY}" stroke-width="1.6" opacity="0"/>`;
-      s += `<text x="${ARX + ARW / 2}" y="${ST[j] + 5}" fill="${CY}" font-size="13" text-anchor="middle">S${j} 仲裁·MUX</text>`;
+      s += `<text x="${ARX + ARW / 2}" y="${ST[j] + 5}" fill="${CY}" font-size="12" text-anchor="middle">S${j} 仲裁·MUX</text>`;
     }
     // 从设备 BootROM / SRAM
     const SNAME = ['BootROM', 'SRAM'];
@@ -3224,156 +3378,180 @@ var a=document.createElement('script');a.type='module';a.textContent=document.ge
       s += `<rect data-v="${j}" x="${SVX}" y="${ST[j] - 15}" width="${SVW}" height="30" rx="6" fill="rgba(${SGR},.2)" stroke="#c4c8ce" stroke-width="1.5" opacity="0"/>`;
       s += `<text x="${SVX + 12}" y="${ST[j] + 5}" fill="#e2e4e8" font-size="13">${SNAME[j]}</text>`;
     }
-    // S2 → axi_cdc → MIG
-    s += `<line x1="${ARE}" y1="${FY}" x2="${SVX}" y2="${FY}" stroke="rgba(${CYR},.3)" stroke-width="1.4"/>`;
-    s += `<text x="${SLOT0}" y="129" fill="${CY}" font-size="14" font-weight="700">axi_cdc · 异步 FIFO</text>`;
-    s += `<text x="${SLOT0 + 150}" y="129" fill="#8ea3bf" font-size="12">5 通道 AW/W/B/AR/R</text>`;
-    s += `<rect data-k="fifo" x="${SLOT0 - 10}" y="${SLOTY - 8}" width="${8 * SLOTP + 4}" height="52" rx="8" fill="rgba(${CYR},.08)" stroke="${CY}" stroke-width="1.6" opacity="0"/>`;
-    for (let k = 0; k < 8; k++) {
-      s += `<rect x="${SLOT0 + k * SLOTP}" y="${SLOTY}" width="${SLOTW}" height="${SLOTH}" rx="4" fill="#0c111a" stroke="rgba(${CYR},.6)" stroke-width="1.2"/>`;
-      s += `<rect data-f="${k}" x="${SLOT0 + k * SLOTP}" y="${SLOTY}" width="${SLOTW}" height="${SLOTH}" rx="4" fill="rgba(${C.gold},.3)" opacity="0"/>`;
-    }
-    const DIVX = SLOT0 + 4 * SLOTP - 2;
-    s += `<line x1="${DIVX}" y1="${SLOTY - 6}" x2="${DIVX}" y2="${FY + 70}" stroke="#7fa6e0" stroke-width="1.2" stroke-dasharray="4 4"/>`;
-    s += `<text x="${DIVX - 10}" y="${FY + 48}" fill="#ffb547" font-size="12" font-family="${MONO}" text-anchor="end">clk 50MHz</text>`;
-    s += `<text x="${DIVX + 10}" y="${FY + 48}" fill="#8fb0d6" font-size="12" font-family="${MONO}">ui_clk 100MHz</text>`;
-    s += `<text x="${DIVX - 10}" y="${FY + 64}" fill="#7f7b72" font-size="12" text-anchor="end">写指针 wptr</text>`;
-    s += `<text x="${DIVX + 10}" y="${FY + 64}" fill="#7f7b72" font-size="12">读指针 rptr</text>`;
-    s += `<polygon data-p="w0" points="-5,-6 5,-6 0,0" fill="${CY}"/><polygon data-p="w1" points="-5,-6 5,-6 0,0" fill="${CY}"/>`;
-    s += `<polygon data-p="r0" points="-5,6 5,6 0,0" fill="#8fb0d6"/><polygon data-p="r1" points="-5,6 5,6 0,0" fill="#8fb0d6"/>`;
+    // S2 直连 MIG / DDR3（同在 ui_clk 100MHz 域，不再经过 CDC）
+    s += `<line x1="${ARE}" y1="${ST[2]}" x2="${SVX}" y2="${ST[2]}" stroke="rgba(${CYR},.35)" stroke-width="1.4"/>`;
+    s += `<text x="${(ARE + SVX) / 2}" y="${ST[2] - 10}" fill="#8fb0d6" font-size="11" font-family="${MONO}" text-anchor="middle">直连 · ui_clk 100MHz</text>`;
     // MIG / DDR3（第三方 / 片外，灰蓝虚线）
-    s += `<line x1="${MIGC}" y1="${FY + 24}" x2="${MIGC}" y2="${DDRY - 15}" stroke="rgba(${C.ext},.6)" stroke-width="1.4" stroke-dasharray="4 3"/>`;
-    s += `<rect x="${SVX}" y="${FY - 24}" width="${SVW}" height="48" rx="8" fill="#0f0d0a" stroke="#6f8fb5" stroke-width="1.4" stroke-dasharray="5 4"/>`;
-    s += `<rect data-k="mig" x="${SVX}" y="${FY - 24}" width="${SVW}" height="48" rx="8" fill="rgba(${C.ext},.22)" opacity="0"/>`;
-    s += `<text x="${MIGC}" y="${FY - 9}" fill="#8fb0d6" font-size="14" font-weight="700" text-anchor="middle">MIG</text>`;
-    s += `<text x="${MIGC}" y="${FY + 19}" fill="#7f7b72" font-size="12" text-anchor="middle">Xilinx IP</text>`;
+    s += `<line x1="${MIGC}" y1="${ST[2] + 24}" x2="${MIGC}" y2="${DDRY - 15}" stroke="rgba(${C.ext},.6)" stroke-width="1.4" stroke-dasharray="4 3"/>`;
+    s += `<rect x="${SVX}" y="${ST[2] - 24}" width="${SVW}" height="48" rx="8" fill="#0f0d0a" stroke="#6f8fb5" stroke-width="1.4" stroke-dasharray="5 4"/>`;
+    s += `<rect data-k="mig" x="${SVX}" y="${ST[2] - 24}" width="${SVW}" height="48" rx="8" fill="rgba(${C.ext},.22)" opacity="0"/>`;
+    s += `<text x="${MIGC}" y="${ST[2] - 6}" fill="#8fb0d6" font-size="14" font-weight="700" text-anchor="middle">MIG</text>`;
+    s += `<text x="${MIGC}" y="${ST[2] + 15}" fill="#7f7b72" font-size="11" text-anchor="middle">Xilinx IP · ui_clk</text>`;
     s += `<rect x="${SVX}" y="${DDRY - 15}" width="${SVW}" height="30" rx="8" fill="#0f0d0a" stroke="#6f8fb5" stroke-width="1.4" stroke-dasharray="5 4"/>`;
     s += `<rect data-k="ddr" x="${SVX}" y="${DDRY - 15}" width="${SVW}" height="30" rx="8" fill="rgba(${C.ext},.22)" opacity="0"/>`;
     s += `<text x="${MIGC}" y="${DDRY + 5}" fill="#8fb0d6" font-size="13" text-anchor="middle">DDR3 512MB</text>`;
     // S3 → axi2apb
-    s += `<polyline points="${pts2s([[ARE, ST[3]], [524, ST[3]], [524, 392], [536, 392]])}" fill="none" stroke="rgba(${CYR},.35)" stroke-width="1.4"/>`;
-    s += `<text x="536" y="262" fill="${CY}" font-size="14" font-weight="700">axi2apb</text>`;
-    s += `<text x="600" y="262" fill="#8ea3bf" font-size="12">AXI 64 位 → APB 32 位</text>`;
-    s += `<rect x="536" y="272" width="210" height="170" rx="8" fill="#0c111a" stroke="rgba(${CYR},.7)" stroke-width="1.3"/>`;
-    s += `<rect data-k="a2p" x="536" y="272" width="210" height="170" rx="8" fill="rgba(${CYR},.07)" stroke="${CY}" stroke-width="1.6" opacity="0"/>`;
-    s += `<text x="658" y="294" fill="#8ea3bf" font-size="12" font-family="${MONO}" text-anchor="middle">SETUP</text>`;
-    s += `<text x="704" y="294" fill="#8ea3bf" font-size="12" font-family="${MONO}" text-anchor="middle">ACCESS</text>`;
-    [636, 681, 726].forEach(x => { s += `<line x1="${x}" y1="302" x2="${x}" y2="422" stroke="rgba(${CYR},.18)" stroke-width="1" stroke-dasharray="2 3"/>`; });
+    s += `<polyline points="${pts2s([[ARE, ST[3]], [652, ST[3]], [652, 392], [660, 392]])}" fill="none" stroke="rgba(${CYR},.35)" stroke-width="1.4"/>`;
+    s += `<text x="660" y="262" fill="${CY}" font-size="14" font-weight="700">axi2apb</text>`;
+    s += `<text x="856" y="262" fill="#8ea3bf" font-size="11" text-anchor="end">AXI64→APB32</text>`;
+    s += `<rect x="660" y="272" width="196" height="170" rx="8" fill="#0c111a" stroke="rgba(${CYR},.7)" stroke-width="1.3"/>`;
+    s += `<rect data-k="a2p" x="660" y="272" width="196" height="170" rx="8" fill="rgba(${CYR},.07)" stroke="${CY}" stroke-width="1.6" opacity="0"/>`;
+    s += `<text x="774" y="294" fill="#8ea3bf" font-size="11" font-family="${MONO}" text-anchor="middle">SETUP</text>`;
+    s += `<text x="823" y="294" fill="#8ea3bf" font-size="11" font-family="${MONO}" text-anchor="middle">ACC</text>`;
+    [755, 798, 837].forEach(x => { s += `<line x1="${x}" y1="302" x2="${x}" y2="422" stroke="rgba(${CYR},.18)" stroke-width="1" stroke-dasharray="2 3"/>`; });
     [['PSEL', 322, 330], ['PENABLE', 362, 370], ['PADDR', 402, 400]].forEach(r => {
-      s += `<text x="546" y="${r[1] + 4}" fill="#a7b6cc" font-size="12" font-family="${MONO}">${r[0]}</text>`;
-      s += r[0] === 'PADDR' ? `<polyline points="616,400 636,400 640,390 722,390 726,400 736,400" fill="none" stroke="rgba(${CYR},.2)" stroke-width="1.2"/><polyline points="636,400 640,410 722,410 726,400" fill="none" stroke="rgba(${CYR},.2)" stroke-width="1.2"/>` : `<line x1="616" y1="${r[2]}" x2="736" y2="${r[2]}" stroke="rgba(${CYR},.2)" stroke-width="1.2"/>`;
+      s += `<text x="670" y="${r[1] + 4}" fill="#a7b6cc" font-size="11" font-family="${MONO}">${r[0]}</text>`;
+      s += r[0] === 'PADDR' ? `<polyline points="740,400 755,400 761,390 832,390 837,400 832,410 761,410 755,400" fill="none" stroke="rgba(${CYR},.2)" stroke-width="1.2"/><polyline points="837,400 847,400" fill="none" stroke="rgba(${CYR},.2)" stroke-width="1.2"/>` : `<line x1="740" y1="${r[2]}" x2="847" y2="${r[2]}" stroke="rgba(${CYR},.2)" stroke-width="1.2"/>`;
     });
     s += `<g data-k="wave" clip-path="url(#${uid}c)" fill="none" stroke="${CY}" stroke-width="1.6">`;
-    s += `<polyline points="616,330 636,330 636,310 726,310 726,330 736,330"/>`;
-    s += `<polyline points="616,370 681,370 681,350 726,350 726,370 736,370"/>`;
-    s += `<polyline points="616,400 636,400 640,390 722,390 726,400 722,410 640,410 636,400"/><polyline points="726,400 736,400"/>`;
-    s += `<text x="681" y="404" fill="${CY}" stroke="none" font-size="12" font-family="${MONO}" text-anchor="middle">1000_0000</text></g>`;
+    s += `<polyline points="740,330 755,330 755,310 837,310 837,330 847,330"/>`;
+    s += `<polyline points="740,370 798,370 798,350 837,350 837,370 847,370"/>`;
+    s += `<polyline points="740,400 755,400 761,390 832,390 837,400 832,410 761,410 755,400"/><polyline points="837,400 847,400"/>`;
+    s += `<text x="797" y="404" fill="${CY}" stroke="none" font-size="10" font-family="${MONO}" text-anchor="middle">1000_0000</text></g>`;
     // apb_mux
-    s += `<line x1="746" y1="392" x2="770" y2="392" stroke="rgba(${CYR},.35)" stroke-width="1.4"/>`;
-    s += `<polygon points="770,300 802,262 802,548 770,500" fill="#0c111a" stroke="rgba(${CYR},.75)" stroke-width="1.3"/>`;
-    s += `<polygon data-k="mux" points="770,300 802,262 802,548 770,500" fill="rgba(${CYR},.25)" stroke="${CY}" stroke-width="1.6" opacity="0"/>`;
-    s += `<text x="786" y="250" fill="${CY}" font-size="14" font-weight="700" text-anchor="middle">apb_mux</text>`;
+    s += `<line x1="856" y1="392" x2="870" y2="392" stroke="rgba(${CYR},.35)" stroke-width="1.4"/>`;
+    s += `<polygon points="870,300 900,262 900,548 870,500" fill="#0c111a" stroke="rgba(${CYR},.75)" stroke-width="1.3"/>`;
+    s += `<polygon data-k="mux" points="870,300 900,262 900,548 870,500" fill="rgba(${CYR},.25)" stroke="${CY}" stroke-width="1.6" opacity="0"/>`;
+    s += `<text x="885" y="250" fill="${CY}" font-size="13" font-weight="700" text-anchor="middle">apb_mux</text>`;
     for (let k = 0; k < 8; k++) {
-      s += `<line x1="802" y1="${muxOut(k)}" x2="${SVX}" y2="${apbY(k)}" stroke="rgba(${CYR},.28)" stroke-width="1.3"/>`;
-      s += `<line data-a="${k}" x1="802" y1="${muxOut(k)}" x2="${SVX}" y2="${apbY(k)}" stroke="${CY}" stroke-width="2" opacity="0"/>`;
+      s += `<line x1="900" y1="${muxOut(k)}" x2="${SVX}" y2="${apbY(k)}" stroke="rgba(${CYR},.28)" stroke-width="1.3"/>`;
+      s += `<line data-a="${k}" x1="900" y1="${muxOut(k)}" x2="${SVX}" y2="${apbY(k)}" stroke="${CY}" stroke-width="2" opacity="0"/>`;
       s += `<rect x="${SVX}" y="${apbY(k) - 13}" width="${SVW}" height="26" rx="6" fill="#0f0d0a" stroke="${SG}" stroke-width="1.2"/>`;
       s += `<rect data-b="${k}" x="${SVX}" y="${apbY(k) - 13}" width="${SVW}" height="26" rx="6" fill="rgba(${SGR},.2)" stroke="#c4c8ce" stroke-width="1.4" opacity="0"/>`;
       s += `<text x="${MIGC}" y="${apbY(k) + 4}" fill="#cfd2d6" font-size="12" font-family="${MONO}" text-anchor="middle">${APB[k]}</text>`;
     }
     s += `<g data-k="pk"></g></svg>`;
-    root.innerHTML = s;
-    const svg = root.firstChild;
-    const q = sel => svg.querySelector(sel);
-    const xp = [], rl = [];
-    for (let i = 0; i < 2; i++) { xp[i] = []; rl[i] = []; for (let j = 0; j < 4; j++) { xp[i][j] = q(`[data-x="${i}${j}"]`); rl[i][j] = q(`[data-r="${i}${j}"]`); } }
-    const sl = [0, 1, 2, 3].map(j => q(`[data-s="${j}"]`));
-    const dec = [0, 1].map(i => q(`[data-d="${i}"]`));
-    const sv0 = q('[data-v="0"]');
-    const slots = [...Array(8).keys()].map(k => q(`[data-f="${k}"]`));
-    const apbL = [...Array(8).keys()].map(k => q(`[data-a="${k}"]`));
-    const apbB = [...Array(8).keys()].map(k => q(`[data-b="${k}"]`));
-    const E = n => q(`[data-k="${n}"]`);
-    const elWait = E('wait'), elDec = E('decerr'), elFifo = E('fifo'), elMig = E('mig'), elDdr = E('ddr'), elWave = E('wave'), pkLayer = E('pk');
-    const elA2p = E('a2p'), elMux = E('mux');
-    const clipR = q(`#${uid}cr`);
-    const ptr = { w0: q('[data-p="w0"]'), w1: q('[data-p="w1"]'), r0: q('[data-p="r0"]'), r1: q('[data-p="r1"]') };
+    let xp, rl, sl, dec, sv0, slots, apbL, apbB, elWait, elDec, elFifo, elMig, elDdr, elWave, pkLayer, elA2p, elMux, clipR, ptr;
+    function bind() {
+      root.innerHTML = s;
+      const svg = root.firstChild;
+      svg.setAttribute('viewBox', `0 0 ${VW} ${H0}`);
+      if (VW > W0) stretch(svg);
+      const q = sel => svg.querySelector(sel);
+      xp = []; rl = [];
+      for (let i = 0; i < 2; i++) { xp[i] = []; rl[i] = []; for (let j = 0; j < 4; j++) { xp[i][j] = q(`[data-x="${i}${j}"]`); rl[i][j] = q(`[data-r="${i}${j}"]`); } }
+      sl = [0, 1, 2, 3].map(j => q(`[data-s="${j}"]`));
+      dec = [0, 1].map(i => q(`[data-d="${i}"]`));
+      sv0 = q('[data-v="0"]');
+      slots = [...Array(8).keys()].map(k => q(`[data-f="${k}"]`));
+      apbL = [...Array(8).keys()].map(k => q(`[data-a="${k}"]`));
+      apbB = [...Array(8).keys()].map(k => q(`[data-b="${k}"]`));
+      const E = n => q(`[data-k="${n}"]`);
+      elWait = E('wait'); elDec = E('decerr'); elFifo = E('fifo'); elMig = E('mig'); elDdr = E('ddr'); elWave = E('wave'); pkLayer = E('pk');
+      elA2p = E('a2p'); elMux = E('mux');
+      clipR = q(`#${uid}cr`);
+      ptr = { w0: q('[data-p="w0"]'), w1: q('[data-p="w1"]'), r0: q('[data-p="r0"]'), r1: q('[data-p="r1"]') };
+    }
+    // 把设计坐标里的 x 换成拉伸后的坐标：rect 改 x 和 width，点列逐点换 x，文字只挪锚点
+    function stretch(svg) {
+      const walk = e => {
+        const t = e.tagName;
+        if (t === 'rect') {
+          if (e.hasAttribute('x') || e.hasAttribute('width')) {
+            const x = +e.getAttribute('x') || 0, w = +e.getAttribute('width') || 0;
+            e.setAttribute('x', FX(x)); e.setAttribute('width', Math.max(0, FX(x + w) - FX(x)));
+          }
+        } else if (t === 'text') { if (e.hasAttribute('x')) e.setAttribute('x', FX(+e.getAttribute('x'))); }
+        else if (t === 'line') {
+          if (e.hasAttribute('x1')) e.setAttribute('x1', FX(+e.getAttribute('x1')));
+          if (e.hasAttribute('x2')) e.setAttribute('x2', FX(+e.getAttribute('x2')));
+        } else if (t === 'circle') { if (e.hasAttribute('cx')) e.setAttribute('cx', FX(+e.getAttribute('cx'))); }
+        else if ((t === 'polyline' || t === 'polygon') && !e.hasAttribute('data-p')) {
+          e.setAttribute('points', e.getAttribute('points').trim().split(/\s+/).map(p => {
+            const [x, y] = p.split(','); return FX(+x) + ',' + y;
+          }).join(' '));
+        }
+        for (const c of e.children) walk(c);
+      };
+      for (const c of svg.children) walk(c);
+    }
 
     // ---------- 剧本（每个循环按 FIFO 起始槽位重建） ----------
     const S0P = [[ARX, ST[0]], [SVX, ST[0]]];
-    const S2IN = [[ARX, FY], [ARE, FY], [SLOT0, FY]];
-    const S3IN = [[ARX, ST[3]], [ARE, ST[3]], [524, ST[3]], [524, 392], [536, 392]];
-    const UARTP = [[746, 392], [770, 392], [802, muxOut(2)], [SVX, apbY(2)]];
+    const S2OUT = [[ARX, ST[2]], [SVX, ST[2]], [MIGC, ST[2]], [MIGC, DDRY]];
+    const S3IN = [[ARX, ST[3]], [ARE, ST[3]], [652, ST[3]], [652, 392], [660, 392]];
+    const UARTP = [[856, 392], [870, 392], [900, muxOut(2)], [SVX, apbY(2)]];
     const WAITX = CX[2] - 16;
+    const m0CdcIn = n => [[MBX, MY[0]], [SLOT0, MY[0]], [slotX(n), MY[0]]];
+    const m0CdcOut = n => [[slotX(n), MY[0]], [SLOT_END, MY[0]]];
+    const m0CdcBack = n => [[SLOT_END, MY[0]], [slotX(n), MY[0]], [SLOT0, MY[0]], [MBX, MY[0]]];
 
     function build(base) {
       const k = n => (base + n) % 8;
       const P = [], writes = [], reads = [], occ = [];
       const fifo = (n, tw, tr, rgb) => { writes.push(tw); reads.push(tr); occ.push([k(n), tw, tr, rgb]); };
-      // ① M0 取指 → S0 BootROM
-      P.push({ c: MCOL[0], end: 1450, legs: [[200, 1050, route(0, 0)], [1050, 1400, S0P]] });
-      P.push({ c: MCOL[0], end: 2700, legs: [[1600, 1950, rev(S0P)], [1950, 2700, rev(route(0, 0))]] });
-      // ② M0 读 DDR
-      P.push({ c: MCOL[0], end: 5600, legs: [[3000, 3900, route(0, 2)], [3900, 4200, S2IN],
-        [4200, 4500, [[SLOT0, FY], [slotX(k(0)), FY]]], [5000, 5300, [[slotX(k(0)), FY], [MIGC, FY]]], [5300, 5550, [[MIGC, FY], [MIGC, DDRY]]]] });
-      fifo(0, 4500, 5000, C.gold);
-      P.push({ c: MCOL[0], end: 7700, legs: [[5800, 6050, [[MIGC, DDRY], [MIGC, FY]]], [6050, 6550, [[MIGC, FY], [SLOT0, FY]]],
-        [6550, 6850, rev(S2IN)], [6850, 7700, rev(route(0, 2))]] });
-      // ③ M0、M2 同时写 S2：M2 先获授权，M0 在交点前等
-      P.push({ c: MCOL[0], end: 15000, legs: [[8000, 8800, [[MBX, MY[0]], [WAITX, MY[0]]]],
-        [13000, 13600, [[WAITX, MY[0]], [CX[2], MY[0]], [CX[2], ST[2]], [ARX, ST[2]]]], [13600, 13900, S2IN],
-        [13900, 14200, [[SLOT0, FY], [slotX(k(5)), FY]]], [14400, 14700, [[slotX(k(5)), FY], [MIGC, FY]]], [14700, 14900, [[MIGC, FY], [MIGC, DDRY]]]] });
-      fifo(5, 14200, 14400, C.gold);
+      // ① M0 取指 → axi_cdc → S0 BootROM
+      P.push({ c: MCOL[0], end: 1550, legs: [[150, 500, m0CdcIn(k(0))], [600, 800, m0CdcOut(k(0))], [800, 1250, route(0, 0)], [1250, 1520, S0P]] });
+      fifo(0, 500, 600, C.gold);
+      P.push({ c: MCOL[0], end: 2800, legs: [[1650, 1920, rev(S0P)], [1920, 2400, rev(route(0, 0))], [2400, 2750, m0CdcBack(k(1))]] });
+      fifo(1, 2400, 2550, C.gold);
+      // ② M0 读 DDR（AR 经 axi_cdc，S2 直连 MIG/DDR3）
+      P.push({ c: MCOL[0], end: 5600, legs: [[3000, 3550, m0CdcIn(k(2))], [3850, 4150, m0CdcOut(k(2))], [4150, 4850, route(0, 2)], [4850, 5550, S2OUT]] });
+      fifo(2, 3550, 3850, C.gold);
+      P.push({ c: MCOL[0], end: 7700, legs: [[5800, 6450, rev(S2OUT)], [6450, 7100, rev(route(0, 2))], [7100, 7650, m0CdcBack(k(3))]] });
+      fifo(3, 7100, 7300, C.gold);
+      // ③ M0、M2 同时写 S2：M2 先获授权（OT=4），M0 在交点前等
+      P.push({ c: MCOL[0], end: 15000, legs: [[8000, 8550, m0CdcIn(k(4))], [8750, 9300, [[slotX(k(4)), MY[0]], [SLOT_END, MY[0]], [WAITX, MY[0]]]],
+        [13000, 13800, [[WAITX, MY[0]], [CX[2], MY[0]], [CX[2], ST[2]], [ARX, ST[2]]]], [13800, 14850, S2OUT]] });
+      fifo(4, 8550, 8750, C.gold);
       for (let b = 0; b < 4; b++) {
-        const t0 = 8000 + b * 300, tw = t0 + 2000, tr = 10500 + b * 180;
-        P.push({ c: MCOL[1], end: tr + 500, legs: [[t0, t0 + 1400, route(1, 2)], [t0 + 1400, t0 + 1700, S2IN],
-          [t0 + 1700, tw, [[SLOT0, FY], [slotX(k(1 + b)), FY]]], [tr, tr + 300, [[slotX(k(1 + b)), FY], [MIGC, FY]]], [tr + 300, tr + 480, [[MIGC, FY], [MIGC, DDRY]]]] });
-        fifo(1 + b, tw, tr, C.ref);
+        const t0 = 8000 + b * 280;
+        P.push({ c: MCOL[1], end: t0 + 2300, legs: [[t0, t0 + 1400, route(1, 2)], [t0 + 1400, t0 + 2250, S2OUT]] });
       }
-      P.push({ c: MCOL[1], end: 13000, legs: [[11600, 11850, [[MIGC, DDRY], [MIGC, FY]]], [11850, 12250, [[MIGC, FY], [SLOT0, FY]]],
-        [12250, 12500, rev(S2IN)], [12500, 13000, rev(route(1, 2))]] });
+      P.push({ c: MCOL[1], end: 13000, legs: [[11600, 12250, rev(S2OUT)], [12250, 12950, rev(route(1, 2))]] });
       // ④ M0 写 UART
-      P.push({ c: MCOL[0], end: 16800, legs: [[15200, 16200, route(0, 3)], [16200, 16700, S3IN]] });
+      P.push({ c: MCOL[0], end: 16800, legs: [[15200, 15650, m0CdcIn(k(5))], [15750, 16300, [[slotX(k(5)), MY[0]], ...route(0, 3)]], [16300, 16750, S3IN]] });
+      fifo(5, 15650, 15750, C.gold);
       P.push({ c: MCOL[0], end: 18800, legs: [[17900, 18500, UARTP]] });
       // ⑤ 未命中地址 → DECERR
-      P.push({ c: MCOL[0], gray: 20700, end: 22000, legs: [[19600, 20600, [[MBX, MY[0]], [400, MY[0]]]], [21000, 22000, [[400, MY[0]], [MBX, MY[0]]]]] });
+      P.push({ c: MCOL[0], gray: 20700, end: 22200, legs: [[19600, 20050, m0CdcIn(k(6))], [20150, 20650, [[slotX(k(6)), MY[0]], [SLOT_END, MY[0]], [532, MY[0]]]],
+        [21000, 21700, [[532, MY[0]], [SLOT_END, MY[0]]]], [21700, 22150, m0CdcBack(k(7))]] });
+      fifo(6, 20050, 20150, C.gold);
+      fifo(7, 21700, 21850, C.gold);
       return { P, writes, reads, occ };
     }
 
     const CAPS = [
-      [0, '① M0 CPU 取指 0x0000_1000：地址译码命中 S0 BootROM，交点 (M0,S0) 接通'],
-      [1600, 'BootROM 经 R 通道返回 64 位指令数据，用完后交点断开'],
-      [3000, '② M0 读 DDR 0x8000_0000：交点 (M0,S2) 接通，AR 请求走向 S2'],
-      [4200, 'axi_cdc：AR 在 clk 50MHz 侧写入异步 FIFO，由 ui_clk 100MHz 侧读出'],
-      [5300, 'MIG（Xilinx IP）把 AXI 读请求转成 DDR3 时序'],
-      [5800, '读数据经 axi_cdc 的 R 通道跨回 50MHz，送回 M0'],
-      [8000, '③ M0 写回 Cache 行、M2 GPU 写结果，同时请求 S2 的写通道'],
-      [8800, 'S2 仲裁器轮转：这一轮授权 M2，M0 的请求停在交点前等待'],
-      [10000, 'W 数据按 50MHz 节奏写入 FIFO，ui_clk 侧以 100MHz 更快地取出'],
+      [0, '① M0 CPU 取指 0x0000_1000：请求经 axi_cdc 从 clk_cpu 100MHz 跨入 ui_clk 100MHz 域'],
+      [1650, 'BootROM 返回 64 位指令数据，经 axi_cdc R 通道跨回 clk_cpu 域'],
+      [3000, '② M0 读 DDR 0x8000_0000：AR 经 axi_cdc 跨入 SoC 域，交点 (M0,S2) 接通'],
+      [4850, 'S2 直连 MIG（同在 ui_clk 100MHz 域，无需二次 CDC），发起 DDR3 读'],
+      [5800, 'DDR3 读数据经 S2 返回 xbar，再经 axi_cdc R 通道跨回 clk_cpu 域'],
+      [8000, '③ M0 写回 Cache 行、M2 GPU 写结果，同时请求 S2 写通道（OT=4 每方向 4 笔在途）'],
+      [8800, 'S2 仲裁器轮转：先授权 M2 连续发出 4 笔突发，M0 请求停在交点前等待'],
       [11600, 'M2 收到写响应 B，释放 S2'],
-      [13000, '轮到 M0：交点 (M0,S2) 接通，写请求进入 axi_cdc'],
-      [15200, '④ M0 写 UART 0x1000_0000：交点 (M0,S3) 接通，请求进入 APB 桥'],
+      [13000, '轮到 M0：交点 (M0,S2) 接通，写请求经 S2 直达 MIG/DDR3'],
+      [15200, '④ M0 写 UART 0x1000_0000：经 axi_cdc 进入 ui_clk 域，交点 (M0,S3) 接通进 APB 桥'],
       [16700, 'axi2apb：SETUP 拍拉高 PSEL 并给出 PADDR，ACCESS 拍拉高 PENABLE'],
       [17900, 'apb_mux 按地址选中 UART，数据写进发送 FIFO'],
       [19600, '⑤ M0 访问 0x4000_0000：地址表里没有这个区域'],
-      [20700, 'xbar 回 DECERR：包变灰沿原路返回，CPU 收到访问错误'],
+      [20700, 'xbar 回 DECERR：包变灰经 axi_cdc 返回 M0，CPU 收到访问错误'],
     ];
-    const XIV = { '00': [[300, 2700]], '02': [[3100, 7700], [13000, 14600]], '12': [[8700, 13000]], '03': [[15300, 19000]] };
-    const SIV = [[[900, 2300]], [], [[3800, 7000], [9300, 13400], [13500, 14300]], [[16000, 17400]]];
-    const DIV = [[[200, 900], [3000, 3800], [8000, 8800], [15200, 16000], [19600, 21200]], [[8000, 9200]]];
+    const XIV = { '00': [[750, 2450]], '02': [[4050, 7200], [13000, 14600]], '12': [[8700, 13000]], '03': [[15800, 19000]] };
+    const SIV = [[[1100, 2100]], [], [[4600, 6600], [9200, 13400], [13600, 14600]], [[16200, 17400]]];
+    const DIV = [[[750, 1100], [4050, 4600], [8750, 9300], [15750, 16200], [20150, 21200]], [[8000, 9200]]];
 
-    let cyc = -1, sc = null, els = [], capIdx = 0, raf = 0;
-    const t0 = performance.now();
+    let cyc = -1, sc = null, els = [], capIdx = -1, raf = 0;
+    let simT = 0, lastNow = performance.now(), playing = true;
 
+    function beatOf(t) {
+      let b = 0;
+      for (let i = 0; i < BEATS.length; i++) if (t >= BEATS[i]) b = i;
+      return b;
+    }
+    function notifyBeat(t) {
+      if (typeof api.onBeat === 'function') api.onBeat(beatOf(t), BEATS.length, playing);
+    }
     function newCycle(c) {
-      cyc = c; capIdx = 0;
+      cyc = c; capIdx = -1;
       sc = build((c * 6) % 8);
       pkLayer.innerHTML = '';
       els = sc.P.map(p => {
         const g = document.createElementNS(NS, 'g');
-        g.innerHTML = `<circle r="9" fill="${p.c}" opacity=".18"/><circle r="4.5" fill="${p.c}"/>`;
+        g.innerHTML = `<circle r="8.5" fill="${p.c}" opacity=".18"/><circle r="4.2" fill="${p.c}"/>`;
         g.setAttribute('opacity', '0');
         pkLayer.appendChild(g);
-        p.L = p.legs.map(l => ({ t0: l[0], t1: l[1], pts: l[2] }));
+        p.L = p.legs.map(l => ({ t0: l[0], t1: l[1], pts: l[2].map(([x, y]) => [FX(x), y]) }));
         return g;
       });
     }
@@ -3394,20 +3572,23 @@ var a=document.createElement('script');a.type='module';a.textContent=document.ge
 
     function placePtr(a, b, p, y) {
       const m = ((p % 8) + 8) % 8;
+      const px = k => FX(SLOT0 + SLOTW / 2 + k * SLOTP);
       if (m > 7) {
         const f = m - 7;
-        a.setAttribute('transform', `translate(${SLOT0 + SLOTW / 2 + (7 + f) * SLOTP},${y})`); a.setAttribute('opacity', 1 - f);
-        b.setAttribute('transform', `translate(${SLOT0 + SLOTW / 2 + (f - 1) * SLOTP},${y})`); b.setAttribute('opacity', f);
+        a.setAttribute('transform', `translate(${px(7 + f)},${y})`); a.setAttribute('opacity', 1 - f);
+        b.setAttribute('transform', `translate(${px(f - 1)},${y})`); b.setAttribute('opacity', f);
       } else {
-        a.setAttribute('transform', `translate(${SLOT0 + SLOTW / 2 + m * SLOTP},${y})`); a.setAttribute('opacity', 1);
+        a.setAttribute('transform', `translate(${px(m)},${y})`); a.setAttribute('opacity', 1);
         b.setAttribute('opacity', 0);
       }
     }
 
-    function frame(now) {
-      const T = Math.max(0, now - t0), c = Math.floor(T / CYCLE), t = T - c * CYCLE;
+    function render(T) {
+      const c = Math.floor(T / CYCLE), t = T - c * CYCLE;
       if (c !== cyc) newCycle(c);
-      while (capIdx < CAPS.length && t >= CAPS[capIdx][0]) { api.caption(CAPS[capIdx][1]); capIdx++; }
+      let ci = -1;
+      for (let i = 0; i < CAPS.length; i++) if (t >= CAPS[i][0]) ci = i;
+      if (ci >= 0 && ci !== capIdx) { capIdx = ci; api.caption(CAPS[ci][1]); }
 
       for (let i = 0; i < 2; i++) for (let j = 0; j < 4; j++) {
         const v = lvlAny(t, XIV['' + i + j] || []);
@@ -3421,22 +3602,23 @@ var a=document.createElement('script');a.type='module';a.textContent=document.ge
       elMux.setAttribute('opacity', lvl(t, 17800, 19000).toFixed(3));
       elWait.setAttribute('opacity', lvl(t, 8800, 13000).toFixed(3));
       elDec.setAttribute('opacity', lvl(t, 20600, 21800).toFixed(3));
-      elFifo.setAttribute('opacity', (0.85 * lvlAny(t, [[4200, 5300], [9600, 11300], [13900, 14600]])).toFixed(3));
-      elMig.setAttribute('opacity', lvlAny(t, [[5100, 6100], [10700, 11900], [14500, 15000]]).toFixed(3));
-      elDdr.setAttribute('opacity', lvlAny(t, [[5400, 6000], [10900, 11700], [14800, 15200]]).toFixed(3));
+      elFifo.setAttribute('opacity', (0.85 * lvlAny(t, [[150, 850], [2350, 2800], [3000, 3900], [7050, 7700], [8000, 8850], [15200, 15850], [19600, 20250], [21650, 22200]])).toFixed(3));
+      elMig.setAttribute('opacity', lvlAny(t, [[4900, 6100], [9800, 11900], [14200, 15000]]).toFixed(3));
+      elDdr.setAttribute('opacity', lvlAny(t, [[5200, 6000], [10200, 11700], [14500, 15200]]).toFixed(3));
 
       // FIFO 槽占用与读写指针
       const base = (c * 6) % 8;
       const occV = Array(8).fill(0), occC = Array(8).fill(C.gold);
-      sc.occ.forEach(o => { const v = sm((t - o[1]) / 400) * (1 - sm((t - o[2]) / 400)); if (v > occV[o[0]]) { occV[o[0]] = v; occC[o[0]] = o[3]; } });
+      sc.occ.forEach(o => { const v = sm((t - o[1]) / 300) * (1 - sm((t - o[2]) / 300)); if (v > occV[o[0]]) { occV[o[0]] = v; occC[o[0]] = o[3]; } });
       slots.forEach((e, k) => { e.setAttribute('opacity', occV[k].toFixed(3)); e.setAttribute('fill', `rgba(${occC[k]},.45)`); });
-      const wp = base + sc.writes.reduce((a, tw) => a + sm((t - tw) / 300), 0);
-      const rp = base + sc.reads.reduce((a, tr) => a + sm((t - tr) / 300), 0);
+      const wp = base + sc.writes.reduce((a, tw) => a + sm((t - tw) / 260), 0);
+      const rp = base + sc.reads.reduce((a, tr) => a + sm((t - tr) / 260), 0);
       placePtr(ptr.w0, ptr.w1, wp, SLOTY - 2);
       placePtr(ptr.r0, ptr.r1, rp, SLOTY + SLOTH + 2);
 
       // axi2apb 时序图：请求到达后从左往右绘出，事务结束后渐隐
-      clipR.setAttribute('width', (124 * Math.min(1, Math.max(0, (t - 16700) / 1200))).toFixed(1));
+      const ck = Math.min(1, Math.max(0, (t - 16700) / 1200));
+      clipR.setAttribute('width', Math.max(0, FX(737 + 116 * ck) - FX(737)).toFixed(1));
       elWave.setAttribute('opacity', (1 - sm((t - 19500) / 600)).toFixed(3));
       const ua = lvl(t, 18000, 19400);
       apbL.forEach((e, k) => e.setAttribute('opacity', (k === 2 ? ua : 0).toFixed(3)));
@@ -3454,14 +3636,58 @@ var a=document.createElement('script');a.type='module';a.textContent=document.ge
           g.childNodes[0].setAttribute('fill', col); g.childNodes[1].setAttribute('fill', col);
         }
       });
-      raf = requestAnimationFrame(frame);
     }
+
+    let prevBeat = -1;
+    function frame(now) {
+      if (playing) {
+        const dt = Math.min(100, Math.max(0, now - lastNow));
+        simT += dt;
+      }
+      lastNow = now;
+      render(simT);
+      const b = beatOf(simT % CYCLE);
+      if (b !== prevBeat) { prevBeat = b; notifyBeat(simT % CYCLE); }
+      if (playing) raf = requestAnimationFrame(frame); else raf = 0;
+    }
+
+    const ctl = {
+      get playing() { return playing; },
+      get beat() { return beatOf(simT % CYCLE); },
+      get beats() { return BEATS.length; },
+      play() { if (playing) return; playing = true; lastNow = performance.now(); notifyBeat(simT % CYCLE); raf = requestAnimationFrame(frame); },
+      pause() { if (!playing) return; playing = false; if (raf) { cancelAnimationFrame(raf); raf = 0; } notifyBeat(simT % CYCLE); },
+      step(d) {
+        const nb = (beatOf(simT % CYCLE) + (d || 1) + BEATS.length) % BEATS.length;
+        simT = Math.floor(simT / CYCLE) * CYCLE + BEATS[nb];
+        capIdx = -1; render(simT); prevBeat = nb; notifyBeat(simT % CYCLE);
+      },
+      restart() {
+        simT = 0; cyc = -1; capIdx = -1; playing = true; lastNow = performance.now();
+        render(simT); prevBeat = 0; notifyBeat(0);
+        if (!raf) raf = requestAnimationFrame(frame);
+      }
+    };
+
+    layout(); bind();
+    let lastW = VW;
+    function relayout() {
+      layout();
+      if (VW === lastW) return;
+      lastW = VW;
+      bind();
+      cyc = -1;
+      render(simT);
+    }
+    addEventListener('resize', relayout);
+
+    render(0);
+    prevBeat = 0; notifyBeat(0);
     raf = requestAnimationFrame(frame);
 
-    return { destroy() { cancelAnimationFrame(raf); raf = 0; root.innerHTML = ''; } };
+    return { ctl, destroy() { playing = false; if (raf) cancelAnimationFrame(raf); raf = 0; removeEventListener('resize', relayout); root.innerHTML = ''; } };
   }
 };
-
 </script>
 <script>/* views/gpu_s4.js */
 // GPU 视图 s4：按 PALETTE.md 功能类别上色（core/寄存器表数据通路蓝、调度器控制橙、行合并与 tgpu_axi 总线黄铜、
@@ -3482,6 +3708,37 @@ var a=document.createElement('script');a.type='module';a.textContent=document.ge
     const NS = 'http://www.w3.org/2000/svg';
     const MONO = '"JetBrains Mono",Consolas,monospace';
     const SANS = '"PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif';
+
+    // ---------- 弹性画幅 ----------
+    // 设计画幅 1120×700；容器比 1.6 更宽时，把多出来的宽度按权重分给只有走线的空隙带
+    // 设计坐标（svg 坐标；内部 G 组整体 translate(60,62)，内容 x 比 svg 小 60）
+    const W0 = 1120, H0 = 700, WMAX = 1904;
+    const FLEX = [
+      [0, 60, .35],             // 左留白
+      [705, 720, 1.6],          // 左集群（core/访存/DDR 侧）与结果矩阵之间的竖向空带（内容 645..660）
+      [1060, 1120, .35]         // 右留白
+    ];
+    let VW = W0, FX = x => x;
+    // 内部 G 组内容的平移增量：svg 坐标 x+60 映射后再减回 60
+    const FC = x => FX(x + 60) - 60;
+    function layout() {
+      const r = root.getBoundingClientRect();
+      const asp = r.height > 0 ? r.width / r.height : W0 / H0;
+      VW = Math.round(Math.min(WMAX, Math.max(W0, H0 * asp)));
+      const extra = VW - W0;
+      if (extra <= 0) { FX = x => x; return; }
+      const sum = FLEX.reduce((a, b) => a + b[2], 0);
+      let acc = 0;
+      const segs = FLEX.map(([a, b, w]) => { const s = { a, b, e: extra * w / sum, base: acc }; acc += s.e; return s; });
+      FX = x => {
+        let off = 0;
+        for (const s of segs) { if (x <= s.a) break; off = s.base + s.e * Math.min(1, (x - s.a) / (s.b - s.a)); }
+        return x + off;
+      };
+    }
+    // 记录所有静态元素的原始 x 坐标，重排时按新的 FX 重新映射
+    const bases = [];
+    let trackStatic = true;
     // ---------- 统一配色（PALETTE.md） ----------
     const BG = '#17130e', BASEF = '#18140f';
     const TX = '#e6dfd2', DM = '#9c9486', SG = '#7d766a';
@@ -3495,6 +3752,16 @@ var a=document.createElement('script');a.type='module';a.textContent=document.ge
       for (const k in a) e.setAttribute(k, a[k]);
       if (text != null) e.textContent = text;
       if (parent) parent.appendChild(e);
+      if (trackStatic && (a.x != null || a.x1 != null || a.cx != null || a.points != null)) {
+        const b = { e };
+        if (a.x != null) b.x = +a.x;
+        if (a.width != null) b.w = +a.width;
+        if (a.x1 != null) b.x1 = +a.x1;
+        if (a.x2 != null) b.x2 = +a.x2;
+        if (a.cx != null) b.cx = +a.cx;
+        if (a.points != null) b.pts = String(a.points).trim().split(/\s+/).map(p => { const [x, y] = p.split(','); return [+x, y]; });
+        bases.push(b);
+      }
       return e;
     };
     const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
@@ -3658,12 +3925,15 @@ var a=document.createElement('script');a.type='module';a.textContent=document.ge
     // 运动的事务包：暗底 + 发起方色亮边。under=true 时画在部件框下面
     const packet = (w, h, col, under) => {
       const g = el('g', { opacity: 0 }, under ? gPktU : gPkt);
+      // 包内坐标相对包自身（随 translate 移动），不参与静态 x 映射
+      const wasTrack = trackStatic; trackStatic = false;
       el('rect', { x: -w / 2, y: -h / 2, width: w, height: h, rx: 3, fill: col === CPU ? '#2a1f0d' : '#2a1524',
         stroke: col, 'stroke-width': 1.3 }, g);
       const t = el('text', { x: 0, y: 4, 'text-anchor': 'middle', 'font-size': 11, 'font-family': MONO, fill: TX }, g, '');
+      trackStatic = wasTrack;
       let last = null;
       return { set(x, y, op, label) {
-        g.setAttribute('transform', `translate(${x},${y})`); g.setAttribute('opacity', op);
+        g.setAttribute('transform', `translate(${FC(x)},${y})`); g.setAttribute('opacity', op);
         if (label != null && label !== last) { t.textContent = label; last = label; }
       } };
     };
@@ -3872,9 +4142,17 @@ var a=document.createElement('script');a.type='module';a.textContent=document.ge
       }
       if (cur) lines.push(cur);
       while (elNT.firstChild) elNT.removeChild(elNT.firstChild);
-      lines.forEach((l, i) => el('tspan', { x: z[0], y: z[1] + i * 17 }, elNT, l));
-      elNL.setAttribute('points', P2S(lp)); elNL.setAttribute('stroke', nc);
-      elND.setAttribute('cx', lp[0][0]); elND.setAttribute('cy', lp[0][1]); elND.setAttribute('fill', nc);
+      const wasTrack = trackStatic; trackStatic = false;
+      lines.forEach((l, i) => el('tspan', { x: FC(z[0]), y: z[1] + i * 17 }, elNT, l));
+      trackStatic = wasTrack;
+      // 引线端点跟随所注文字：落在空隙带里的点随带右端整体平移，不按带内比例拉长
+      const noteX = x => {
+        const sx = x + 60;
+        for (const [a, b] of FLEX) if (sx > a && sx < b) return x + (FX(b) - b);
+        return FC(x);
+      };
+      elNL.setAttribute('points', P2S(lp.map(([x, y]) => [noteX(x), y]))); elNL.setAttribute('stroke', nc);
+      elND.setAttribute('cx', noteX(lp[0][0])); elND.setAttribute('cy', lp[0][1]); elND.setAttribute('fill', nc);
     };
 
     // ---------- 渲染：画面完全由剧本时间 t 决定；snap=true 时平滑量直接取目标值（step / 暂停用） ----------
@@ -3999,7 +4277,7 @@ var a=document.createElement('script');a.type='module';a.textContent=document.ge
         sum += f;
         cel.setAttribute('opacity', f.toFixed(3));
       });
-      bar.setAttribute('width', (316 * sum / 64).toFixed(1));
+      bar.setAttribute('width', (FC(MX0 + 316 * sum / 64) - FC(MX0)).toFixed(1));
       const ce = rollAt(cntEv, t); rollCnt(ce.prev + ' / 64', ce.cur + ' / 64', ce.p);
 
       // 中断链：包从框后穿过，各框渐变点亮
@@ -4075,11 +4353,38 @@ var a=document.createElement('script');a.type='module';a.textContent=document.ge
       get beat() { return phaseOf(t); },
       get beats() { return NB; }
     };
+    // 把记录下来的静态 x 坐标按当前 FX 重新写入；内部 G 组的内容坐标用 FC（translate(60,62) 的 x 偏移）
+    function applyFlex() {
+      svg.setAttribute('viewBox', `0 0 ${VW} ${H0}`);
+      for (const b of bases) {
+        const e = b.e;
+        if (!e.isConnected) continue;
+        const m = G.contains(e) ? FC : FX;
+        if (b.x != null) e.setAttribute('x', m(b.x));
+        if (b.w != null) e.setAttribute('width', Math.max(0, m((b.x || 0) + b.w) - m(b.x || 0)));
+        if (b.x1 != null) e.setAttribute('x1', m(b.x1));
+        if (b.x2 != null) e.setAttribute('x2', m(b.x2));
+        if (b.cx != null) e.setAttribute('cx', m(b.cx));
+        if (b.pts) e.setAttribute('points', b.pts.map(([x, y]) => m(x) + ',' + y).join(' '));
+      }
+    }
+    layout(); applyFlex();
+    let lastW = VW;
+    function relayout() {
+      layout();
+      if (VW === lastW) return;
+      lastW = VW;
+      applyFlex();
+      noteShown = -1;                       // 强制按新坐标重排拍内标注（tspan / 引线 / 圆点）
+      render(t, 0, performance.now(), false);
+    }
+    addEventListener('resize', relayout);
+
     render(0, 0, performance.now(), false);
     start();
 
     return {
-      destroy() { stop(); root.innerHTML = ''; root.style.background = oldBg; },
+      destroy() { stop(); removeEventListener('resize', relayout); root.innerHTML = ''; root.style.background = oldBg; },
       ctl
     };
   }
@@ -4089,7 +4394,7 @@ var a=document.createElement('script');a.type='module';a.textContent=document.ge
 <script>/* views/mem_s4.js */
 // 存储与启动视图 s4：按 PALETTE.md 功能类别上色（存储紫、外设绿、总线黄铜，片外/第三方虚线），
 // 运动的东西（PC 指针、启动进度、搬运数据块）是 CPU 发起，统一金色；100MHz DDR 时钟域只围住 MIG。
-// 文字写进图里，每拍说明作为拍内标注。剧本（PHASES）、串口实录、时间常量与 mem.js 一字不改。
+// 文字写进图里，每拍说明作为拍内标注。已更新为 QM2 ch3.07 实录与启动链。
 // 播放控制：画面完全由剧本时间 t 决定（render(t)），拍 = PHASES 的阶段；step 跳到该拍末尾的完整状态。
 (function () {
   const NS = 'http://www.w3.org/2000/svg';
@@ -4100,175 +4405,81 @@ var a=document.createElement('script');a.type='module';a.textContent=document.ge
   // 阶段起点（秒）与字幕
   const PHASES = [
     { t: 0.0, name: '存储与启动', cap: '复位释放：PC 指向复位向量 0x0000_1000，从片上 BootROM 取第一条指令' },
-    { t: 1.0, name: 'BootROM', cap: 'BootROM 开始执行，经 UART（0x1000_0000）打出版本串' },
-    { t: 2.0, name: 'DDR 校准/自检', cap: 'BootROM 等 MIG 完成 DDR3 校准，再对 4096 KB 做写读自检' },
-    { t: 6.1, name: 'Flash 搬运', cap: 'QSPI 四线读（0x6B）把 9.5 MB 镜像从片外 Flash 搬进 DDR，用时 1.93 s' },
-    { t: 13.8, name: 'OpenSBI', cap: '跳到 0x8000_0000：OpenSBI v1.6 在 M 模式初始化平台，打印平台与 Domain 信息' },
-    { t: 20.6, name: 'Linux', cap: 'OpenSBI 跳到 0x8040_0000：Linux 6.18.7 以 S 模式启动，设备树在 0x8220_0000' },
-    { t: 32.2, name: 'shell', cap: 'BusyBox initramfs 运行 /init，串口出现 shell，执行 cat /proc/cpuinfo、uname -a' },
+    { t: 1.0, name: 'BootROM', cap: 'QM2 BootROM（ch3.05）查 0x800F_F000 JTAG 魔数，无魔数则走 QSPI Flash' },
+    { t: 2.0, name: 'DDR 校准/探测', cap: '等 MIG 校准完成；探测 Flash（0x9F JEDEC ID），旧 QFLM 进等待、无镜像跳 DDR' },
+    { t: 6.1, name: 'Flash 搬运', cap: 'QSPI 四线读（0x6B，25MHz）搬运 QFM2 镜像 10.5 MB（15 段）到 DDR' },
+    { t: 13.8, name: 'OpenSBI', cap: '跳到 0x8000_0000：OpenSBI v1.6（M 模式），mtime 100MHz，syscon 复位/关机' },
+    { t: 20.6, name: 'Linux', cap: 'OpenSBI 跳到 0x8040_0000：Linux 6.18.7（S 模式），设备树在 0x8220_0000' },
+    { t: 32.2, name: 'SD 根与 shell', cap: '/init 检测 /etc/qiming-sdroot 后 switch_root 到 mmcblk0p1（ext4），支持 poweroff/reboot' },
   ];
 
-  // 达芬奇 Pro 板上串口实录（build/board/p4/flash4b_uart.log，去掉 \r、不可打印字符、空行
-  // 和测试脚本插入的 [board] 标注行）
+  // 达芬奇 Pro 板上 QM2 ch3.07 串口实录（精选关键行，来源 build/board/try_linux/boot_uart.log）
   const RAW = [
-    "qiming-soc BootROM (Dec  6 2026 12:15:28)",
-    "ddr: wait calib ... done",
-    "ddr: self test pass (4096 KB, 2635 ms)",
-    "boot: flash",
+    "QM2 BootROM (ch3.05)",
     "flash: id 0x0020ba18",
-    "flash: mode quad 0x6b, sck clk/2",
-    "flash: 0x00401000 -> 0x80000000 268968 B ... 52 ms ok",
-    "flash: 0x00443000 -> 0x82200000 2415 B ... 0 ms ok",
-    "flash: 0x00444000 -> 0x80400000 4358144 B ... 850 ms ok",
-    "flash: 0x0086c000 -> 0x80c00000 4468736 B ... 871 ms ok",
-    "flash: 0x00caf000 -> 0x81400000 663552 B ... 129 ms ok",
-    "flash: 0x00d51000 -> 0x81800000 4096 B ... 0 ms ok",
-    "flash: 0x00d52000 -> 0x81c02000 36864 B ... 7 ms ok",
-    "flash: 0x00d5b000 -> 0x81c6e000 112720 B ... 22 ms ok",
-    "flash: read 9915495 B in 1934 ms (quad), zero 16084992 B in 1014 ms",
-    "boot: jump to 0x80000000, dtb 0x82200000",
+    "boot: flash image, quad read",
+    "boot: loaded 10525526 B, jump 0x80000000",
     "OpenSBI v1.6",
     "   ____                    _____ ____ _____",
-    "  / __ \\                  / ____|  _ \\_   _|",
+    "  / __ \                  / ____|  _ \_   _|",
     " | |  | |_ __   ___ _ __ | (___ | |_) || |",
-    " | |  | | '_ \\ / _ \\ '_ \\ \\___ \\|  _ < | |",
+    " | |  | | '_ \ / _ \ '_ \ \___ \|  _ < | |",
     " | |__| | |_) |  __/ | | |____) | |_) || |_",
-    "  \\____/| .__/ \\___|_| |_|_____/|____/_____|",
+    "  \____/| .__/ \___|_| |_|_____/|____/_____|",
     "        | |",
     "        |_|",
-    "Platform Name               : qiming-soc",
+    "Platform Name               : qm2-soc",
     "Platform Features           : medeleg",
     "Platform HART Count         : 1",
     "Platform IPI Device         : aclint-mswi",
-    "Platform Timer Device       : aclint-mtimer @ 9375000Hz",
+    "Platform Timer Device       : aclint-mtimer @ 100000000Hz",
     "Platform Console Device     : uart8250",
-    "Platform HSM Device         : ---",
-    "Platform PMU Device         : ---",
-    "Platform Reboot Device      : ---",
-    "Platform Shutdown Device    : ---",
-    "Platform Suspend Device     : ---",
-    "Platform CPPC Device        : ---",
+    "Platform Reboot Device      : syscon-reboot",
+    "Platform Shutdown Device    : syscon-poweroff",
     "Firmware Base               : 0x80000000",
-    "Firmware Size               : 321 KB",
+    "Firmware Size               : 317 KB",
     "Firmware RW Offset          : 0x40000",
-    "Firmware RW Size            : 65 KB",
-    "Firmware Heap Offset        : 0x47000",
-    "Firmware Heap Size          : 37 KB (total), 2 KB (reserved), 10 KB (used), 24 KB (free)",
-    "Firmware Scratch Size       : 4096 B (total), 260 B (used), 3836 B (free)",
+    "Firmware RW Size            : 61 KB",
     "Runtime SBI Version         : 2.0",
-    "Standard SBI Extensions     : time,rfnc,ipi,base,hsm,pmu,dbcn,legacy",
-    "Experimental SBI Extensions : fwft,dbtr,sse",
+    "Standard SBI Extensions     : ipi,pmu,srst,hsm,rfnc,time,base,legacy,dbcn",
     "Domain0 Name                : root",
-    "Domain0 Boot HART           : 0",
-    "Domain0 HARTs               : 0*",
-    "Domain0 Region00            : 0x10000000-0x10000fff M: (I,R,W) S/U: (R,W)",
-    "Domain0 Region01            : 0x02000000-0x0200ffff M: (I,R,W) S/U: ()",
-    "Domain0 Region02            : 0x80040000-0x8005ffff M: (R,W) S/U: ()",
-    "Domain0 Region03            : 0x80000000-0x8003ffff M: (R,X) S/U: ()",
-    "Domain0 Region04            : 0x0c000000-0x0c3fffff M: (I,R,W) S/U: (R,W)",
-    "Domain0 Region05            : 0x00000000-0xffffffff M: () S/U: (R,W,X)",
     "Domain0 Next Address        : 0x80400000",
     "Domain0 Next Arg1           : 0x82200000",
     "Domain0 Next Mode           : S-mode",
     "Domain0 SysReset            : yes",
-    "Domain0 SysSuspend          : yes",
-    "Boot HART ID                : 0",
-    "Boot HART Domain            : root",
-    "Boot HART Priv Version      : v1.12",
     "Boot HART Base ISA          : rv32ima",
     "Boot HART ISA Extensions    : zicntr,zihpm,zicbom,sdtrig",
-    "Boot HART PMP Count         : 16",
-    "Boot HART PMP Granularity   : 2 bits",
-    "Boot HART PMP Address Bits  : 32",
-    "Boot HART MHPM Info         : 15 (0x07b8f8e0)",
-    "Boot HART Debug Triggers    : 1 triggers",
-    "Boot HART MIDELEG           : 0x00000222",
-    "Boot HART MEDELEG           : 0x0000b109",
-    "[    0.000000] Linux version 6.18.7 (zms@zms) (riscv32-buildroot-linux-gnu-gcc.br_real (Buildroot -g99ae098-dirty) 14.3.0, GNU ld (GNU Binutils) 2.44) #12 Sun Dec  6 07:26:00 CST 2026",
-    "[    0.000000] OF: fdt: Ignoring memory range 0x80000000 - 0x80400000",
-    "[    0.000000] Machine model: qiming-soc",
+    "[    0.000000] Linux version 6.18.7 #42 Tue Dec 22 04:41:13 CST 2026",
+    "[    0.000000] Machine model: qm2-soc",
     "[    0.000000] SBI specification v2.0 detected",
-    "[    0.000000] SBI implementation ID=0x1 Version=0x10006",
-    "[    0.000000] SBI TIME extension detected",
-    "[    0.000000] SBI IPI extension detected",
-    "[    0.000000] SBI RFENCE extension detected",
-    "[    0.000000] SBI DBCN extension detected",
     "[    0.000000] earlycon: sbi0 at I/O port 0x0 (options '')",
-    "[    0.000000] printk: legacy bootconsole [sbi0] enabled",
-    "[    0.000000] OF: reserved mem: 0x80000000..0x8003ffff (256 KiB) nomap non-reusable mmode_resv1@80000000",
-    "[    0.000000] OF: reserved mem: 0x80040000..0x8005ffff (128 KiB) nomap non-reusable mmode_resv0@80040000",
-    "[    0.000000] Zone ranges:",
-    "[    0.000000]   Normal   [mem 0x0000000080400000-0x000000009fffffff]",
-    "[    0.000000] Movable zone start for each node",
-    "[    0.000000] Early memory node ranges",
-    "[    0.000000]   node   0: [mem 0x0000000080400000-0x000000009fffffff]",
-    "[    0.000000] Initmem setup node 0 [mem 0x0000000080400000-0x000000009fffffff]",
-    "[    0.000000] On node 0, zone Normal: 1024 pages in unavailable ranges",
-    "[    0.000000] riscv: base ISA extensions aim",
-    "[    0.000000] riscv: ELF capabilities aim",
-    "[    0.000000] Ticket spinlock: enabled",
-    "[    0.000000] Kernel command line: console=ttyS0,115200 earlycon=sbi",
-    "[    0.000000] printk: log buffer data + meta data: 131072 + 409600 = 540672 bytes",
-    "[    0.000000] Dentry cache hash table entries: 65536 (order: 6, 262144 bytes, linear)",
-    "[    0.000000] Inode-cache hash table entries: 32768 (order: 5, 131072 bytes, linear)",
-    "[    0.000000] Built 1 zonelists, mobility grouping on.  Total pages: 130048",
-    "[    0.000000] mem auto-init: stack:all(zero), heap alloc:off, heap free:off",
-    "[    0.000000] SLUB: HWalign=64, Order=0-3, MinObjects=0, CPUs=1, Nodes=1",
-    "[    0.000000] NR_IRQS: 64, nr_irqs: 64, preallocated irqs: 0",
-    "[    0.000000] riscv-intc: 32 local interrupts mapped",
-    "[    0.000000] clocksource: riscv_clocksource: mask: 0xffffffffffffffff max_cycles: 0x2298375a1, max_idle_ns: 440795202510 ns",
-    "[    0.000042] sched_clock: 64 bits at 9MHz, resolution 106ns, wraps every 2199023255505ns",
-    "[    0.012190] Console: colour dummy device 80x25",
-    "[    0.018046] Calibrating delay loop (skipped), value calculated using timer frequency.. 18.75 BogoMIPS (lpj=93750)",
-    "[    0.029311] pid_max: default: 32768 minimum: 301",
-    "[    0.037610] Mount-cache hash table entries: 1024 (order: 0, 4096 bytes, linear)",
-    "[    0.046111] Mountpoint-cache hash table entries: 1024 (order: 0, 4096 bytes, linear)",
-    "[    0.105572] ASID allocator using 9 bits (512 entries)",
-    "[    0.120023] Memory: 488932K/520192K available (3932K kernel code, 8477K rwdata, 4096K rodata, 8456K init, 189K bss, 30356K reserved, 0K cma-reserved)",
-    "[    0.145628] devtmpfs: initialized",
-    "[    0.190962] clocksource: jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 19112604462750000 ns",
-    "[    0.202548] posixtimers hash table entries: 512 (order: 0, 2048 bytes, linear)",
-    "[    0.210570] futex hash table entries: 256 (4096 bytes on 1 NUMA nodes, total 4 KiB, linear).",
-    "[    0.222812] pinctrl core: initialized pinctrl subsystem",
-    "[    0.235734] DMA: preallocated 128 KiB GFP_KERNEL pool for atomic allocations",
-    "[    0.360578] clocksource: Switched to clocksource riscv_clocksource",
-    "[    0.845343] workingset: timestamp_bits=30 max_order=17 bucket_order=0",
-    "[    0.862326] io scheduler mq-deadline registered",
-    "[    0.867306] io scheduler kyber registered",
-    "[    0.873511] io scheduler bfq registered",
-    "[    0.925083] riscv-plic: interrupt-controller@c000000: mapped 31 interrupts with 1 handlers for 2 contexts.",
-    "[    1.073466] Serial: 8250/16550 driver, 1 ports, IRQ sharing disabled",
-    "[    1.156381] printk: legacy console [ttyS0] disabled",
-    "[    1.203447] 10000000.serial: ttyS0 at MMIO 0x10000000 (irq = 1, base_baud = 2343750) is a 16550A",
-    "[    1.214333] printk: legacy console [ttyS0] enabled",
-    "[    1.214333] printk: legacy console [ttyS0] enabled",
-    "[    1.225123] printk: legacy bootconsole [sbi0] disabled",
-    "[    1.225123] printk: legacy bootconsole [sbi0] disabled",
-    "[    1.314173] loop: module loaded",
-    "[    1.334913] sifive_spi 10002000.spi: mapped; irq=2, cs=1",
-    "[    1.369894] sifive_spi 10003000.spi: mapped; irq=3, cs=1",
-    "[    1.424689] mousedev: PS/2 mouse device common for all mice",
-    "[    1.459867] riscv-pmu-sbi: SBI PMU extension is available",
-    "[    1.467362] riscv-pmu-sbi: 16 firmware and 17 hardware counters",
-    "[    1.474531] riscv-pmu-sbi: Perf sampling/filtering is not supported as sscof extension is not available",
-    "[    2.074648] clk: Disabling unused clocks",
-    "[    3.645181] Freeing unused kernel image (initmem) memory: 8456K",
-    "[    3.654569] Run /init as init process",
+    "[    0.000000] Kernel command line: console=ttyS0,115200 earlycon=sbi root=/dev/mmcblk0p1 rootwait rw",
+    "[    0.000045] sched_clock: 64 bits at 100MHz, resolution 10ns",
+    "[    0.020398] Calibrating delay loop.. 200.00 BogoMIPS",
+    "[    0.115381] Memory: 484820K/520192K available",
+    "[    0.389835] clocksource: Switched to clocksource riscv_clocksource",
+    "[    0.934195] riscv-plic: interrupt-controller@c000000: mapped 31 interrupts for 2 contexts.",
+    "[    1.202616] 10000000.serial: ttyS0 at MMIO 0x10000000 (irq = 1, base_baud = 6250000) is a 16550A",
+    "[    1.324710] sifive_spi 10002000.spi: mapped; irq=2, cs=1",
+    "[    1.396964] sifive_spi 10003000.spi: mapped; irq=3, cs=1",
+    "[    2.279229] mmc_spi spi0.0: SD/MMC host mmc0, no WP, no poweroff",
+    "[    2.446951] mmc0: new SDHC card on SPI",
+    "[    2.496689] mmcblk0: mmc0:0000 asdfg 7.50 GiB",
+    "[    2.836262]  mmcblk0: p1 p2 p3",
+    "[    3.520541] Run /init as init process",
+    "[    4.544129] EXT4-fs (mmcblk0p1): mounted filesystem r/w without journal",
     "qiming-soc linux ready",
     "#",
     "cat /proc/cpuinfo",
     "processor: 0",
-    "hart: 0",
     "isa: rv32ima_zicbom_zicntr_zicsr_zifencei_zaamo_zalrsc",
     "mmu: sv32",
-    "mvendorid: 0x0",
-    "marchid: 0x0",
-    "mimpid: 0x0",
-    "hart isa: rv32ima_zicbom_zicntr_zicsr_zifencei_zaamo_zalrsc",
     "#",
     "uname -a",
-    "Linux qiming 6.18.7 #12 Sun Dec  6 07:26:00 CST 2026 riscv32 GNU/Linux",
+    "Linux qiming 6.18.7 #42 Tue Dec 22 04:41:13 CST 2026 riscv32 GNU/Linux",
     "#",
+    "poweroff -f",
+    "[   14.563306] reboot: Power down",
   ];
 
   // 动画中的硬件事件时间窗
@@ -4283,25 +4494,21 @@ var a=document.createElement('script');a.type='module';a.textContent=document.ge
     const iSbi = RAW.indexOf('OpenSBI v1.6');
     const iLin = RAW.findIndex(l => l.startsWith('['));
     const iSh = RAW.indexOf('qiming-soc linux ready');
-    const boot = [1.3, null, 5.8, 6.2, 6.6, 7.0];
+    const boot = [1.3, 5.8, 6.8, 12.8];
     for (; i < iSbi; i++) {
       const l = RAW[i], m = xferRe.exec(l);
-      if (l.startsWith('ddr: wait calib')) {
-        const k = l.indexOf(' done');
-        out.push(k > 0 ? [[2.2, l.slice(0, k)], [CALIB[1] + 0.1, l.slice(k)]] : [[2.2, l]]);
-      } else if (m) {
+      if (l.startsWith('boot: loaded')) out.push([[12.8, l]]);
+      else if (m) {
         acc += +m[1];
-        out.push([[XFER[0] + (XFER[1] - XFER[0]) * acc / total, l]]);
-      } else if (l.startsWith('flash: read')) out.push([[12.8, l]]);
-      else if (l.startsWith('boot: jump')) out.push([[13.4, l]]);
-      else out.push([[boot[i] != null ? boot[i] : 7.0, l]]);
+        out.push([[XFER[0] + (XFER[1] - XFER[0]) * acc / (total || 1), l]]);
+      } else out.push([[boot[i] != null ? boot[i] : 7.0, l]]);
     }
     // OpenSBI：约 0.11 s 一行
-    for (tc = 14.0; i < iLin; i++, tc += 0.11) out.push([[tc, RAW[i]]]);
+    for (tc = 14.0; i < iLin; i++, tc += 0.18) out.push([[tc, RAW[i]]]);
     // Linux：按内核时间戳拉开节奏
     for (let k = 0; i < iSh; i++, k++) {
       const m = /^\[\s*([\d.]+)\]/.exec(RAW[i]);
-      out.push([[20.8 + k * 0.085 + (m ? +m[1] : 0) * 1.45, RAW[i]]]);
+      out.push([[20.8 + k * 0.25 + (m ? +m[1] : 0) * 1.15, RAW[i]]]);
     }
     // shell：提示符和其后回显的命令合并成一行
     tc = 32.4;
@@ -4350,7 +4557,72 @@ var a=document.createElement('script');a.type='module';a.textContent=document.ge
       'radial-gradient(ellipse at center, #1d1811 0%, #17130e 55%, #110e0a 100%)';
     root.style.backgroundColor = BGC;
 
-    const svg = el('svg', { viewBox: '0 0 1120 700', preserveAspectRatio: 'xMidYMid meet' });
+    // ---------- 弹性画幅 ----------
+    // 设计画幅 1120×700；容器比 1.6 更宽时，把多出来的宽度按权重分给这些只有走线 / 空白的竖向空隙带
+    const W0 = 1120, H0 = 700, WMAX = 1904;
+    const FLEX = [
+      [0, 36, .3], [276, 296, 1], [430, 448, 1.2], [606, 626, .8], [656, 676, 1], [1084, 1120, .3]
+    ];
+    let VW = W0, FX = x => x;
+    function layout() {
+      const r = root.getBoundingClientRect();
+      const asp = r.height > 0 ? r.width / r.height : W0 / H0;
+      VW = Math.round(Math.min(WMAX, Math.max(W0, H0 * asp)));
+      const extra = VW - W0;
+      if (extra <= 0) { FX = x => x; return; }
+      const sum = FLEX.reduce((a, b) => a + b[2], 0);
+      let acc = 0;
+      const seg = FLEX.map(([a, b, w]) => { const s = { a, b, e: extra * w / sum, base: acc }; acc += s.e; return s; });
+      FX = x => {
+        let off = 0;
+        for (const s of seg) { if (x <= s.a) break; off = s.base + s.e * Math.min(1, (x - s.a) / (s.b - s.a)); }
+        return x + off;
+      };
+    }
+    // 把设计坐标里的 x 换成拉伸后的坐标：rect 改 x 和 width，点列 / 路径逐点换 x，文字只挪锚点
+    function mapD(d) {
+      const toks = d.match(/[A-Za-z]|-?\d*\.?\d+(?:[eE][-+]?\d+)?/g) || [];
+      const out = [];
+      let i = 0, cmd = '';
+      while (i < toks.length) {
+        const tk = toks[i];
+        if (/^[A-Za-z]$/.test(tk)) { cmd = tk; out.push(tk); i++; continue; }
+        if (cmd === 'H') { out.push(FX(+toks[i++])); continue; }
+        if (cmd === 'V' || cmd === 'h' || cmd === 'v') { out.push(toks[i++]); continue; }
+        if (cmd === 'M' || cmd === 'L') { out.push(FX(+toks[i++])); out.push(toks[i++]); continue; }
+        out.push(toks[i++]); // 其余（相对坐标等）原样保留
+      }
+      return out.join(' ');
+    }
+    function stretch(svg) {
+      const walk = e => {
+        const t = e.tagName;
+        if (t === 'marker' || e.hasAttribute('data-local')) return;
+        if (t === 'rect') {
+          if (e.hasAttribute('x') || e.hasAttribute('width')) {
+            const x = +e.getAttribute('x') || 0, w = +e.getAttribute('width') || 0;
+            e.setAttribute('x', FX(x)); e.setAttribute('width', Math.max(0, FX(x + w) - FX(x)));
+          }
+        } else if (t === 'text') { if (e.hasAttribute('x')) e.setAttribute('x', FX(+e.getAttribute('x'))); }
+        else if (t === 'line') {
+          if (e.hasAttribute('x1')) e.setAttribute('x1', FX(+e.getAttribute('x1')));
+          if (e.hasAttribute('x2')) e.setAttribute('x2', FX(+e.getAttribute('x2')));
+        } else if (t === 'circle') { if (e.hasAttribute('cx')) e.setAttribute('cx', FX(+e.getAttribute('cx'))); }
+        else if (t === 'polyline' || t === 'polygon') {
+          const p = e.getAttribute('points');
+          if (p) e.setAttribute('points', p.trim().split(/\s+/).map(pt => {
+            const [x, y] = pt.split(','); return FX(+x) + ',' + y;
+          }).join(' '));
+        } else if (t === 'path') { const d = e.getAttribute('d'); if (d) e.setAttribute('d', mapD(d)); }
+        for (const c of e.children) walk(c);
+      };
+      for (const c of svg.children) walk(c);
+    }
+    let curPh = -1, draw = () => {};
+
+    function bind() {
+      root.innerHTML = '';
+      const svg = el('svg', { viewBox: `0 0 ${VW} ${H0}`, preserveAspectRatio: 'xMidYMid meet' });
     svg.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block';
     svg.style.fontFamily = SANS;
     root.appendChild(svg);
@@ -4368,8 +4640,8 @@ var a=document.createElement('script');a.type='module';a.textContent=document.ge
 
     // 标题与技术说明
     txt(svg, 40, 36, '存储与启动\u00a0\u00a0BootROM → OpenSBI → Linux', { 'font-size': 14, 'font-weight': 600 });
-    txt(svg, 1084, 36, 'BootROM 等 MIG 校准并自检 DDR3，QSPI 四线读（0x6B）搬运镜像，' +
-      '跳 OpenSBI（M 模式）→ Linux（S 模式）', { fill: SUB, 'text-anchor': 'end' });
+    txt(svg, 1084, 36, 'BootROM 检 0x800F_F000 魔数或以 SCK=25MHz 搬运 QFM2（15 段 10.5MB），' +
+      '经 OpenSBI → Linux switch_root 到 SD ext4', { fill: SUB, 'text-anchor': 'end' });
 
     const baseL = el('g', {}, svg), partL = el('g', {}, svg), flowL = el('g', {}, svg),
       movL = el('g', {}, svg), noteL = el('g', {}, svg);
@@ -4456,7 +4728,7 @@ var a=document.createElement('script');a.type='module';a.textContent=document.ge
       { a: '0x8000_0000', n: 'OpenSBI', h: 53, c: ST, ddr: true },
       { a: '0x8040_0000', n: 'Kernel', h: 76, c: ST, ddr: true },
       { a: '0x8220_0000', n: 'dtb', h: 29, c: ST, ddr: true },
-      { a: '', n: '…', h: 29, c: ST, ddr: true },
+      { a: '0x80C0_0000', n: '其余段', h: 29, c: ST, ddr: true },
     ];
     let y = 612;
     SEGS.forEach(s => {
@@ -4473,6 +4745,7 @@ var a=document.createElement('script');a.type='module';a.textContent=document.ge
     const ddrFill = el('rect', { x: BX + 3, y: ddrBot - 3, width: 4, height: 0, rx: 2, fill: GOLD }, movL);
     // PC 指针（CPU 金）
     const pc = el('g', {}, movL);
+    pc.setAttribute('data-local', '1');
     el('path', { d: 'M0 0 L9 -6 V-2.5 H24 V2.5 H9 V6 Z', fill: GOLD }, pc);
     mono(pc, 28, 4, 'PC', { fill: GOLD, 'font-size': 12 });
     const PCX = BX + BW + 4;
@@ -4480,13 +4753,13 @@ var a=document.createElement('script');a.type='module';a.textContent=document.ge
       : ph === 4 ? SEGS[5].y + SEGS[5].h / 2 : SEGS[6].y + SEGS[6].h / 2;
 
     // ---------- 中列：存储器件 ----------
-    panel(296, 126, 360, 498, '存储器件', '镜像 9.5MB / 1.93 s');
+    panel(296, 126, 360, 498, '存储器件', 'QFM2 10.5MB · 15 段');
     // DDR 时钟域：只在跨时钟处出现，左右两半
-    const DX0 = 304, DX1 = 648, DY0 = 156, DY1 = 246, DSP = 368;
+    const DX0 = 304, DX1 = 648, DY0 = 156, DY1 = 246, DSP = 412;
     el('rect', { x: DX0, y: DY0, width: DX1 - DX0, height: DY1 - DY0, rx: 3, fill: CLKB, stroke: CLKE,
       'stroke-width': 1 }, baseL);
     el('line', { x1: DSP, y1: DY0, x2: DSP, y2: DY1, stroke: CLKE, 'stroke-dasharray': '3 3' }, baseL);
-    mono(baseL, DSP - 4, DY0 + 14, 'clk 50MHz', { 'text-anchor': 'end', fill: SUB, 'font-size': 11 });
+    mono(baseL, DSP - 4, DY0 + 14, 'clk_cpu 100MHz', { 'text-anchor': 'end', fill: SUB, 'font-size': 11 });
     mono(baseL, DSP + 4, DY0 + 14, 'ui_clk 100MHz', { fill: CLKT, 'font-size': 11 });
     mono(baseL, 312, 203, 'S2 AXI4', { fill: SIG, 'font-size': 11 });
     const wAxi = wire('M312 212 H379', BR, 'br');
@@ -4494,7 +4767,7 @@ var a=document.createElement('script');a.type='module';a.textContent=document.ge
     txt(dMig.g, 388, 226, '校准', { fill: SUB, 'font-size': 11 });
     const BAR = (x, yb, w) => {
       el('rect', { x, y: yb - 7, width: w, height: 6, rx: 3, fill: 'rgba(255,236,210,.08)' }, baseL);
-      return { f: el('rect', { x, y: yb - 7, width: 0, height: 6, rx: 3, fill: GOLD }, movL), w };
+      return { f: el('rect', { x, y: yb - 7, width: 0, height: 6, rx: 3, fill: GOLD }, movL), w, x };
     };
     const bCal = BAR(424, 226, 116); bCal.f.setAttribute('fill', ST);  // 校准是 MIG 自己做的，用存储紫
     const vCal = mono(movL, 632, 226, '', { 'text-anchor': 'end', 'font-size': 11 });
@@ -4511,7 +4784,7 @@ var a=document.createElement('script');a.type='module';a.textContent=document.ge
     const dFlash = part(304, FY, 126, FH, ST, true, 'QSPI Flash', '片外');
     txt(dFlash.g, 312, FY + 40, '四线读 0x6B', { fill: SUB, 'font-size': 11 });
     mono(dFlash.g, 312, FY + 60, 'id 0x0020ba18', { fill: SIG, 'font-size': 11 });
-    const dQspi = part(448, FY, 158, FH, IO, false, 'QSPI 控制器', 'clk/2');
+    const dQspi = part(448, FY, 158, FH, IO, false, 'QSPI 控制器', 'sckdiv=1');
     mono(dQspi.g, 456, FY + 72, '0x1000_3000', { fill: SIG, 'font-size': 11 });
     const ctrB = mono(movL, 456, FY + 38, '', { 'font-size': 11 });
     const ctrT = mono(movL, 456, FY + 56, '', { 'font-size': 11 });
@@ -4519,7 +4792,7 @@ var a=document.createElement('script');a.type='module';a.textContent=document.ge
     const wUp = wire(`M606 ${FYM} H626 V337`, BR, 'br');
     // 搬运数据块：Flash → QSPI 控制器 → DDR，进出控制器框时隐藏，不压框内文字
     const flowPath = el('path', { d: `M430 ${FYM} H626 V340`, fill: 'none', stroke: 'none' }, flowL);
-    const flowLen = flowPath.getTotalLength();
+    let flowLen = 0;
     const NBK = 8;
     const blocks = Array.from({ length: NBK }, () => el('rect', { width: 9, height: 6, rx: 1.5, fill: GOLD }, flowL));
 
@@ -4527,11 +4800,11 @@ var a=document.createElement('script');a.type='module';a.textContent=document.ge
     txt(dSram.g, 312, 498, '片上 BRAM', { fill: SUB, 'font-size': 11 });
     const dRom = part(304, 528, 344, 72, ST, false, 'BootROM 16KB', '0x0000_1000');
     txt(dRom.g, 312, 570, '片上 · 复位向量 0x1000', { fill: SUB, 'font-size': 11 });
-    txt(dRom.g, 312, 588, '校准等待 · DDR 自检 · Flash 搬运', { fill: SIG, 'font-size': 11 });
+    txt(dRom.g, 312, 588, '魔数检测 · QFLM 等待 · QFM2 搬运', { fill: SIG, 'font-size': 11 });
 
     // ---------- 右列：串口终端（中性） ----------
     const TX = 676, TY = 126, TW = 408, TH = 498;
-    panel(TX, TY, TW, TH, '串口终端', 'COM7 · 115200 · 达芬奇 Pro 实录');
+    panel(TX, TY, TW, TH, '串口终端', 'COM7 · 115200 · QM2 实录');
     el('rect', { x: TX + 1, y: TY + 26, width: TW - 2, height: TH - 27, fill: 'rgba(8,6,4,.28)' }, baseL);
     el('line', { x1: TX, y1: TY + 26, x2: TX + TW, y2: TY + 26, stroke: PANEL }, baseL);
     const clipId = 'memTermClip' + (++uid);
@@ -4563,7 +4836,7 @@ var a=document.createElement('script');a.type='module';a.textContent=document.ge
       lgx += 17 + t.getComputedTextLength() + 18;
     });
     el('rect', { x: lgx, y: LGY - 9, width: 12, height: 10, rx: 2, fill: CLKB, stroke: CLKE }, baseL);
-    lgx += 17 + txt(baseL, lgx + 17, LGY, 'DDR 时钟域 100MHz', { fill: SUB, 'font-size': 11 }).getComputedTextLength() + 18;
+    lgx += 17 + txt(baseL, lgx + 17, LGY, 'CPU 100MHz / ui_clk 100MHz', { fill: SUB, 'font-size': 11 }).getComputedTextLength() + 18;
     el('rect', { x: lgx, y: LGY - 7, width: 9, height: 6, rx: 1.5, fill: GOLD }, baseL);
     txt(baseL, lgx + 15, LGY, 'CPU 发起（PC、搬运数据）', { fill: SUB, 'font-size': 11 });
 
@@ -4589,12 +4862,12 @@ var a=document.createElement('script');a.type='module';a.textContent=document.ge
       const n = NOTE[ph];
       noteT.textContent = PHASES[ph].cap;
       const w = noteT.getComputedTextLength();
-      const tx = clamp(n.gx - 14, 40, 1084 - w);
-      noteT.setAttribute('x', tx);
-      noteLine.setAttribute('points', `${n.a[0]},${n.a[1]} ${n.gx},${n.a[1]} ${n.gx},${NBY - 13}`);
+      const tx = clamp(FX(n.gx - 14), FX(40), FX(1084) - w);
+      noteT.setAttribute('x', tx.toFixed(1));
+      noteLine.setAttribute('points', `${FX(n.a[0]).toFixed(1)},${n.a[1]} ${FX(n.gx).toFixed(1)},${n.a[1]} ${FX(n.gx).toFixed(1)},${NBY - 13}`);
       noteLine.setAttribute('stroke', n.c);
       noteDot.setAttribute('fill', n.c);
-      noteDot.setAttribute('cx', n.a[0]); noteDot.setAttribute('cy', n.a[1]);
+      noteDot.setAttribute('cx', FX(n.a[0]).toFixed(1)); noteDot.setAttribute('cy', n.a[1]);
     };
 
     // ---------- 渲染：画面只由剧本时间 t 决定 ----------
@@ -4607,7 +4880,6 @@ var a=document.createElement('script');a.type='module';a.textContent=document.ge
     const segOnF = ph => [ph <= 3, false, false, false, ph >= 1 && ph <= 3 ? 0.35 : 0, ph === 3 || ph === 4,
       ph === 3 || ph >= 5, ph === 3 || ph === 5, false];
 
-    let curPh = -1;
     const onPhase = (ph) => {
       if (ph === curPh) return false;
       curPh = ph;
@@ -4626,7 +4898,7 @@ var a=document.createElement('script');a.type='module';a.textContent=document.ge
       const nd = NODE_OF[ph], last1 = NODES.length - 1;
       const fr = nd < last1 ? clamp((t - NODES[nd].t) / (NODES[nd + 1].t - NODES[nd].t), 0, 1) : 0;
       const px = nd < last1 ? NX[nd] + (NX[nd + 1] - NX[nd]) * fr : NX[nd];
-      prog.setAttribute('x2', px.toFixed(1));
+      prog.setAttribute('x2', FX(px).toFixed(1));
       prog.setAttribute('opacity', fade.toFixed(3));
       nodes.forEach((n, i) => {
         const k = (i <= nd ? ramp((t - NODES[i].t) / 0.5) : 0) * fade;
@@ -4649,7 +4921,7 @@ var a=document.createElement('script');a.type='module';a.textContent=document.ge
 
       // PC
       const pcY = phLv(pcTarget, t, ph, 0.8);
-      pc.setAttribute('transform', `translate(${PCX} ${(ph === 0 ? pcTarget(0) : pcY).toFixed(1)})`);
+      pc.setAttribute('transform', `translate(${FX(PCX).toFixed(1)} ${(ph === 0 ? pcTarget(0) : pcY).toFixed(1)})`);
       pc.setAttribute('opacity', fade.toFixed(3));
       const pcTxt = ph <= 3 ? 'PC ∈ BootROM · M 模式' : ph === 4 ? 'PC ∈ OpenSBI · M 模式' : 'PC ∈ Kernel · S 模式';
       if (pcRead.textContent !== pcTxt) pcRead.textContent = pcTxt;
@@ -4672,9 +4944,9 @@ var a=document.createElement('script');a.type='module';a.textContent=document.ge
       const pc1 = win(t, CALIB), pc2 = win(t, SELFT);
       const bv = [[bCal, vCal, pc1, pc1 >= 1 ? 'done' : pc1 > 0 ? '...' : ''],
         [bSt, vSt, pc2, pc2 > 0 ? fmt(Math.round(pc2 * 4096)) + ' KB' : ''],
-        [bIm, vIm, xp, xp > 0 ? (xp * 9.46).toFixed(2) + ' MB' : '']];
+        [bIm, vIm, xp, xp > 0 ? (xp * 10.53).toFixed(2) + ' MB' : '']];
       bv.forEach(([b, v, k, s]) => {
-        b.f.setAttribute('width', (b.w * k).toFixed(1));
+        b.f.setAttribute('width', ((FX(b.x + b.w) - FX(b.x)) * k).toFixed(1));
         b.f.setAttribute('opacity', fade.toFixed(3));
         if (v.textContent !== s) v.textContent = s;
         v.setAttribute('opacity', fade.toFixed(3));
@@ -4687,14 +4959,14 @@ var a=document.createElement('script');a.type='module';a.textContent=document.ge
         blocks.forEach((b, i) => {
           const u = ((t * 0.55) + i / NBK) % 1;
           const p = flowPath.getPointAtLength(u * flowLen);
-          const hid = p.x > 444 && p.x < 610 && Math.abs(p.y - FYM) < 1;
+          const hid = p.x > FX(444) && p.x < FX(610) && Math.abs(p.y - FYM) < 1;
           b.setAttribute('x', (p.x - 4.5).toFixed(1));
           b.setAttribute('y', (p.y - 3).toFixed(1));
           b.setAttribute('opacity', hid ? 0 : Math.min(1, u * 6, (1 - u) * 6).toFixed(3));
         });
       }
-      const sB = ph >= 3 && t >= XFER[0] ? `已读 ${fmt(Math.round(xp * 9915495))} B` : '';
-      const sT = ph >= 3 && t >= XFER[0] ? `用时 ${fmt(Math.round(xp * 1934))} ms` : '';
+      const sB = ph >= 3 && t >= XFER[0] ? `已读 ${fmt(Math.round(xp * 10525526))} B` : '';
+      const sT = ph >= 3 && t >= XFER[0] ? `QFM2 15 段 · 25MHz` : '';
       if (ctrB.textContent !== sB) ctrB.textContent = sB;
       if (ctrT.textContent !== sT) ctrT.textContent = sT;
       ctrB.setAttribute('opacity', fade.toFixed(3));
@@ -4727,13 +4999,17 @@ var a=document.createElement('script');a.type='module';a.textContent=document.ge
       term.setAttribute('opacity', fade.toFixed(3));
       if (rows.length) {
         const lr = rows.length - 1;
-        cursor.setAttribute('x', (TX + 11 + Math.min(rows[lr].length, COLS - 1) * CW).toFixed(1));
+        cursor.setAttribute('x', FX(TX + 11 + Math.min(rows[lr].length, COLS - 1) * CW).toFixed(1));
         cursor.setAttribute('y', (BODY0 + 14 + (lr - scroll) * LH - 10).toFixed(1));
       } else {
-        cursor.setAttribute('x', TX + 11);
+        cursor.setAttribute('x', FX(TX + 11));
         cursor.setAttribute('y', BODY0 + 4);
       }
       return changed;
+    }
+      draw = render;
+      if (VW > W0) stretch(svg);
+      flowLen = flowPath.getTotalLength();
     }
 
     // ---------- 播放控制 ----------
@@ -4742,7 +5018,7 @@ var a=document.createElement('script');a.type='module';a.textContent=document.ge
     const beatEnd = b => (b < BEATS - 1 ? PHASES[b + 1].t : OUT0) - 0.05;
     let t = 0, playing = true, raf = 0, last = 0, alive = true;
     const notify = () => api.onBeat && api.onBeat(curPh, BEATS, playing);
-    const show = () => { if (render(t)) notify(); };
+    const show = () => { if (draw(t)) notify(); };
     function frame(now) {
       raf = 0;
       if (!alive || !playing) return;
@@ -4766,6 +5042,18 @@ var a=document.createElement('script');a.type='module';a.textContent=document.ge
       raf = 0;
       notify();
     };
+    layout(); bind();
+    let lastW = VW;
+    function relayout() {
+      layout();
+      if (VW === lastW) return;
+      lastW = VW;
+      bind();
+      curPh = -1;
+      draw(t);
+    }
+    addEventListener('resize', relayout);
+
     show();
     last = performance.now();
     raf = requestAnimationFrame(frame);
@@ -4776,6 +5064,7 @@ var a=document.createElement('script');a.type='module';a.textContent=document.ge
         alive = false;
         if (raf) cancelAnimationFrame(raf);
         raf = 0;
+        removeEventListener('resize', relayout);
         root.innerHTML = '';
         root.style.background = oldBg;
       },
@@ -4785,13 +5074,13 @@ var a=document.createElement('script');a.type='module';a.textContent=document.ge
           pause();
           const nb = ((curPh + (d < 0 ? -1 : 1)) % BEATS + BEATS) % BEATS;
           t = beatEnd(nb);
-          render(t);
+          draw(t);
           notify();
         },
         restart() {
           pause();
           t = 0;
-          render(t);
+          draw(t);
           play();
           notify();
         },
@@ -4807,9 +5096,9 @@ var a=document.createElement('script');a.type='module';a.textContent=document.ge
     eye: 'MEMORY · BOOT',
     ref: false,
     chapter: 'ch3 · 启动链',
-    desc: '从 0x1000 的第一条指令到 Linux 提示符：BootROM 校准 DDR、搬运镜像，再交给 OpenSBI。',
+    desc: '从 0x1000 启动：查 0x800F_F000 魔数，经 QSPI 四线读把 QFM2 镜像搬入 DDR，跳 OpenSBI → Linux，/init 挂 SD 根文件系统。',
     specs: [['BootROM', '16KB @0x0000_1000'], ['SRAM', '64KB @0x0800_0000'],
-      ['DDR3', '512MB @0x8000_0000'], ['Flash 搬运', '9.5MB / 1.93 s']],
+      ['DDR3', '512MB @0x8000_0000'], ['Flash 搬运', '10.5MB · QFM2']],
     mount,
   };
 })();
@@ -4868,16 +5157,17 @@ var a=document.createElement('script');a.type='module';a.textContent=document.ge
     pts.push([x0 + levels.length * w, Y(prev)]);
     return pts;
   }
-  // 折线只画到 xe 为止：扫描线从左往右推进
-  function clipPoly(pts, xe) {
+  // 折线只画到 xe 为止：扫描线从左往右推进（x 经 mx 映射到拉伸后的坐标，xe 仍是设计坐标）
+  function clipPoly(pts, xe, mx) {
+    const M = mx || (v => v);
     if (xe <= pts[0][0]) return { d: '', tip: null };
-    let d = 'M' + pts[0][0] + ' ' + pts[0][1], tip = pts[0];
+    let d = 'M' + M(pts[0][0]).toFixed(1) + ' ' + pts[0][1], tip = pts[0];
     for (let i = 1; i < pts.length; i++) {
       const p = pts[i], q = pts[i - 1];
-      if (p[0] <= xe) { d += 'L' + p[0].toFixed(1) + ' ' + p[1].toFixed(1); tip = p; }
+      if (p[0] <= xe) { d += 'L' + M(p[0]).toFixed(1) + ' ' + p[1].toFixed(1); tip = p; }
       else {
         const f = (xe - q[0]) / (p[0] - q[0] || 1), y = q[1] + (p[1] - q[1]) * f;
-        d += 'L' + xe.toFixed(1) + ' ' + y.toFixed(1); tip = [xe, y]; break;
+        d += 'L' + M(xe).toFixed(1) + ' ' + y.toFixed(1); tip = [xe, y]; break;
       }
     }
     return { d, tip };
@@ -4886,29 +5176,29 @@ var a=document.createElement('script');a.type='module';a.textContent=document.ge
   // 每个外设一段演示；未点击时按卡片顺序轮播，点击后只循环所选外设
   const PH = [
     { id: 'clint', d: 6.0, card: 0,
-      cap: 'CLINT：mtime 以 10 MHz 递增，追上 mtimecmp 时 mtip 拉高；CPU 陷入 M 模式，写新 mtimecmp 后 mtip 回落（演示放慢）' },
+      cap: 'CLINT：mtime 以 100 MHz 递增（MTIME_DIV=1），追上 mtimecmp 时 mtip 拉高；CPU 陷入 M 模式，写新 mtimecmp 后 mtip 回落（演示放慢）' },
     { id: 'plic', d: 6.6, card: 1,
-      cap: 'PLIC：UART（源 1）、GPU（源 5）先后挂起，优先级相同取源号小者，经 S 模式 context 拉高 seip；claim 取源号，complete 结束' },
+      cap: 'PLIC：源 1~4 为 UART/GPIO/SPI/QSPI，源 5 为 GPU（ch4 预留）；演示 UART 与 GPU 挂起，优先级相同取源号小者，经 S 模式 context 拉高 seip；claim 取源号，complete 结束' },
     { id: 'uart', d: 8.4, card: 2,
       cap: 'UART：CPU 连写 THR，字节进发送 FIFO；TX 线按 8N1 逐位移出（起始位 0、LSB 先、停止位 1），终端逐字显示' },
     { id: 'gpio', d: 7.0, card: 3,
       cap: 'GPIO：GPIO_TRI 把低 8 位设为输出，写 GPIO_DATA 后引脚电平随之变化；按键所在的输入位由引脚决定，读 GPIO_DATA 得到当前电平' },
     { id: 'spi', d: 7.2, card: 4,
-      cap: 'SPI：CS 拉低选中 SD 卡，模式 0 下 SCK 上升沿采样；MOSI 送出 CMD0 首字节 0x40（MSB 先），随后读回响应 R1 = 0x01（演示放慢）' },
+      cap: 'SPI：接 SD 卡（spi0.0 / mmc_spi，Linux 挂载 /dev/mmcblk0p1 16MB ext4 根文件系统）；模式 0 下 CS 拉低，MOSI 送 CMD0 首字节 0x40，读回 R1 = 0x01（演示放慢）' },
     { id: 'qspi', d: 5.6, card: 5,
-      cap: 'QSPI：四线读 0x6B 的数据阶段每个 SCK 传 4 位，单线只用 1 根；9.5MB 镜像 1.93 s 读完（单线约 28 s）' },
+      cap: 'QSPI：四线读 0x6B（sckdiv=1，SCK=25MHz）数据阶段每 SCK 传 4 位，单线只用 1 根；QFM2 镜像约 10.5MB（10,525,526 B）' },
     { id: 'syscon', d: 7.0, card: 6,
-      cap: 'SYSCON：poweroff 时向 0x1000_4000 写魔数 0x5555；SYSCON 先排空总线在途事务，再拉低软复位并停住，系统断电直到重新上电' }
+      cap: 'SYSCON：0x1000_4000 偏移 0x00 写 0x5555（poweroff 排空后停在复位），偏移 0x20 写 0x7777（reboot 走软复位链从 BootROM 重启）' }
   ];
   const PIDX = {};
   PH.forEach((p, i) => { PIDX[p.id] = i; });
 
   const CARDS = [
-    ['CLINT', '0x0200_0000', 'sifive,clint0', 'mtime 10 MHz'],
+    ['CLINT', '0x0200_0000', 'sifive,clint0', 'mtime 100 MHz'],
     ['PLIC', '0x0C00_0000', 'sifive,plic', '-1.0.0'],
     ['UART', '0x1000_0000', 'ns16550a', '115200 8N1'],
     ['GPIO', '0x1000_1000', 'xlnx,xps-gpio', '-1.00.a'],
-    ['SPI', '0x1000_2000', 'sifive,spi0', '接 SD 卡'],
+    ['SPI', '0x1000_2000', 'sifive,spi0', 'SD · spi0.0'],
     ['QSPI', '0x1000_3000', 'sifive,spi0', 'Flash 四线读'],
     ['SYSCON', '0x1000_4000', 'syscon', '关机 / 重启']
   ];
@@ -4921,7 +5211,7 @@ var a=document.createElement('script');a.type='module';a.textContent=document.ge
   const U_F = 0.9;                          // 一帧 10 位的时长（演示放慢）
 
   const C = { t0: 0.4, te: 5.0, tc: 2.3, tw: 3.4 };   // CLINT 剧本时刻
-  const CMP0 = 10000000, CMP1 = CMP0 + 100000, MRATE = 24; // 演示用 mtime 速度（tick/s）
+  const CMP0 = 10000000, CMP1 = CMP0 + 1000000, MRATE = 24; // 演示用 mtime 速度（tick/s）
 
   const QDATA = [0x71, 0x69, 0x6d, 0x69, 0x6e, 0x67, 0x2d, 0x73]; // 示意数据
 
@@ -4941,7 +5231,7 @@ var a=document.createElement('script');a.type='module';a.textContent=document.ge
     ref: false,
     chapter: 'ch2 · SoC',
     desc: '七个外设，寄存器按上游规范实现。Linux 不改一行驱动，开机即识别。',
-    specs: [['总线', 'APB 32 位 · 8 从设备'], ['PLIC', '31 源 · 2 context'],
+    specs: [['总线', 'APB 32 位 · 7 从设备'], ['PLIC', '31 源 · 2 context'],
       ['UART', '16550 · 115200 8N1'], ['QSPI', '四线读 0x6B']],
 
     mount(root, api) {
@@ -4949,11 +5239,107 @@ var a=document.createElement('script');a.type='module';a.textContent=document.ge
       const oldBg = root.style.background;
       root.style.background = `radial-gradient(ellipse at 50% 45%, #1d1811 0%, ${BG} 55%, #110e0a 100%)`;
       root.style.backgroundColor = BG;
-      const svgRoot = el('svg', { viewBox: '0 0 1120 720', width: '100%', height: '100%',
+      // ---------- 弹性画幅 ----------
+      // 设计画幅 1120×720。容器比 1.556 更宽时，viewBox 宽度相加、高度不变，多出来的宽度只按权重
+      // 分给"竖向空隙带"；方块与文字尺寸不变，只是间距变松。容器不比设计宽时保持原样。
+      // 画面上下两块内容的空隙位置互不相同，各用一张映射：
+      //   FLEXT 顶部 APB 条带（卡片的空档、左右留白）
+      //   FLEXB 下方示波器/动画区（各外设图示之间只走线的竖缝，卡在 GPIO 位格的分界上）
+      const W0 = 1120, H0 = 720, WMAX = 1900;
+      const FLEXT = [
+        [3, 10, .4],       // 左边距
+        [90, 106, .8],     // axi2apb → 第一张外设卡片
+        [203, 219, 1],     // 卡片 CLINT | PLIC
+        [316, 332, 1],     // 卡片 PLIC | UART
+        [429, 445, 1],     // 卡片 UART | GPIO
+        [542, 558, 1],     // 卡片 GPIO | SPI
+        [655, 671, 1],     // 卡片 SPI | QSPI
+        [768, 784, 1],     // 卡片 QSPI | SYSCON
+        [881, 897, .8],    // SYSCON → CPU 框
+        [990, 1012, .4]    // 右边界留白（CPU 框之外）
+      ];
+      const FLEXB = [
+        [3, 10, .4],    // 左边距（示波器框左边界之外）；CLINT 里程计所在的 60~250 整体不动
+        // 以下都是 2px 竖向空档，正好卡在 GPIO 32 位格的分界上：位格与位值尺寸不变，只放宽间距
+        [248, 250, 1], [275, 277, 1], [302, 304, 1], [329, 331, 1], [356, 358, 1],
+        [383, 385, 1], [410, 412, 1], [437, 439, 1], [464, 466, 1], [491, 493, 1],
+        [518, 520, 1], [545, 547, 1], [572, 574, 1], [599, 601, 1], [626, 628, 1],
+        [653, 655, 1], [680, 682, 1], [707, 709, 1], [734, 736, 1], [761, 763, 1],
+        [788, 790, 1], [815, 817, 1], [842, 844, 1], [869, 871, 1], [896, 898, 1],
+        [975, 990, .6]  // 示波器框内右侧空白（读数之前）
+      ];
+      let VW = W0, FXt = x => x, FXb = x => x;
+      function flexMap(list, extra) {
+        if (extra <= 0) return x => x;
+        const sum = list.reduce((a, b) => a + b[2], 0);
+        let acc = 0;
+        const seg = list.map(([a, b, w]) => { const s = { a, b, e: extra * w / sum, base: acc }; acc += s.e; return s; });
+        return x => {
+          let off = 0;
+          for (const s of seg) { if (x <= s.a) break; off = s.base + s.e * Math.min(1, (x - s.a) / (s.b - s.a)); }
+          return x + off;
+        };
+      }
+      function layout() {
+        // 用布局尺寸而不是 rect：外壳入场动画会临时缩放容器，rect 不可靠
+        const w = root.clientWidth || root.getBoundingClientRect().width;
+        const h = root.clientHeight || root.getBoundingClientRect().height;
+        const asp = h > 0 ? w / h : W0 / H0;
+        VW = Math.round(Math.min(WMAX, Math.max(W0, H0 * asp)));
+        const extra = VW - W0;
+        FXt = flexMap(FLEXT, extra);
+        FXb = flexMap(FLEXB, extra);
+      }
+      layout();
+      // 静态元素统一走这里：rect 改 x 与 width，文字只挪锚点，path / points 逐点换 x。
+      // 设计值缓存在元素上，重复调用（窗口缩放）不会叠加映射。
+      const dNum = (e, at, k) => { if (e[k] === undefined) e[k] = +e.getAttribute(at) || 0; return e[k]; };
+      function mapD(d, mx) {
+        return d.replace(/([MmLlHhVvCcSsQqTtAaZz])([^MmLlHhVvCcSsQqTtAaZz]*)/g, (m, cmd, body) => {
+          const ns = (body.match(/-?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?/gi) || []).map(Number);
+          if (!ns.length) return m;
+          const U = cmd.toUpperCase(), abs = cmd === U, out = [];
+          if (U === 'H') ns.forEach(v => out.push(abs ? mx(v) : v));
+          else if (U === 'V') out.push(...ns);
+          else if (U === 'A') for (let i = 0; i + 6 < ns.length; i += 7)
+            out.push(ns[i], ns[i + 1], ns[i + 2], ns[i + 3], ns[i + 4], abs ? mx(ns[i + 5]) : ns[i + 5], ns[i + 6]);
+          else for (let i = 0; i < ns.length; i += 2) { out.push(abs ? mx(ns[i]) : ns[i]); if (i + 1 < ns.length) out.push(ns[i + 1]); }
+          return cmd + ' ' + out.map(v => +(v.toFixed(2))).join(' ');
+        });
+      }
+      function stretch(node, mx) {
+        const walk = e => {
+          const tag = e.tagName;
+          if (tag === 'rect' || tag === 'mask') {
+            if (e.hasAttribute('x')) {
+              const x = dNum(e, 'x', '__fx'), w = dNum(e, 'width', '__fw');
+              e.setAttribute('x', mx(x));
+              if (e.hasAttribute('width')) e.setAttribute('width', Math.max(0, mx(x + w) - mx(x)));
+            }
+          } else if (tag === 'text') {
+            if (e.hasAttribute('x')) e.setAttribute('x', mx(dNum(e, 'x', '__fx')));
+          } else if (tag === 'line') {
+            if (e.hasAttribute('x1')) e.setAttribute('x1', mx(dNum(e, 'x1', '__fx1')));
+            if (e.hasAttribute('x2')) e.setAttribute('x2', mx(dNum(e, 'x2', '__fx2')));
+          } else if (tag === 'circle') {
+            if (e.hasAttribute('cx')) e.setAttribute('cx', mx(dNum(e, 'cx', '__fcx')));
+          } else if (tag === 'path') {
+            if (e.__fd === undefined) e.__fd = e.getAttribute('d') || '';
+            e.setAttribute('d', mapD(e.__fd, mx));
+          } else if (tag === 'polyline' || tag === 'polygon') {
+            if (e.__fp === undefined) e.__fp = e.getAttribute('points') || '';
+            e.setAttribute('points', e.__fp.trim()
+              ? e.__fp.trim().split(/\s+/).map(q => { const [x, y] = q.split(','); return mx(+x) + ',' + y; }).join(' ') : '');
+          }
+          for (const c of e.children) walk(c);
+        };
+        walk(node);
+      }
+      const svgRoot = el('svg', { viewBox: `0 0 ${VW} ${H0}`, width: '100%', height: '100%',
         preserveAspectRatio: 'xMidYMid meet', style: `display:block;font-family:${SANS}` }, root);
       const defs = el('defs', {}, svgRoot);
       txt(svgRoot, 60, 38, '外设\u00a0\u00a0APB 从设备与中断', { size: 14, weight: 600, fill: TXT });
-      txt(svgRoot, 1060, 38, 'xbar S3 → axi2apb（AXI4 64 位 → APB 32 位，SETUP/ACCESS 两拍）→ apb_mux 8 从设备；CLINT mtip、PLIC seip/meip 直连 hart0',
+      txt(svgRoot, 1060, 38, 'xbar S3 → axi2apb（AXI4 64 位 → APB 32 位，SETUP/ACCESS 两拍）→ apb_mux 7 从设备（GPU ch4 预留）；CLINT mtip、PLIC seip/meip 直连 hart0',
         { fill: MUTE, anchor: 'end' });
       const svg = el('g', { transform: 'translate(60 62)' }, svgRoot);
       let clipN = 0;
@@ -5015,7 +5401,7 @@ var a=document.createElement('script');a.type='module';a.textContent=document.ge
           mask: `url(#${mid})`, opacity: 0 }, top);
         el('path', { d: `M893 ${ly}H901`, stroke: oA(.7), 'stroke-width': 1.4 }, top);
         const lab = txt(top, 909, ly + 4, k, { mono: true, size: 11, fill: SIG });
-        wires[k] = { hot, mp, lab, L };
+        wires[k] = { hot, mp, lab, sx, ly };   // L 随弹性画幅变化，在 render 里按 FX 重算
       }
 
       // APB 小数据包
@@ -5100,7 +5486,7 @@ var a=document.createElement('script');a.type='module';a.textContent=document.ge
       const K = {};
       {
         const g = G.clint;
-        head(g, 'CLINT · sifive,clint0 · mtime 10 MHz（演示放慢，纵轴不按比例）');
+        head(g, 'CLINT · sifive,clint0 · mtime 100 MHz（MTIME_DIV=1，演示放慢，纵轴不按比例）');
         const odo = (x, y, label) => {
           txt(g, x, y - 8, label, { mono: true, size: 11, fill: SIG });
           txt(g, x, y + 25, '0x', { mono: true, size: 24, fill: MUTE });
@@ -5121,7 +5507,7 @@ var a=document.createElement('script');a.type='module';a.textContent=document.ge
         K.ev = [
           [2.5, 455, '中断条件成立，CPU 陷入 M 模式', false],
           [2.5, 475, 'mcause = 0x80000007（机器定时器）', true],
-          [3.0, 505, 'sw mtimecmp ← mtime + 100000', true],
+          [3.0, 505, 'sw mtimecmp ← mtime + 1000000', true],
           [3.6, 525, '写入后 mtip 回落，mret 返回', false]
         ].map(e => ({ s: e[0], t: txt(g, 40, e[1], e[2], { mono: e[3], size: e[3] ? 11 : 12, fill: e[3] ? MUTE : TXT, attrs: { opacity: 0 } }) }));
         // 右侧曲线
@@ -5134,7 +5520,7 @@ var a=document.createElement('script');a.type='module';a.textContent=document.ge
         K.cmpG = el('g', {}, g);
         el('path', { d: 'M400 0H960', stroke: MUTE, 'stroke-width': 1, 'stroke-dasharray': '6 5' }, K.cmpG);
         txt(K.cmpG, 404, -8, 'mtimecmp', { mono: true, size: 11, fill: MUTE });
-        K.newLab = txt(g, 474, 296, '新值 = 旧值 + 100000（10 ms 后）', { fill: TXT, attrs: { opacity: 0 } });
+        K.newLab = txt(g, 474, 296, '新值 = 旧值 + 1000000（10 ms 后）', { fill: TXT, attrs: { opacity: 0 } });
         K.meet = el('circle', { cx: K.x(C.tc), cy: 370, r: 6, fill: 'none', stroke: LG, 'stroke-width': 1.6, opacity: 0 }, g);
         K.meetLab = txt(g, K.x(C.tc) + 10, 392, '相遇', { fill: LG, attrs: { opacity: 0 } });
         txt(g, 390, 509, 'mtip', { mono: true, size: 11, fill: CTL, anchor: 'end' });
@@ -5160,10 +5546,11 @@ var a=document.createElement('script');a.type='module';a.textContent=document.ge
         };
         P.l1 = src(320, 'UART', 1, DIM);
         P.l5 = src(480, 'GPU', 5, REF);
+        txt(g, 85, 508, 'ch4 预留', { size: 10, fill: REF, anchor: 'middle' });
         el('rect', { x: 220, y: 280, width: 400, height: 280, rx: 3, fill: GBOX, stroke: GST, 'stroke-width': 1 }, g);
         [['源', 240], ['设备', 280], ['优先级', 370], ['pending', 446], ['S 使能', 538]]
           .forEach(h => txt(g, h[1], 302, h[0], { size: 11, fill: SIG, mono: h[0] === 'pending' }));
-        const rows = ['UART', 'GPIO', 'SPI', 'QSPI', 'GPU'];
+        const rows = ['UART', 'GPIO', 'SPI/SD', 'QSPI', 'GPU(ch4 预留)'];
         P.pend = rows.map((nm, i) => {
           const y = 320 + i * 40, on = i === 0 || i === 4, f = on ? TXT : MUTE;
           txt(g, 244, y + 4, String(i + 1), { mono: true, fill: f, anchor: 'middle' });
@@ -5198,7 +5585,7 @@ var a=document.createElement('script');a.type='module';a.textContent=document.ge
       {
         const g = G.qspi;
         head(g, 'QSPI · Flash 读的数据阶段（示意数据）');
-        txt(g, 975, 276, '四线读 0x6B，9.5MB 1.93 s（单线约 28 s）', { fill: MUTE, anchor: 'end' });
+        txt(g, 975, 276, '四线读 0x6B（sckdiv=1 / SCK=25MHz），QFM2 镜像约 10.5MB（10,525,526 B）', { fill: MUTE, anchor: 'end' });
         const X0 = 130, N = 16, W = 48; Q.X0 = X0; Q.X1 = X0 + N * W;
         const sck = []; for (let k = 0; k < N; k++) sck.push(0, 1);
         const nib = k => (k % 2 === 0 ? QDATA[k >> 1] >> 4 : QDATA[k >> 1] & 15);
@@ -5294,7 +5681,7 @@ var a=document.createElement('script');a.type='module';a.textContent=document.ge
       const SP = {};
       {
         const g = G.spi;
-        head(g, 'SPI · sifive,spi0 · 模式 0（CPOL=0 CPHA=0）· 接 SD 卡（演示放慢）');
+        head(g, 'SPI · sifive,spi0 · 模式 0 · 接 SD 卡（spi0.0 / mmc_spi，/dev/mmcblk0p1 16MB ext4，演示放慢）');
         const W = 20, B1 = 150, GAP0 = 470, B2 = 550, END = 870;
         const ys = { CS: 296, SCK: 350, MOSI: 404, MISO: 458 }, H = 26;
         const mk = (segs, y, init) => {   // segs: [[x, level]]，从 init 开始
@@ -5346,7 +5733,7 @@ var a=document.createElement('script');a.type='module';a.textContent=document.ge
       const SC = {};
       {
         const g = G.syscon;
-        head(g, 'SYSCON · syscon@10004000 · syscon-poweroff（offset 0x0，value 0x5555）');
+        head(g, 'SYSCON · syscon@10004000 · 0x00 写 0x5555（poweroff）/ 0x20 写 0x7777（reboot → BootROM）');
         // 状态机 RUN → DRAIN → RST（关机时停在 RST）
         SC.T = { w: 1.45, drain: 1.6, idle: 2.6, off: 2.8 };
         txt(g, 40, 298, '# poweroff', { mono: true, fill: TXT });
@@ -5383,12 +5770,12 @@ var a=document.createElement('script');a.type='module';a.textContent=document.ge
       // ---------- 每帧更新 ----------
       const show = (e, o) => e.setAttribute('opacity', o.toFixed(3));
       const setTrace = (p, tip, pts, xe) => {
-        const r = clipPoly(pts, xe);
+        const r = clipPoly(pts, xe, FXb);
         p.setAttribute('d', r.d);
         return r.tip;
       };
       const placeTip = (dot, pos, o) => {
-        if (pos) { dot.setAttribute('cx', pos[0].toFixed(1)); dot.setAttribute('cy', pos[1].toFixed(1)); }
+        if (pos) { dot.setAttribute('cx', FXb(pos[0]).toFixed(1)); dot.setAttribute('cy', pos[1].toFixed(1)); }
         show(dot, pos ? o : 0);
       };
 
@@ -5400,7 +5787,7 @@ var a=document.createElement('script');a.type='module';a.textContent=document.ge
           let x = lerp(24, slotX(p), sm((t - w) / 0.4));
           x = lerp(x, 402, sm((t - s) / 0.35));
           const o = sm((t - w) / 0.25) * (1 - sm((t - s - U_F) / 0.4));
-          bg.setAttribute('transform', `translate(${x.toFixed(1)} 0)`);
+          bg.setAttribute('transform', `translate(${FXb(x).toFixed(1)} 0)`);
           show(bg, o);
         });
         let tipPos = null;
@@ -5418,7 +5805,7 @@ var a=document.createElement('script');a.type='module';a.textContent=document.ge
         placeTip(U.tip, tipPos, 1);
         let n = 0;
         U.chars.forEach((c, k) => { const a = sm((t - U_S(k) - U_F) / 0.4); show(c, a); n += sm((t - U_S(k) - U_F) / 0.3); });
-        U.cursor.setAttribute('x', (740 + n * 14).toFixed(1));
+        U.cursor.setAttribute('x', FXb(740 + n * 14).toFixed(1));
       }
 
       const mtimeDigits = v => {
@@ -5595,15 +5982,16 @@ var a=document.createElement('script');a.type='module';a.textContent=document.ge
         }
         if (cur) lines.push(cur);
         noteT.textContent = '';
-        lines.forEach((l, k) => el('tspan', { x: NZ[0], y: NZ[1] + k * 17 }, noteT, l));
-        const ax = cardX(PH[i].card) + CW / 2, ay = CY + CH;
+        lines.forEach((l, k) => el('tspan', { x: FXt(NZ[0]), y: NZ[1] + k * 17 }, noteT, l));
+        const ax = FXt(cardX(PH[i].card) + CW / 2), ay = CY + CH;
         noteL.setAttribute('points', `${ax},${ay + 2} ${ax},${NZ[1] - 16}`);
         noteD.setAttribute('cx', ax); noteD.setAttribute('cy', ay + 2);
       };
 
       // 底部小图例
+      const legendG = el('g', {}, svgRoot);
       {
-        const lg = el('g', {}, svgRoot), y = 706;
+        const lg = legendG, y = 706;
         let x = 60;
         const box = (col, dash, label) => {
           el('rect', { x, y: y - 9, width: 12, height: 10, rx: 2, fill: 'none', stroke: col, 'stroke-width': 1,
@@ -5617,10 +6005,22 @@ var a=document.createElement('script');a.type='module';a.textContent=document.ge
         el('circle', { cx: x + 5, cy: y - 4, r: 4, fill: GOLD }, lg);
         txt(lg, x + 16, y, 'CPU 发起的 APB 访问', { size: 12, fill: MUTE }); x += 148;
         el('rect', { x, y: y - 7, width: 6, height: 6, rx: 1, fill: MAG }, lg);
-        txt(lg, x + 12, y, 'GPU', { size: 12, fill: MUTE });
+        txt(lg, x + 12, y, 'GPU (ch4 预留)', { size: 12, fill: MUTE });
       }
 
       const cpuBox = top.querySelector('rect[x="897"]');
+      // 静态元素一次性按当前画幅拉伸（动态坐标在各自的 draw 里过 FXt / FXb）
+      function restretch() {
+        stretch(top, FXt);                       // 顶部条带
+        stretch(low, FXb);                       // 示波器 / 动画区
+        stretch(legendG, FXb);                   // 底部图例
+        for (const c of svgRoot.children) {      // 标题、副标题与 defs
+          if (c === svgRoot || c === svg || c === legendG) continue;
+          if (c.tagName === 'defs') { for (const d of c.children) stretch(d, d.tagName === 'mask' ? FXt : FXb); }
+          else if (c.tagName === 'text') stretch(c, FXt);
+        }
+      }
+      restretch();
       function render() {
         const P0 = PH[cur], tl = Math.max(0, tau), pv = (cur - 1 + N) % N;
         if (capShown !== cur) { capShown = cur; api.caption(P0.cap); }
@@ -5659,7 +6059,9 @@ var a=document.createElement('script');a.type='module';a.textContent=document.ge
         for (const kk in wires) {
           const w = wires[kk], r = lvl[kk];
           if (!r || tau < 0) { show(w.hot, 0); w.lab.setAttribute('fill', SIG); continue; }
-          w.mp.setAttribute('stroke-dashoffset', (w.L * (1 - sm((tl - r[0]) / 0.4))).toFixed(1));
+          const L = (w.ly - CY - CH) + (FXt(893) - FXt(w.sx));   // 拉伸后的走线长度
+          w.mp.setAttribute('stroke-dasharray', `${L.toFixed(1)} ${L.toFixed(1)}`);
+          w.mp.setAttribute('stroke-dashoffset', (L * (1 - sm((tl - r[0]) / 0.4))).toFixed(1));
           const ow = (tl > r[0] ? 1 : 0) * (1 - sm((tl - r[1]) / 0.45));
           show(w.hot, ow);
           w.lab.setAttribute('fill', ow > 0.5 && tl > r[0] + 0.3 ? CTL : SIG);
@@ -5673,7 +6075,7 @@ var a=document.createElement('script');a.type='module';a.textContent=document.ge
           const u = sm((tl - p.s) / 0.45);
           const L1 = p.cx - 90, L = L1 + (CY - 40), dpos = u * L;
           const x = dpos < L1 ? 90 + dpos : p.cx, y = dpos < L1 ? 40 : 40 + (dpos - L1);
-          p.c.setAttribute('cx', x.toFixed(1)); p.c.setAttribute('cy', y.toFixed(1));
+          p.c.setAttribute('cx', FXt(x).toFixed(1)); p.c.setAttribute('cy', y.toFixed(1));
           show(p.c, tl < p.s ? 0 : sm((tl - p.s) / 0.1) * (1 - sm((tl - p.s - 0.45) / 0.4)));
         });
       }
@@ -5696,6 +6098,22 @@ var a=document.createElement('script');a.type='module';a.textContent=document.ge
       render();
       raf = requestAnimationFrame(frame);
 
+      // 窗口尺寸变化：重算画幅 → 重设 viewBox → 重拉伸静态元素 → 重画动画
+      let lastVW = VW;
+      function relayout() {
+        layout();
+        if (VW === lastVW) return;
+        lastVW = VW;
+        svgRoot.setAttribute('viewBox', `0 0 ${VW} ${H0}`);
+        restretch();
+        noteShown = -1;                 // 标注位置依赖画幅，强制重排
+        render();
+      }
+      addEventListener('resize', relayout);
+      // 外壳（顶栏 / 说明栏）会让容器尺寸在挂载后继续变化，用 ResizeObserver 兜住
+      const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(() => relayout()) : null;
+      if (ro) ro.observe(root);
+
       const ctl = {
         play() { if (!playing) { if (repeat === 'off' && tau >= fullT(cur) - 0.01) tau = 0; playing = true; lastNow = performance.now() / 1000; beatEv(); } },
         pause() { if (playing) { playing = false; beatEv(); } },
@@ -5717,6 +6135,8 @@ var a=document.createElement('script');a.type='module';a.textContent=document.ge
         destroy() {
           cancelAnimationFrame(raf);
           raf = 0;
+          removeEventListener('resize', relayout);
+          if (ro) ro.disconnect();
           offs.forEach(f => f()); offs.length = 0;
           root.innerHTML = '';
           root.style.background = oldBg;
