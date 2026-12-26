@@ -124,21 +124,36 @@ body{background:var(--bg);overflow-x:hidden}
   margin-top:12.67px;font-size:11.88px;line-height:1.85;color:var(--ink-2);
 }
 
-.metrics{
-  margin-top:44.35px;display:grid;grid-template-columns:repeat(4,1fr);gap:12.67px;
-}
-.metric{
-  padding:20.59px 15.84px;border-radius:7.92px;
+/* ==================== 技术指标 ==================== */
+.spec{background:var(--bg)}
+.sec.spec{padding-top:44.35px;padding-bottom:63.36px}
+.spec-title{margin:0 0 22.18px}
+.spec-groups{display:flex;flex-direction:column;gap:20.59px}
+.spec-group-hd{display:flex;align-items:center;gap:9.5px;margin-bottom:9.5px}
+.spec-group-hd h3{font-size:11.09px;font-weight:600;color:var(--ink-2);letter-spacing:.6px;white-space:nowrap}
+.spec-group-hd::after{content:"";flex:1;height:1px;background:var(--line)}
+.spec-tiles{display:grid;gap:10.3px}
+.spec-tiles.c5{grid-template-columns:repeat(5,minmax(0,1fr))}
+.spec-tiles.c4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.spec-tiles.c3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.spec-tiles.c2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.spec-tiles>*{min-width:0}
+.tile{
+  padding:15.84px 14.26px;border-radius:7.92px;
   background:linear-gradient(180deg,#141310 0%,#0f0e0c 100%);
   border:1px solid var(--line);
   box-shadow:inset 0 1px 0 rgba(255,244,228,.05);
   transition:border-color .2s,transform .2s;
 }
-.metric:hover{border-color:rgba(229,137,60,.4);transform:translateY(-1.98px)}
-.metric b{display:block;font-family:var(--mono);font-size:22.18px;color:var(--ink);font-weight:600;letter-spacing:-0.5px}
-.metric b em{font-style:normal;color:var(--accent);font-size:11.88px;margin-left:2.38px}
-.metric span{display:block;margin-top:6.34px;font-size:10.3px;color:var(--ink-2)}
-.metric small{display:block;margin-top:3.17px;font-family:var(--mono);font-size:8.71px;color:var(--muted)}
+.tile:hover{border-color:rgba(229,137,60,.4);transform:translateY(-1.98px)}
+.tile.muted{border-style:dashed;border-color:rgba(244,236,222,.12)}
+.tile b{display:block;font-family:var(--mono);font-size:22.18px;line-height:1.18;color:var(--ink);font-weight:600;letter-spacing:-.5px}
+.tile b.sm{font-size:18.22px;letter-spacing:-.3px}
+.tile b em{font-style:normal;color:var(--accent);font-size:11.48px;font-weight:500;margin-left:2.38px}
+.tile span{display:block;margin-top:6.34px;font-size:10.3px;color:var(--ink-2);line-height:1.45}
+.tile small{display:block;margin-top:3.17px;font-family:var(--mono);font-size:8.71px;color:var(--muted);line-height:1.5}
+.tile small a{color:var(--accent-hi);text-decoration:none;border-bottom:1px solid rgba(242,176,109,.35)}
+.tile small a:hover{color:var(--ink);border-bottom-color:var(--ink)}
 
 /* ==================== 内容区块公共样式（首屏之后） ==================== */
 .sec{position:relative;width:100%;padding:95.04px 6vw;border-top:1px solid var(--line)}
@@ -261,7 +276,7 @@ body.fs-lock{overflow:hidden}
 @media(max-width:950px){
   .nav-links{display:none}
   .hero-foot{flex-direction:column;align-items:flex-start}
-  .metrics{grid-template-columns:repeat(2,1fr)}
+  .spec-tiles.c5,.spec-tiles.c4,.spec-tiles.c3{grid-template-columns:repeat(2,minmax(0,1fr))}
   .route-grid,.scope-grid{grid-template-columns:minmax(0,1fr)}
   .scope-grid{gap:28.51px}
   .sec{padding:69.7px 6vw}
@@ -272,6 +287,10 @@ body.fs-lock{overflow:hidden}
   .ch-grid{grid-template-columns:1fr}
   .ch{min-height:0}
   .card{padding:20.59px 15.84px}
+  .spec-tiles.c2{grid-template-columns:minmax(0,1fr)}
+  .tile{padding:13.46px 12.67px}
+  .tile b{font-size:19.01px}
+  .tile b.sm{font-size:15.84px}
   .card pre code{font-size:9.11px;padding:11.09px}
   .arch-frame{height:237.6px;min-height:0}
   .arch-frame.open{height:332.64px}
@@ -363,18 +382,47 @@ body.booting{overflow:hidden}
       <h2 class="vision-h2">项目介绍</h2>
       <p class="vision-desc">Qiming-SoC 是一个从零开始手搓的 RISC-V 软核 SoC，使用 SystemVerilog 编写，运行在 Xilinx Artix-7 FPGA 上。SoC 集成双发射 RISC-V CPU、AXI/APB 分层总线互联、一组低速外设和一个 Tiny-GPU，可从 BootROM 经 OpenSBI 启动 Linux。开发环境包含 Verilator 仿真平台，以及 Vivado + 正点原子达芬奇 Pro（XC7A100T）上板平台。</p>
       <ul class="intro-list">
-        <li><b>CPU</b>手搓顺序双发射五级流水线，支持 RV32IMA 指令集与 M/S/U 三级特权；片内集成分支预测单元（BTB / BHT / RAS）、Sv32 MMU、L1 I-Cache / D-Cache。</li>
+        <li><b>CPU</b>手搓顺序双发射七级流水线，支持 RV32IMA 指令集与 M/S/U 三级特权；片内集成分支预测单元（BTB / BHT / RAS）、Sv32 MMU、L1 I-Cache / D-Cache。</li>
         <li><b>片上互联</b>手搓分层总线拓扑：2 主 4 从的高速 AXI4 交叉开关，经 AXI-APB 桥接入低速 APB 总线，经异步 CDC 跨时钟域接入 DDR 通路。</li>
         <li><b>低速外设</b>手搓 CLINT、PLIC、UART 16550、GPIO、SPI、QSPI、SYSCON 等低速外设，寄存器布局兼容 Linux 上游驱动。</li>
         <li><b>高速外设</b>Tiny-GPU（2 core × 4 线程 SIMT），作为 AXI 主设备直接访问 DDR，基于开源项目 <a href="https://github.com/adam-maj/tiny-gpu" target="_blank" rel="noreferrer">tiny-gpu</a> 改造。</li>
         <li><b>启动与软件</b>BootROM → OpenSBI v1.6 → Linux 6.18.7，仿真与上板均可启动到 shell。</li>
       </ul>
     </div>
-    <div class="metrics">
-      <div class="metric"><b>3.521</b><span>CoreMark/MHz</span><small>RV32IMA · 双发射</small></div>
-      <div class="metric"><b>50<em>MHz</em></b><span>工作频率</span><small>XC7A100T · WNS ≥ 0</small></div>
-      <div class="metric"><b>16<em>KB</em> / 8<em>KB</em></b><span>L1 I-Cache / D-Cache</span><small>4 路 / 2 路组相联</small></div>
-      <div class="metric"><b>140<em>/140</em></b><span>riscv-tests</span><small>Spike 逐条比对</small></div>
+  </div>
+</section>
+
+<section class="sec spec" id="spec">
+  <div class="sec-wrap">
+    <h2 class="sec-h2 spec-title">技术指标</h2>
+    <div class="spec-groups">
+      <div class="spec-group">
+        <div class="spec-group-hd"><h3>CPU</h3></div>
+        <div class="spec-tiles c5">
+          <div class="tile"><b>3.317</b><span>CoreMark/MHz</span><small>Verilator · 板上 3.314</small></div>
+          <div class="tile"><b>110.7<em>MHz</em></b><span>Fmax</span><small>整片 fpga_top · +0.963ns</small></div>
+          <div class="tile"><b>331.4</b><span>CoreMark 总分</span><small>板上 100MHz · 4000 次</small></div>
+          <div class="tile"><b class="sm">RV32IMA</b><span>指令集与特权</span><small>M/S/U · Sv32 · PMP 16</small></div>
+          <div class="tile"><b class="sm">7<em>级</em> · 2<em>发射</em></b><span>微架构与缓存</span><small>BTB/BHT/RAS · I16K/D8K</small></div>
+        </div>
+      </div>
+      <div class="spec-group">
+        <div class="spec-group-hd"><h3>片上互联</h3></div>
+        <div class="spec-tiles c4">
+          <div class="tile"><b class="sm">2<em>M</em> × 4<em>S</em></b><span>AXI4 Crossbar</span><small>每主口每方向 OT=4 · 轮转仲裁</small></div>
+          <div class="tile"><b>800<em>MB/s</em></b><span>理论带宽</span><small>64 位 × 100MHz · 每方向</small></div>
+          <div class="tile"><b class="sm">3.04 / 56.98<em>拍</em></b><span>Cache 命中 / 缺失</span><small>板上 100MHz 实测延迟</small></div>
+          <div class="tile"><b>46.9<em>MB/s</em></b><span>DDR 连续读（实测）</span><small>写 33.8 · 复制 39.9 · SRAM 21.0</small></div>
+        </div>
+      </div>
+      <div class="spec-group">
+        <div class="spec-group-hd"><h3>软件栈</h3></div>
+        <div class="spec-tiles c3">
+          <div class="tile"><b class="sm">OpenSBI 1.6</b><span>引导固件</span><small>BootROM → 串口 / QSPI 四线装载</small></div>
+          <div class="tile"><b class="sm">Linux 6.18.7</b><span>内核与用户态</span><small>BusyBox · Flash 启动挂 SD 根</small></div>
+          <div class="tile"><b>~4.5<em>s</em></b><span>板上到 shell</span><small>100MHz · 内核起到 shell</small></div>
+        </div>
+      </div>
     </div>
   </div>
 </section>

@@ -2256,52 +2256,6 @@ var a=document.createElement('script');a.type='module';a.textContent=document.ge
     snapCss.textContent = '.qm-snap, .qm-snap * { transition: none !important; }';
     root.appendChild(snapCss);
 
-    // ---------- 弹性画幅 ----------
-    // 设计画幅 1316×822；容器比 1.6 更宽时，把多出来的宽度按权重分给这些只有走线 / 空白的竖向空隙带，
-    // 方块与文字尺寸不变，只是间距变松；容器不比设计宽时保持原样。
-    const W0 = 1316, H0 = 822, WMAX = 2240;
-    const FLEX = [
-      [0, 18, .4],       // 左边界留白（DDR 程序段表之外）
-      [268, 286, 1.2],   // DDR 程序段表 → 流水线左缘
-      [293, 338, .8],    // 流水线左侧回送线走廊（BPU / redirect 折返线到 PCsrc 之间）
-      [776, 786, 1],     // 前递选择器输出 → ALU/BRU/MDU 列
-      [1101, 1112, 1],   // D-Cache/CSR 右缘 → MEM2/WB 流水线寄存器
-      [1296, 1316, .4]   // 右边界留白
-    ];
-    let VW = W0, FX = x => x;
-    function layout() {
-      const r = root.getBoundingClientRect();
-      const asp = r.height > 0 ? r.width / r.height : W0 / H0;
-      VW = Math.round(Math.min(WMAX, Math.max(W0, H0 * asp)));
-      const extra = VW - W0;
-      if (extra <= 0) { FX = x => x; return; }
-      const sum = FLEX.reduce((a, b) => a + b[2], 0);
-      let acc = 0;
-      const seg = FLEX.map(([a, b, w]) => { const s = { a, b, e: extra * w / sum, base: acc }; acc += s.e; return s; });
-      FX = x => {
-        let off = 0;
-        for (const s of seg) { if (x <= s.a) break; off = s.base + s.e * Math.min(1, (x - s.a) / (s.b - s.a)); }
-        return x + off;
-      };
-    }
-    // 主图组 translate(286,86)：组内坐标先加 286 走根坐标系的 FX，再减回 FX(286)
-    const TOPX = 286;
-    const FXL = x => FX(x + TOPX) - FX(TOPX);
-    // 路径 d 逐点换 x：M / L 每对改第一个数，H 改唯一数；V 与相对指令（l/h/v 等小装饰）原样保留
-    function mapD(d, fx) {
-      const toks = d.match(/[A-Za-z]|-?(?:\d+\.?\d*|\.\d+)/g) || [];
-      const out = [];
-      let i = 0, cmd = '';
-      while (i < toks.length) {
-        const tk = toks[i];
-        if (/^[A-Za-z]$/.test(tk)) { cmd = tk; out.push(tk); i++; continue; }
-        if (cmd === 'H') { out.push(+fx(+toks[i++]).toFixed(2)); continue; }
-        if (cmd === 'M' || cmd === 'L') { out.push(+fx(+toks[i++]).toFixed(2)); out.push(toks[i++]); continue; }
-        out.push(toks[i++]);
-      }
-      return out.join(' ');
-    }
-
     const svg = el('svg', { viewBox: '0 0 1316 822', width: '100%', height: '100%',
       preserveAspectRatio: 'xMidYMid meet' });
     svg.style.display = 'block';
@@ -2318,49 +2272,9 @@ var a=document.createElement('script');a.type='module';a.textContent=document.ge
     const wireL = el('g', {}, top);
     const lblL = el('g', {}, top);
     const boxL = el('g', {}, top);
-    const dotL = el('g', { 'data-local': '' }, top);
-    const capL = el('g', { 'data-local': '' }, top);
-    const noteL = el('g', { 'data-local': '' }, top);
-
-    // 静态元素统一换到拉伸后的坐标：rect 改 x 与 width，文字只挪锚点，path / 点列逐点换 x。
-    // 设计值缓存在元素上，重复调用（窗口缩放）不会叠加映射；dotL / capL / noteL 由动画按 FX 现算。
-    function stretch() {
-      top.setAttribute('transform', `translate(${+FX(TOPX).toFixed(2)},86)`);
-      const num = (e, k, at) => { if (e[k] === undefined) e[k] = +e.getAttribute(at) || 0; return e[k]; };
-      const walk = (e, fx) => {
-        if (e.hasAttribute && e.hasAttribute('data-local')) return;
-        const t = e.tagName;
-        if (t === 'rect') {
-          if (e.hasAttribute('x') || e.hasAttribute('width')) {
-            const x = num(e, '__fx', 'x'), w = num(e, '__fw', 'width');
-            e.setAttribute('x', +fx(x).toFixed(2));
-            if (e.hasAttribute('width')) e.setAttribute('width', Math.max(0, +(fx(x + w) - fx(x)).toFixed(2)));
-          }
-        } else if (t === 'text') {
-          if (e.hasAttribute('x')) e.setAttribute('x', +fx(num(e, '__fx', 'x')).toFixed(2));
-          if (e.__rot) e.setAttribute('transform', `rotate(-90 ${+fx(e.__rot[0]).toFixed(2)} ${e.__rot[1]})`);
-        } else if (t === 'line') {
-          if (e.hasAttribute('x1')) e.setAttribute('x1', +fx(num(e, '__fx1', 'x1')).toFixed(2));
-          if (e.hasAttribute('x2')) e.setAttribute('x2', +fx(num(e, '__fx2', 'x2')).toFixed(2));
-        } else if (t === 'circle') {
-          if (e.hasAttribute('cx')) e.setAttribute('cx', +fx(num(e, '__fcx', 'cx')).toFixed(2));
-        } else if (t === 'polyline' || t === 'polygon') {
-          const p = e.getAttribute('points');
-          if (p) e.setAttribute('points', p.trim().split(/\s+/).map(q => {
-            const [x, y] = q.split(','); return +fx(+x).toFixed(2) + ',' + y;
-          }).join(' '));
-        } else if (t === 'path') {
-          if (e.__fd === undefined) e.__fd = e.getAttribute('d');
-          if (e.__fd) e.setAttribute('d', mapD(e.__fd, fx));
-        }
-        for (const c of e.children) walk(c, fx);
-      };
-      for (const c of svg.children) {
-        if (c === defs || c === top) continue;
-        walk(c, FX);
-      }
-      for (const c of top.children) walk(c, FXL);
-    }
+    const dotL = el('g', {}, top);
+    const capL = el('g', {}, top);
+    const noteL = el('g', {}, top);
 
     // 箭头：常态 / 活动 / 控制
     const uid = 'qmc' + Math.random().toString(36).slice(2, 7);
@@ -2387,7 +2301,7 @@ var a=document.createElement('script');a.type='module';a.textContent=document.ge
       (labels || []).forEach(([x, y, s, a, rot]) => {
         const t = txt(lblL, x, y, s, { 'font-size': 11, fill: ctrl ? CTL : SIG,
           'font-family': MONO, 'text-anchor': a || 'start' });
-        if (rot) { t.__rot = [x, y]; t.setAttribute('transform', `rotate(-90 ${x} ${y})`); }
+        if (rot) t.setAttribute('transform', `rotate(-90 ${x} ${y})`);
       });
     };
     let curG = null;
@@ -2655,7 +2569,7 @@ var a=document.createElement('script');a.type='module';a.textContent=document.ge
       if (dots.size) raf = requestAnimationFrame(loop);
     };
     const runDot = (d, dur, color, rt) => {
-      const p = el('path', { d: mapD(d, FXL), fill: 'none', stroke: 'none' }, dotL);
+      const p = el('path', { d, fill: 'none', stroke: 'none' }, dotL);
       const g = el('g', {}, dotL);
       el('circle', { r: 7, fill: color, opacity: 0.16 }, g);
       el('circle', { r: 3.5, fill: color }, g);
@@ -2713,14 +2627,14 @@ var a=document.createElement('script');a.type='module';a.textContent=document.ge
       noteT.textContent = b.cap;
       const w = noteT.getComputedTextLength();
       const lx = L[L.length - 1][0];
-      const tx = Math.max(FXL(20), Math.min(FXL(990) - w, FXL(lx) - 14));
+      const tx = Math.max(20, Math.min(990 - w, lx - 14));
       noteT.setAttribute('x', tx);
       noteBg.setAttribute('x', tx - 6); noteBg.setAttribute('y', NB - 9);
       noteBg.setAttribute('width', w + 12);
-      noteLine.setAttribute('points', L.map(p => [FXL(p[0]), p[1]].join(',')).join(' '));
+      noteLine.setAttribute('points', L.map(p => p.join(',')).join(' '));
       noteLine.setAttribute('stroke', NOTEC[bi]); noteLine.setAttribute('stroke-opacity', 0.8);
       noteDot.setAttribute('fill', NOTEC[bi]);
-      noteDot.setAttribute('cx', FXL(L[0][0])); noteDot.setAttribute('cy', L[0][1]);
+      noteDot.setAttribute('cx', L[0][0]); noteDot.setAttribute('cy', L[0][1]);
       noteG.style.transition = `opacity ${FADE}ms ease`;
       noteG.style.opacity = 1;
     };
@@ -2859,7 +2773,7 @@ var a=document.createElement('script');a.type='module';a.textContent=document.ge
     const CAPX = [20 + CAPW / 2, BX[0], BX[1], BX[2], BX[3]];
     const SLOTY = [52, 78];
     const live = new Map();
-    const posOf = (st, sl) => [FXL(CAPX[st]) - CAPW / 2, SLOTY[sl] - CAPH / 2];
+    const posOf = (st, sl) => [CAPX[st] - CAPW / 2, SLOTY[sl] - CAPH / 2];
     const setPos = (g, x, y) => { g.style.transform = `translate(${x}px,${y}px)`; };
     const makeCap = (key) => {
       const g = el('g', {}, capL);
@@ -3014,7 +2928,7 @@ var a=document.createElement('script');a.type='module';a.textContent=document.ge
         r.g.style.opacity = inPipe ? 1 : (ret || flu ? 0.38 : 0.85);
       });
       const pcI = S ? (S.pc - 0x80000000) / 4 : 0;
-      pcArrow.style.transform = `translate(${FXL(RX.arrow)}px,${ROW0 + pcI * ROWH + ROWH / 2}px)`;
+      pcArrow.style.transform = `translate(${RX.arrow}px,${ROW0 + pcI * ROWH + ROWH / 2}px)`;
       const fg = b && b.g[0][0] && b.g[0][0][0] !== 'o' && !(b.stall || []).includes(0)
         ? Math.floor(ORDER.indexOf(baseOf(b.g[0][0])) / 2) : -1;
       icSq.forEach((q, gi) => { q.style.fillOpacity = gi === fg ? 1 : 0.5; q.style.strokeOpacity = gi === fg ? 1 : 0; });
@@ -3135,11 +3049,6 @@ var a=document.createElement('script');a.type='module';a.textContent=document.ge
     };
     const clearCaps = () => { for (const [, rec] of live) rec.g.remove(); live.clear(); capL.innerHTML = ''; };
 
-    // 先按当前容器定档，再把静态元素（含 DDR 表、图例、连线）换到拉伸后的坐标
-    layout();
-    svg.setAttribute('viewBox', `0 0 ${VW} ${H0}`);
-    stretch();
-
     setPC(0x80000000);
     resetRegs();
     showCounter();
@@ -3181,24 +3090,10 @@ var a=document.createElement('script');a.type='module';a.textContent=document.ge
     };
     notify();
 
-    // 窗口尺寸变化：重算档位（VW），重排静态元素与动态层
-    let lastW = VW;
-    function relayout() {
-      layout();
-      if (VW === lastW) return;
-      lastW = VW;
-      svg.setAttribute('viewBox', `0 0 ${VW} ${H0}`);
-      stretch();
-      snapTo(beat);
-      if (playing) later(tick, BEAT);
-    }
-    addEventListener('resize', relayout);
-
     return {
       ctl,
       destroy() {
         alive = false;
-        removeEventListener('resize', relayout);
         timers.forEach(t => clearTimeout(t));
         timers.clear();
         if (raf) cancelAnimationFrame(raf);
@@ -3709,36 +3604,6 @@ var a=document.createElement('script');a.type='module';a.textContent=document.ge
     const MONO = '"JetBrains Mono",Consolas,monospace';
     const SANS = '"PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif';
 
-    // ---------- 弹性画幅 ----------
-    // 设计画幅 1120×700；容器比 1.6 更宽时，把多出来的宽度按权重分给只有走线的空隙带
-    // 设计坐标（svg 坐标；内部 G 组整体 translate(60,62)，内容 x 比 svg 小 60）
-    const W0 = 1120, H0 = 700, WMAX = 1904;
-    const FLEX = [
-      [0, 60, .35],             // 左留白
-      [705, 720, 1.6],          // 左集群（core/访存/DDR 侧）与结果矩阵之间的竖向空带（内容 645..660）
-      [1060, 1120, .35]         // 右留白
-    ];
-    let VW = W0, FX = x => x;
-    // 内部 G 组内容的平移增量：svg 坐标 x+60 映射后再减回 60
-    const FC = x => FX(x + 60) - 60;
-    function layout() {
-      const r = root.getBoundingClientRect();
-      const asp = r.height > 0 ? r.width / r.height : W0 / H0;
-      VW = Math.round(Math.min(WMAX, Math.max(W0, H0 * asp)));
-      const extra = VW - W0;
-      if (extra <= 0) { FX = x => x; return; }
-      const sum = FLEX.reduce((a, b) => a + b[2], 0);
-      let acc = 0;
-      const segs = FLEX.map(([a, b, w]) => { const s = { a, b, e: extra * w / sum, base: acc }; acc += s.e; return s; });
-      FX = x => {
-        let off = 0;
-        for (const s of segs) { if (x <= s.a) break; off = s.base + s.e * Math.min(1, (x - s.a) / (s.b - s.a)); }
-        return x + off;
-      };
-    }
-    // 记录所有静态元素的原始 x 坐标，重排时按新的 FX 重新映射
-    const bases = [];
-    let trackStatic = true;
     // ---------- 统一配色（PALETTE.md） ----------
     const BG = '#17130e', BASEF = '#18140f';
     const TX = '#e6dfd2', DM = '#9c9486', SG = '#7d766a';
@@ -3752,16 +3617,6 @@ var a=document.createElement('script');a.type='module';a.textContent=document.ge
       for (const k in a) e.setAttribute(k, a[k]);
       if (text != null) e.textContent = text;
       if (parent) parent.appendChild(e);
-      if (trackStatic && (a.x != null || a.x1 != null || a.cx != null || a.points != null)) {
-        const b = { e };
-        if (a.x != null) b.x = +a.x;
-        if (a.width != null) b.w = +a.width;
-        if (a.x1 != null) b.x1 = +a.x1;
-        if (a.x2 != null) b.x2 = +a.x2;
-        if (a.cx != null) b.cx = +a.cx;
-        if (a.points != null) b.pts = String(a.points).trim().split(/\s+/).map(p => { const [x, y] = p.split(','); return [+x, y]; });
-        bases.push(b);
-      }
       return e;
     };
     const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
@@ -3925,15 +3780,12 @@ var a=document.createElement('script');a.type='module';a.textContent=document.ge
     // 运动的事务包：暗底 + 发起方色亮边。under=true 时画在部件框下面
     const packet = (w, h, col, under) => {
       const g = el('g', { opacity: 0 }, under ? gPktU : gPkt);
-      // 包内坐标相对包自身（随 translate 移动），不参与静态 x 映射
-      const wasTrack = trackStatic; trackStatic = false;
       el('rect', { x: -w / 2, y: -h / 2, width: w, height: h, rx: 3, fill: col === CPU ? '#2a1f0d' : '#2a1524',
         stroke: col, 'stroke-width': 1.3 }, g);
       const t = el('text', { x: 0, y: 4, 'text-anchor': 'middle', 'font-size': 11, 'font-family': MONO, fill: TX }, g, '');
-      trackStatic = wasTrack;
       let last = null;
       return { set(x, y, op, label) {
-        g.setAttribute('transform', `translate(${FC(x)},${y})`); g.setAttribute('opacity', op);
+        g.setAttribute('transform', `translate(${x},${y})`); g.setAttribute('opacity', op);
         if (label != null && label !== last) { t.textContent = label; last = label; }
       } };
     };
@@ -4142,17 +3994,9 @@ var a=document.createElement('script');a.type='module';a.textContent=document.ge
       }
       if (cur) lines.push(cur);
       while (elNT.firstChild) elNT.removeChild(elNT.firstChild);
-      const wasTrack = trackStatic; trackStatic = false;
-      lines.forEach((l, i) => el('tspan', { x: FC(z[0]), y: z[1] + i * 17 }, elNT, l));
-      trackStatic = wasTrack;
-      // 引线端点跟随所注文字：落在空隙带里的点随带右端整体平移，不按带内比例拉长
-      const noteX = x => {
-        const sx = x + 60;
-        for (const [a, b] of FLEX) if (sx > a && sx < b) return x + (FX(b) - b);
-        return FC(x);
-      };
-      elNL.setAttribute('points', P2S(lp.map(([x, y]) => [noteX(x), y]))); elNL.setAttribute('stroke', nc);
-      elND.setAttribute('cx', noteX(lp[0][0])); elND.setAttribute('cy', lp[0][1]); elND.setAttribute('fill', nc);
+      lines.forEach((l, i) => el('tspan', { x: z[0], y: z[1] + i * 17 }, elNT, l));
+      elNL.setAttribute('points', P2S(lp)); elNL.setAttribute('stroke', nc);
+      elND.setAttribute('cx', lp[0][0]); elND.setAttribute('cy', lp[0][1]); elND.setAttribute('fill', nc);
     };
 
     // ---------- 渲染：画面完全由剧本时间 t 决定；snap=true 时平滑量直接取目标值（step / 暂停用） ----------
@@ -4277,7 +4121,7 @@ var a=document.createElement('script');a.type='module';a.textContent=document.ge
         sum += f;
         cel.setAttribute('opacity', f.toFixed(3));
       });
-      bar.setAttribute('width', (FC(MX0 + 316 * sum / 64) - FC(MX0)).toFixed(1));
+      bar.setAttribute('width', (316 * sum / 64).toFixed(1));
       const ce = rollAt(cntEv, t); rollCnt(ce.prev + ' / 64', ce.cur + ' / 64', ce.p);
 
       // 中断链：包从框后穿过，各框渐变点亮
@@ -4353,38 +4197,11 @@ var a=document.createElement('script');a.type='module';a.textContent=document.ge
       get beat() { return phaseOf(t); },
       get beats() { return NB; }
     };
-    // 把记录下来的静态 x 坐标按当前 FX 重新写入；内部 G 组的内容坐标用 FC（translate(60,62) 的 x 偏移）
-    function applyFlex() {
-      svg.setAttribute('viewBox', `0 0 ${VW} ${H0}`);
-      for (const b of bases) {
-        const e = b.e;
-        if (!e.isConnected) continue;
-        const m = G.contains(e) ? FC : FX;
-        if (b.x != null) e.setAttribute('x', m(b.x));
-        if (b.w != null) e.setAttribute('width', Math.max(0, m((b.x || 0) + b.w) - m(b.x || 0)));
-        if (b.x1 != null) e.setAttribute('x1', m(b.x1));
-        if (b.x2 != null) e.setAttribute('x2', m(b.x2));
-        if (b.cx != null) e.setAttribute('cx', m(b.cx));
-        if (b.pts) e.setAttribute('points', b.pts.map(([x, y]) => m(x) + ',' + y).join(' '));
-      }
-    }
-    layout(); applyFlex();
-    let lastW = VW;
-    function relayout() {
-      layout();
-      if (VW === lastW) return;
-      lastW = VW;
-      applyFlex();
-      noteShown = -1;                       // 强制按新坐标重排拍内标注（tspan / 引线 / 圆点）
-      render(t, 0, performance.now(), false);
-    }
-    addEventListener('resize', relayout);
-
     render(0, 0, performance.now(), false);
     start();
 
     return {
-      destroy() { stop(); removeEventListener('resize', relayout); root.innerHTML = ''; root.style.background = oldBg; },
+      destroy() { stop(); root.innerHTML = ''; root.style.background = oldBg; },
       ctl
     };
   }
@@ -4557,72 +4374,7 @@ var a=document.createElement('script');a.type='module';a.textContent=document.ge
       'radial-gradient(ellipse at center, #1d1811 0%, #17130e 55%, #110e0a 100%)';
     root.style.backgroundColor = BGC;
 
-    // ---------- 弹性画幅 ----------
-    // 设计画幅 1120×700；容器比 1.6 更宽时，把多出来的宽度按权重分给这些只有走线 / 空白的竖向空隙带
-    const W0 = 1120, H0 = 700, WMAX = 1904;
-    const FLEX = [
-      [0, 36, .3], [276, 296, 1], [430, 448, 1.2], [606, 626, .8], [656, 676, 1], [1084, 1120, .3]
-    ];
-    let VW = W0, FX = x => x;
-    function layout() {
-      const r = root.getBoundingClientRect();
-      const asp = r.height > 0 ? r.width / r.height : W0 / H0;
-      VW = Math.round(Math.min(WMAX, Math.max(W0, H0 * asp)));
-      const extra = VW - W0;
-      if (extra <= 0) { FX = x => x; return; }
-      const sum = FLEX.reduce((a, b) => a + b[2], 0);
-      let acc = 0;
-      const seg = FLEX.map(([a, b, w]) => { const s = { a, b, e: extra * w / sum, base: acc }; acc += s.e; return s; });
-      FX = x => {
-        let off = 0;
-        for (const s of seg) { if (x <= s.a) break; off = s.base + s.e * Math.min(1, (x - s.a) / (s.b - s.a)); }
-        return x + off;
-      };
-    }
-    // 把设计坐标里的 x 换成拉伸后的坐标：rect 改 x 和 width，点列 / 路径逐点换 x，文字只挪锚点
-    function mapD(d) {
-      const toks = d.match(/[A-Za-z]|-?\d*\.?\d+(?:[eE][-+]?\d+)?/g) || [];
-      const out = [];
-      let i = 0, cmd = '';
-      while (i < toks.length) {
-        const tk = toks[i];
-        if (/^[A-Za-z]$/.test(tk)) { cmd = tk; out.push(tk); i++; continue; }
-        if (cmd === 'H') { out.push(FX(+toks[i++])); continue; }
-        if (cmd === 'V' || cmd === 'h' || cmd === 'v') { out.push(toks[i++]); continue; }
-        if (cmd === 'M' || cmd === 'L') { out.push(FX(+toks[i++])); out.push(toks[i++]); continue; }
-        out.push(toks[i++]); // 其余（相对坐标等）原样保留
-      }
-      return out.join(' ');
-    }
-    function stretch(svg) {
-      const walk = e => {
-        const t = e.tagName;
-        if (t === 'marker' || e.hasAttribute('data-local')) return;
-        if (t === 'rect') {
-          if (e.hasAttribute('x') || e.hasAttribute('width')) {
-            const x = +e.getAttribute('x') || 0, w = +e.getAttribute('width') || 0;
-            e.setAttribute('x', FX(x)); e.setAttribute('width', Math.max(0, FX(x + w) - FX(x)));
-          }
-        } else if (t === 'text') { if (e.hasAttribute('x')) e.setAttribute('x', FX(+e.getAttribute('x'))); }
-        else if (t === 'line') {
-          if (e.hasAttribute('x1')) e.setAttribute('x1', FX(+e.getAttribute('x1')));
-          if (e.hasAttribute('x2')) e.setAttribute('x2', FX(+e.getAttribute('x2')));
-        } else if (t === 'circle') { if (e.hasAttribute('cx')) e.setAttribute('cx', FX(+e.getAttribute('cx'))); }
-        else if (t === 'polyline' || t === 'polygon') {
-          const p = e.getAttribute('points');
-          if (p) e.setAttribute('points', p.trim().split(/\s+/).map(pt => {
-            const [x, y] = pt.split(','); return FX(+x) + ',' + y;
-          }).join(' '));
-        } else if (t === 'path') { const d = e.getAttribute('d'); if (d) e.setAttribute('d', mapD(d)); }
-        for (const c of e.children) walk(c);
-      };
-      for (const c of svg.children) walk(c);
-    }
-    let curPh = -1, draw = () => {};
-
-    function bind() {
-      root.innerHTML = '';
-      const svg = el('svg', { viewBox: `0 0 ${VW} ${H0}`, preserveAspectRatio: 'xMidYMid meet' });
+    const svg = el('svg', { viewBox: '0 0 1120 700', preserveAspectRatio: 'xMidYMid meet' });
     svg.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block';
     svg.style.fontFamily = SANS;
     root.appendChild(svg);
@@ -4745,7 +4497,6 @@ var a=document.createElement('script');a.type='module';a.textContent=document.ge
     const ddrFill = el('rect', { x: BX + 3, y: ddrBot - 3, width: 4, height: 0, rx: 2, fill: GOLD }, movL);
     // PC 指针（CPU 金）
     const pc = el('g', {}, movL);
-    pc.setAttribute('data-local', '1');
     el('path', { d: 'M0 0 L9 -6 V-2.5 H24 V2.5 H9 V6 Z', fill: GOLD }, pc);
     mono(pc, 28, 4, 'PC', { fill: GOLD, 'font-size': 12 });
     const PCX = BX + BW + 4;
@@ -4767,7 +4518,7 @@ var a=document.createElement('script');a.type='module';a.textContent=document.ge
     txt(dMig.g, 388, 226, '校准', { fill: SUB, 'font-size': 11 });
     const BAR = (x, yb, w) => {
       el('rect', { x, y: yb - 7, width: w, height: 6, rx: 3, fill: 'rgba(255,236,210,.08)' }, baseL);
-      return { f: el('rect', { x, y: yb - 7, width: 0, height: 6, rx: 3, fill: GOLD }, movL), w, x };
+      return { f: el('rect', { x, y: yb - 7, width: 0, height: 6, rx: 3, fill: GOLD }, movL), w };
     };
     const bCal = BAR(424, 226, 116); bCal.f.setAttribute('fill', ST);  // 校准是 MIG 自己做的，用存储紫
     const vCal = mono(movL, 632, 226, '', { 'text-anchor': 'end', 'font-size': 11 });
@@ -4792,7 +4543,7 @@ var a=document.createElement('script');a.type='module';a.textContent=document.ge
     const wUp = wire(`M606 ${FYM} H626 V337`, BR, 'br');
     // 搬运数据块：Flash → QSPI 控制器 → DDR，进出控制器框时隐藏，不压框内文字
     const flowPath = el('path', { d: `M430 ${FYM} H626 V340`, fill: 'none', stroke: 'none' }, flowL);
-    let flowLen = 0;
+    const flowLen = flowPath.getTotalLength();
     const NBK = 8;
     const blocks = Array.from({ length: NBK }, () => el('rect', { width: 9, height: 6, rx: 1.5, fill: GOLD }, flowL));
 
@@ -4862,12 +4613,12 @@ var a=document.createElement('script');a.type='module';a.textContent=document.ge
       const n = NOTE[ph];
       noteT.textContent = PHASES[ph].cap;
       const w = noteT.getComputedTextLength();
-      const tx = clamp(FX(n.gx - 14), FX(40), FX(1084) - w);
-      noteT.setAttribute('x', tx.toFixed(1));
-      noteLine.setAttribute('points', `${FX(n.a[0]).toFixed(1)},${n.a[1]} ${FX(n.gx).toFixed(1)},${n.a[1]} ${FX(n.gx).toFixed(1)},${NBY - 13}`);
+      const tx = clamp(n.gx - 14, 40, 1084 - w);
+      noteT.setAttribute('x', tx);
+      noteLine.setAttribute('points', `${n.a[0]},${n.a[1]} ${n.gx},${n.a[1]} ${n.gx},${NBY - 13}`);
       noteLine.setAttribute('stroke', n.c);
       noteDot.setAttribute('fill', n.c);
-      noteDot.setAttribute('cx', FX(n.a[0]).toFixed(1)); noteDot.setAttribute('cy', n.a[1]);
+      noteDot.setAttribute('cx', n.a[0]); noteDot.setAttribute('cy', n.a[1]);
     };
 
     // ---------- 渲染：画面只由剧本时间 t 决定 ----------
@@ -4880,6 +4631,7 @@ var a=document.createElement('script');a.type='module';a.textContent=document.ge
     const segOnF = ph => [ph <= 3, false, false, false, ph >= 1 && ph <= 3 ? 0.35 : 0, ph === 3 || ph === 4,
       ph === 3 || ph >= 5, ph === 3 || ph === 5, false];
 
+    let curPh = -1;
     const onPhase = (ph) => {
       if (ph === curPh) return false;
       curPh = ph;
@@ -4898,7 +4650,7 @@ var a=document.createElement('script');a.type='module';a.textContent=document.ge
       const nd = NODE_OF[ph], last1 = NODES.length - 1;
       const fr = nd < last1 ? clamp((t - NODES[nd].t) / (NODES[nd + 1].t - NODES[nd].t), 0, 1) : 0;
       const px = nd < last1 ? NX[nd] + (NX[nd + 1] - NX[nd]) * fr : NX[nd];
-      prog.setAttribute('x2', FX(px).toFixed(1));
+      prog.setAttribute('x2', px.toFixed(1));
       prog.setAttribute('opacity', fade.toFixed(3));
       nodes.forEach((n, i) => {
         const k = (i <= nd ? ramp((t - NODES[i].t) / 0.5) : 0) * fade;
@@ -4921,7 +4673,7 @@ var a=document.createElement('script');a.type='module';a.textContent=document.ge
 
       // PC
       const pcY = phLv(pcTarget, t, ph, 0.8);
-      pc.setAttribute('transform', `translate(${FX(PCX).toFixed(1)} ${(ph === 0 ? pcTarget(0) : pcY).toFixed(1)})`);
+      pc.setAttribute('transform', `translate(${PCX} ${(ph === 0 ? pcTarget(0) : pcY).toFixed(1)})`);
       pc.setAttribute('opacity', fade.toFixed(3));
       const pcTxt = ph <= 3 ? 'PC ∈ BootROM · M 模式' : ph === 4 ? 'PC ∈ OpenSBI · M 模式' : 'PC ∈ Kernel · S 模式';
       if (pcRead.textContent !== pcTxt) pcRead.textContent = pcTxt;
@@ -4946,7 +4698,7 @@ var a=document.createElement('script');a.type='module';a.textContent=document.ge
         [bSt, vSt, pc2, pc2 > 0 ? fmt(Math.round(pc2 * 4096)) + ' KB' : ''],
         [bIm, vIm, xp, xp > 0 ? (xp * 10.53).toFixed(2) + ' MB' : '']];
       bv.forEach(([b, v, k, s]) => {
-        b.f.setAttribute('width', ((FX(b.x + b.w) - FX(b.x)) * k).toFixed(1));
+        b.f.setAttribute('width', (b.w * k).toFixed(1));
         b.f.setAttribute('opacity', fade.toFixed(3));
         if (v.textContent !== s) v.textContent = s;
         v.setAttribute('opacity', fade.toFixed(3));
@@ -4959,7 +4711,7 @@ var a=document.createElement('script');a.type='module';a.textContent=document.ge
         blocks.forEach((b, i) => {
           const u = ((t * 0.55) + i / NBK) % 1;
           const p = flowPath.getPointAtLength(u * flowLen);
-          const hid = p.x > FX(444) && p.x < FX(610) && Math.abs(p.y - FYM) < 1;
+          const hid = p.x > 444 && p.x < 610 && Math.abs(p.y - FYM) < 1;
           b.setAttribute('x', (p.x - 4.5).toFixed(1));
           b.setAttribute('y', (p.y - 3).toFixed(1));
           b.setAttribute('opacity', hid ? 0 : Math.min(1, u * 6, (1 - u) * 6).toFixed(3));
@@ -4999,17 +4751,13 @@ var a=document.createElement('script');a.type='module';a.textContent=document.ge
       term.setAttribute('opacity', fade.toFixed(3));
       if (rows.length) {
         const lr = rows.length - 1;
-        cursor.setAttribute('x', FX(TX + 11 + Math.min(rows[lr].length, COLS - 1) * CW).toFixed(1));
+        cursor.setAttribute('x', (TX + 11 + Math.min(rows[lr].length, COLS - 1) * CW).toFixed(1));
         cursor.setAttribute('y', (BODY0 + 14 + (lr - scroll) * LH - 10).toFixed(1));
       } else {
-        cursor.setAttribute('x', FX(TX + 11));
+        cursor.setAttribute('x', TX + 11);
         cursor.setAttribute('y', BODY0 + 4);
       }
       return changed;
-    }
-      draw = render;
-      if (VW > W0) stretch(svg);
-      flowLen = flowPath.getTotalLength();
     }
 
     // ---------- 播放控制 ----------
@@ -5018,7 +4766,7 @@ var a=document.createElement('script');a.type='module';a.textContent=document.ge
     const beatEnd = b => (b < BEATS - 1 ? PHASES[b + 1].t : OUT0) - 0.05;
     let t = 0, playing = true, raf = 0, last = 0, alive = true;
     const notify = () => api.onBeat && api.onBeat(curPh, BEATS, playing);
-    const show = () => { if (draw(t)) notify(); };
+    const show = () => { if (render(t)) notify(); };
     function frame(now) {
       raf = 0;
       if (!alive || !playing) return;
@@ -5042,18 +4790,6 @@ var a=document.createElement('script');a.type='module';a.textContent=document.ge
       raf = 0;
       notify();
     };
-    layout(); bind();
-    let lastW = VW;
-    function relayout() {
-      layout();
-      if (VW === lastW) return;
-      lastW = VW;
-      bind();
-      curPh = -1;
-      draw(t);
-    }
-    addEventListener('resize', relayout);
-
     show();
     last = performance.now();
     raf = requestAnimationFrame(frame);
@@ -5064,7 +4800,6 @@ var a=document.createElement('script');a.type='module';a.textContent=document.ge
         alive = false;
         if (raf) cancelAnimationFrame(raf);
         raf = 0;
-        removeEventListener('resize', relayout);
         root.innerHTML = '';
         root.style.background = oldBg;
       },
@@ -5074,13 +4809,13 @@ var a=document.createElement('script');a.type='module';a.textContent=document.ge
           pause();
           const nb = ((curPh + (d < 0 ? -1 : 1)) % BEATS + BEATS) % BEATS;
           t = beatEnd(nb);
-          draw(t);
+          render(t);
           notify();
         },
         restart() {
           pause();
           t = 0;
-          draw(t);
+          render(t);
           play();
           notify();
         },
@@ -5157,17 +4892,16 @@ var a=document.createElement('script');a.type='module';a.textContent=document.ge
     pts.push([x0 + levels.length * w, Y(prev)]);
     return pts;
   }
-  // 折线只画到 xe 为止：扫描线从左往右推进（x 经 mx 映射到拉伸后的坐标，xe 仍是设计坐标）
-  function clipPoly(pts, xe, mx) {
-    const M = mx || (v => v);
+  // 折线只画到 xe 为止：扫描线从左往右推进
+  function clipPoly(pts, xe) {
     if (xe <= pts[0][0]) return { d: '', tip: null };
-    let d = 'M' + M(pts[0][0]).toFixed(1) + ' ' + pts[0][1], tip = pts[0];
+    let d = 'M' + pts[0][0] + ' ' + pts[0][1], tip = pts[0];
     for (let i = 1; i < pts.length; i++) {
       const p = pts[i], q = pts[i - 1];
-      if (p[0] <= xe) { d += 'L' + M(p[0]).toFixed(1) + ' ' + p[1].toFixed(1); tip = p; }
+      if (p[0] <= xe) { d += 'L' + p[0].toFixed(1) + ' ' + p[1].toFixed(1); tip = p; }
       else {
         const f = (xe - q[0]) / (p[0] - q[0] || 1), y = q[1] + (p[1] - q[1]) * f;
-        d += 'L' + M(xe).toFixed(1) + ' ' + y.toFixed(1); tip = [xe, y]; break;
+        d += 'L' + xe.toFixed(1) + ' ' + y.toFixed(1); tip = [xe, y]; break;
       }
     }
     return { d, tip };
@@ -5239,103 +4973,7 @@ var a=document.createElement('script');a.type='module';a.textContent=document.ge
       const oldBg = root.style.background;
       root.style.background = `radial-gradient(ellipse at 50% 45%, #1d1811 0%, ${BG} 55%, #110e0a 100%)`;
       root.style.backgroundColor = BG;
-      // ---------- 弹性画幅 ----------
-      // 设计画幅 1120×720。容器比 1.556 更宽时，viewBox 宽度相加、高度不变，多出来的宽度只按权重
-      // 分给"竖向空隙带"；方块与文字尺寸不变，只是间距变松。容器不比设计宽时保持原样。
-      // 画面上下两块内容的空隙位置互不相同，各用一张映射：
-      //   FLEXT 顶部 APB 条带（卡片的空档、左右留白）
-      //   FLEXB 下方示波器/动画区（各外设图示之间只走线的竖缝，卡在 GPIO 位格的分界上）
-      const W0 = 1120, H0 = 720, WMAX = 1900;
-      const FLEXT = [
-        [3, 10, .4],       // 左边距
-        [90, 106, .8],     // axi2apb → 第一张外设卡片
-        [203, 219, 1],     // 卡片 CLINT | PLIC
-        [316, 332, 1],     // 卡片 PLIC | UART
-        [429, 445, 1],     // 卡片 UART | GPIO
-        [542, 558, 1],     // 卡片 GPIO | SPI
-        [655, 671, 1],     // 卡片 SPI | QSPI
-        [768, 784, 1],     // 卡片 QSPI | SYSCON
-        [881, 897, .8],    // SYSCON → CPU 框
-        [990, 1012, .4]    // 右边界留白（CPU 框之外）
-      ];
-      const FLEXB = [
-        [3, 10, .4],    // 左边距（示波器框左边界之外）；CLINT 里程计所在的 60~250 整体不动
-        // 以下都是 2px 竖向空档，正好卡在 GPIO 32 位格的分界上：位格与位值尺寸不变，只放宽间距
-        [248, 250, 1], [275, 277, 1], [302, 304, 1], [329, 331, 1], [356, 358, 1],
-        [383, 385, 1], [410, 412, 1], [437, 439, 1], [464, 466, 1], [491, 493, 1],
-        [518, 520, 1], [545, 547, 1], [572, 574, 1], [599, 601, 1], [626, 628, 1],
-        [653, 655, 1], [680, 682, 1], [707, 709, 1], [734, 736, 1], [761, 763, 1],
-        [788, 790, 1], [815, 817, 1], [842, 844, 1], [869, 871, 1], [896, 898, 1],
-        [975, 990, .6]  // 示波器框内右侧空白（读数之前）
-      ];
-      let VW = W0, FXt = x => x, FXb = x => x;
-      function flexMap(list, extra) {
-        if (extra <= 0) return x => x;
-        const sum = list.reduce((a, b) => a + b[2], 0);
-        let acc = 0;
-        const seg = list.map(([a, b, w]) => { const s = { a, b, e: extra * w / sum, base: acc }; acc += s.e; return s; });
-        return x => {
-          let off = 0;
-          for (const s of seg) { if (x <= s.a) break; off = s.base + s.e * Math.min(1, (x - s.a) / (s.b - s.a)); }
-          return x + off;
-        };
-      }
-      function layout() {
-        // 用布局尺寸而不是 rect：外壳入场动画会临时缩放容器，rect 不可靠
-        const w = root.clientWidth || root.getBoundingClientRect().width;
-        const h = root.clientHeight || root.getBoundingClientRect().height;
-        const asp = h > 0 ? w / h : W0 / H0;
-        VW = Math.round(Math.min(WMAX, Math.max(W0, H0 * asp)));
-        const extra = VW - W0;
-        FXt = flexMap(FLEXT, extra);
-        FXb = flexMap(FLEXB, extra);
-      }
-      layout();
-      // 静态元素统一走这里：rect 改 x 与 width，文字只挪锚点，path / points 逐点换 x。
-      // 设计值缓存在元素上，重复调用（窗口缩放）不会叠加映射。
-      const dNum = (e, at, k) => { if (e[k] === undefined) e[k] = +e.getAttribute(at) || 0; return e[k]; };
-      function mapD(d, mx) {
-        return d.replace(/([MmLlHhVvCcSsQqTtAaZz])([^MmLlHhVvCcSsQqTtAaZz]*)/g, (m, cmd, body) => {
-          const ns = (body.match(/-?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?/gi) || []).map(Number);
-          if (!ns.length) return m;
-          const U = cmd.toUpperCase(), abs = cmd === U, out = [];
-          if (U === 'H') ns.forEach(v => out.push(abs ? mx(v) : v));
-          else if (U === 'V') out.push(...ns);
-          else if (U === 'A') for (let i = 0; i + 6 < ns.length; i += 7)
-            out.push(ns[i], ns[i + 1], ns[i + 2], ns[i + 3], ns[i + 4], abs ? mx(ns[i + 5]) : ns[i + 5], ns[i + 6]);
-          else for (let i = 0; i < ns.length; i += 2) { out.push(abs ? mx(ns[i]) : ns[i]); if (i + 1 < ns.length) out.push(ns[i + 1]); }
-          return cmd + ' ' + out.map(v => +(v.toFixed(2))).join(' ');
-        });
-      }
-      function stretch(node, mx) {
-        const walk = e => {
-          const tag = e.tagName;
-          if (tag === 'rect' || tag === 'mask') {
-            if (e.hasAttribute('x')) {
-              const x = dNum(e, 'x', '__fx'), w = dNum(e, 'width', '__fw');
-              e.setAttribute('x', mx(x));
-              if (e.hasAttribute('width')) e.setAttribute('width', Math.max(0, mx(x + w) - mx(x)));
-            }
-          } else if (tag === 'text') {
-            if (e.hasAttribute('x')) e.setAttribute('x', mx(dNum(e, 'x', '__fx')));
-          } else if (tag === 'line') {
-            if (e.hasAttribute('x1')) e.setAttribute('x1', mx(dNum(e, 'x1', '__fx1')));
-            if (e.hasAttribute('x2')) e.setAttribute('x2', mx(dNum(e, 'x2', '__fx2')));
-          } else if (tag === 'circle') {
-            if (e.hasAttribute('cx')) e.setAttribute('cx', mx(dNum(e, 'cx', '__fcx')));
-          } else if (tag === 'path') {
-            if (e.__fd === undefined) e.__fd = e.getAttribute('d') || '';
-            e.setAttribute('d', mapD(e.__fd, mx));
-          } else if (tag === 'polyline' || tag === 'polygon') {
-            if (e.__fp === undefined) e.__fp = e.getAttribute('points') || '';
-            e.setAttribute('points', e.__fp.trim()
-              ? e.__fp.trim().split(/\s+/).map(q => { const [x, y] = q.split(','); return mx(+x) + ',' + y; }).join(' ') : '');
-          }
-          for (const c of e.children) walk(c);
-        };
-        walk(node);
-      }
-      const svgRoot = el('svg', { viewBox: `0 0 ${VW} ${H0}`, width: '100%', height: '100%',
+      const svgRoot = el('svg', { viewBox: '0 0 1120 720', width: '100%', height: '100%',
         preserveAspectRatio: 'xMidYMid meet', style: `display:block;font-family:${SANS}` }, root);
       const defs = el('defs', {}, svgRoot);
       txt(svgRoot, 60, 38, '外设\u00a0\u00a0APB 从设备与中断', { size: 14, weight: 600, fill: TXT });
@@ -5401,7 +5039,7 @@ var a=document.createElement('script');a.type='module';a.textContent=document.ge
           mask: `url(#${mid})`, opacity: 0 }, top);
         el('path', { d: `M893 ${ly}H901`, stroke: oA(.7), 'stroke-width': 1.4 }, top);
         const lab = txt(top, 909, ly + 4, k, { mono: true, size: 11, fill: SIG });
-        wires[k] = { hot, mp, lab, sx, ly };   // L 随弹性画幅变化，在 render 里按 FX 重算
+        wires[k] = { hot, mp, lab, L };
       }
 
       // APB 小数据包
@@ -5770,12 +5408,12 @@ var a=document.createElement('script');a.type='module';a.textContent=document.ge
       // ---------- 每帧更新 ----------
       const show = (e, o) => e.setAttribute('opacity', o.toFixed(3));
       const setTrace = (p, tip, pts, xe) => {
-        const r = clipPoly(pts, xe, FXb);
+        const r = clipPoly(pts, xe);
         p.setAttribute('d', r.d);
         return r.tip;
       };
       const placeTip = (dot, pos, o) => {
-        if (pos) { dot.setAttribute('cx', FXb(pos[0]).toFixed(1)); dot.setAttribute('cy', pos[1].toFixed(1)); }
+        if (pos) { dot.setAttribute('cx', pos[0].toFixed(1)); dot.setAttribute('cy', pos[1].toFixed(1)); }
         show(dot, pos ? o : 0);
       };
 
@@ -5787,7 +5425,7 @@ var a=document.createElement('script');a.type='module';a.textContent=document.ge
           let x = lerp(24, slotX(p), sm((t - w) / 0.4));
           x = lerp(x, 402, sm((t - s) / 0.35));
           const o = sm((t - w) / 0.25) * (1 - sm((t - s - U_F) / 0.4));
-          bg.setAttribute('transform', `translate(${FXb(x).toFixed(1)} 0)`);
+          bg.setAttribute('transform', `translate(${x.toFixed(1)} 0)`);
           show(bg, o);
         });
         let tipPos = null;
@@ -5805,7 +5443,7 @@ var a=document.createElement('script');a.type='module';a.textContent=document.ge
         placeTip(U.tip, tipPos, 1);
         let n = 0;
         U.chars.forEach((c, k) => { const a = sm((t - U_S(k) - U_F) / 0.4); show(c, a); n += sm((t - U_S(k) - U_F) / 0.3); });
-        U.cursor.setAttribute('x', FXb(740 + n * 14).toFixed(1));
+        U.cursor.setAttribute('x', (740 + n * 14).toFixed(1));
       }
 
       const mtimeDigits = v => {
@@ -5982,16 +5620,15 @@ var a=document.createElement('script');a.type='module';a.textContent=document.ge
         }
         if (cur) lines.push(cur);
         noteT.textContent = '';
-        lines.forEach((l, k) => el('tspan', { x: FXt(NZ[0]), y: NZ[1] + k * 17 }, noteT, l));
-        const ax = FXt(cardX(PH[i].card) + CW / 2), ay = CY + CH;
+        lines.forEach((l, k) => el('tspan', { x: NZ[0], y: NZ[1] + k * 17 }, noteT, l));
+        const ax = cardX(PH[i].card) + CW / 2, ay = CY + CH;
         noteL.setAttribute('points', `${ax},${ay + 2} ${ax},${NZ[1] - 16}`);
         noteD.setAttribute('cx', ax); noteD.setAttribute('cy', ay + 2);
       };
 
       // 底部小图例
-      const legendG = el('g', {}, svgRoot);
       {
-        const lg = legendG, y = 706;
+        const lg = el('g', {}, svgRoot), y = 706;
         let x = 60;
         const box = (col, dash, label) => {
           el('rect', { x, y: y - 9, width: 12, height: 10, rx: 2, fill: 'none', stroke: col, 'stroke-width': 1,
@@ -6009,18 +5646,6 @@ var a=document.createElement('script');a.type='module';a.textContent=document.ge
       }
 
       const cpuBox = top.querySelector('rect[x="897"]');
-      // 静态元素一次性按当前画幅拉伸（动态坐标在各自的 draw 里过 FXt / FXb）
-      function restretch() {
-        stretch(top, FXt);                       // 顶部条带
-        stretch(low, FXb);                       // 示波器 / 动画区
-        stretch(legendG, FXb);                   // 底部图例
-        for (const c of svgRoot.children) {      // 标题、副标题与 defs
-          if (c === svgRoot || c === svg || c === legendG) continue;
-          if (c.tagName === 'defs') { for (const d of c.children) stretch(d, d.tagName === 'mask' ? FXt : FXb); }
-          else if (c.tagName === 'text') stretch(c, FXt);
-        }
-      }
-      restretch();
       function render() {
         const P0 = PH[cur], tl = Math.max(0, tau), pv = (cur - 1 + N) % N;
         if (capShown !== cur) { capShown = cur; api.caption(P0.cap); }
@@ -6059,9 +5684,7 @@ var a=document.createElement('script');a.type='module';a.textContent=document.ge
         for (const kk in wires) {
           const w = wires[kk], r = lvl[kk];
           if (!r || tau < 0) { show(w.hot, 0); w.lab.setAttribute('fill', SIG); continue; }
-          const L = (w.ly - CY - CH) + (FXt(893) - FXt(w.sx));   // 拉伸后的走线长度
-          w.mp.setAttribute('stroke-dasharray', `${L.toFixed(1)} ${L.toFixed(1)}`);
-          w.mp.setAttribute('stroke-dashoffset', (L * (1 - sm((tl - r[0]) / 0.4))).toFixed(1));
+          w.mp.setAttribute('stroke-dashoffset', (w.L * (1 - sm((tl - r[0]) / 0.4))).toFixed(1));
           const ow = (tl > r[0] ? 1 : 0) * (1 - sm((tl - r[1]) / 0.45));
           show(w.hot, ow);
           w.lab.setAttribute('fill', ow > 0.5 && tl > r[0] + 0.3 ? CTL : SIG);
@@ -6075,7 +5698,7 @@ var a=document.createElement('script');a.type='module';a.textContent=document.ge
           const u = sm((tl - p.s) / 0.45);
           const L1 = p.cx - 90, L = L1 + (CY - 40), dpos = u * L;
           const x = dpos < L1 ? 90 + dpos : p.cx, y = dpos < L1 ? 40 : 40 + (dpos - L1);
-          p.c.setAttribute('cx', FXt(x).toFixed(1)); p.c.setAttribute('cy', y.toFixed(1));
+          p.c.setAttribute('cx', x.toFixed(1)); p.c.setAttribute('cy', y.toFixed(1));
           show(p.c, tl < p.s ? 0 : sm((tl - p.s) / 0.1) * (1 - sm((tl - p.s - 0.45) / 0.4)));
         });
       }
@@ -6098,22 +5721,6 @@ var a=document.createElement('script');a.type='module';a.textContent=document.ge
       render();
       raf = requestAnimationFrame(frame);
 
-      // 窗口尺寸变化：重算画幅 → 重设 viewBox → 重拉伸静态元素 → 重画动画
-      let lastVW = VW;
-      function relayout() {
-        layout();
-        if (VW === lastVW) return;
-        lastVW = VW;
-        svgRoot.setAttribute('viewBox', `0 0 ${VW} ${H0}`);
-        restretch();
-        noteShown = -1;                 // 标注位置依赖画幅，强制重排
-        render();
-      }
-      addEventListener('resize', relayout);
-      // 外壳（顶栏 / 说明栏）会让容器尺寸在挂载后继续变化，用 ResizeObserver 兜住
-      const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(() => relayout()) : null;
-      if (ro) ro.observe(root);
-
       const ctl = {
         play() { if (!playing) { if (repeat === 'off' && tau >= fullT(cur) - 0.01) tau = 0; playing = true; lastNow = performance.now() / 1000; beatEv(); } },
         pause() { if (playing) { playing = false; beatEv(); } },
@@ -6135,8 +5742,6 @@ var a=document.createElement('script');a.type='module';a.textContent=document.ge
         destroy() {
           cancelAnimationFrame(raf);
           raf = 0;
-          removeEventListener('resize', relayout);
-          if (ro) ro.disconnect();
           offs.forEach(f => f()); offs.length = 0;
           root.innerHTML = '';
           root.style.background = oldBg;
