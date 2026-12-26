@@ -1,0 +1,787 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1.02 M模式CSR、异常、中断与性能计数器 · QIMING 教程</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230c0b0a'/%3E%3Ccircle cx='16' cy='12' r='4' fill='%23e07a2b'/%3E%3Cline x1='6' y1='20' x2='26' y2='20' stroke='%23f4f1ea' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
+<script>try{if(localStorage.getItem('qm-theme')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}</script>
+<link rel="stylesheet" href="docs.css?v=e402c331">
+</head>
+<body>
+
+<aside class="sidebar" id="sidebar">
+  <a class="brand" href="../index.html" aria-label="QIMING 首页">
+    <svg viewBox="0 0 38 22" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="19" cy="8.5" r="4" fill="#e07a2b"/>
+      <line x1="2" y1="16.5" x2="36" y2="16.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <span><b>QIMING</b><small>从零手搓 RISC-V SoC</small></span>
+  </a>
+  <div class="side-ver"><i></i>教程草稿 · 未发布</div>
+  <nav><details class="nav-group" data-g="00"><summary><span>00</span>环境与方法<i class="chev"></i></summary><a href="ch0.html"><em>0</em>开发环境</a></details><details class="nav-group" data-g="01" open><summary><span>01</span>CPU<i class="chev"></i></summary><a href="ch1.00.html"><em>1.0</em>CPU微架构基础</a><a href="ch1.00b.html"><em>1.00b</em>CPU微架构设计流程</a><a href="ch1.01.html"><em>1.01</em>最小可运行CPU</a><a href="ch1.02.html" class="active"><em>1.02</em>M模式CSR、异常、中断与性能计数器</a><ul class="ptree"><li class="p2 has" data-sec="m模式csr与中断设计"><div class="prow"><button class="ptog" type="button" aria-label="展开或收起"></button><a href="#m模式csr与中断设计" data-h="m模式csr与中断设计">M模式CSR与中断设计</a></div><ul class="ptree3"><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#本节补齐的csr" data-h="本节补齐的csr">本节补齐的CSR</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#中断的精确响应与访存边界" data-h="中断的精确响应与访存边界">中断的精确响应与访存边界</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#中断提前一拍寄存与csr写冲刷" data-h="中断提前一拍寄存与csr写冲刷">中断提前一拍寄存与CSR写冲刷</a></div></li></ul></li><li class="p2 has" data-sec="rtl实现"><div class="prow"><button class="ptog" type="button" aria-label="展开或收起"></button><a href="#rtl实现" data-h="rtl实现">RTL实现</a></div><ul class="ptree3"><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#改动文件清单" data-h="改动文件清单">改动文件清单</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#中断通路" data-h="中断通路">中断通路：csr_unit、wbu与lsu</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#top-down硬件性能计数器csr_hpm" data-h="top-down硬件性能计数器csr_hpm">Top-Down硬件性能计数器csr_hpm</a></div></li></ul></li><li class="p2 has" data-sec="验证与性能"><div class="prow"><button class="ptog" type="button" aria-label="展开或收起"></button><a href="#验证与性能" data-h="验证与性能">验证与性能</a></div><ul class="ptree3"><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#功能验证" data-h="功能验证">功能验证</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#性能与三方校准" data-h="性能与三方校准">性能与三方校准</a></div></li></ul></li><li class="p2 has" data-sec="时序收敛"><div class="prow"><button class="ptog" type="button" aria-label="展开或收起"></button><a href="#时序收敛" data-h="时序收敛">时序收敛</a></div><ul class="ptree3"><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#问题" data-h="问题">问题</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#改法" data-h="改法">改法：64位计数器次态只由寄存器算出</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#结果" data-h="结果">结果</a></div></li></ul></li><li class="p2" data-sec="本节结果"><div class="prow"><span class="ptog none"></span><a href="#本节结果" data-h="本节结果">本节结果</a></div></li></ul><span class="todo"><em>1.03</em>M 扩展：乘除法</span><a href="ch1.04.html"><em>1.04</em>分支预测</a><span class="todo"><em>1.05</em>S/U 特权级与 PMP</span><span class="todo"><em>1.06</em>Sv32 地址转换</span><span class="todo"><em>1.07</em>L1 Cache 与 AXI</span><span class="todo"><em>1.08</em>总线接口 BIU</span><span class="todo"><em>1.09</em>A 扩展：原子指令</span><span class="todo"><em>1.10</em>顺序双发射</span><span class="todo"><em>1.11</em>性能优化</span></details><details class="nav-group" data-g="02"><summary><span>02</span>SoC 集成与外设<i class="chev"></i></summary><span class="todo"><em>2.01</em>最小 SoC 与仿真平台</span><span class="todo"><em>2.02</em>地址映射与 AXI crossbar</span><span class="todo"><em>2.03</em>APB 总线、SYSCON 与 GPIO</span><span class="todo"><em>2.04</em>UART 串口</span><span class="todo"><em>2.05</em>中断：CLINT 与 PLIC</span><span class="todo"><em>2.06</em>跨时钟域与 DDR3</span><span class="todo"><em>2.07</em>SPI：QSPI Flash 与 SD 卡</span></details><details class="nav-group" data-g="03"><summary><span>03</span>Tiny-GPU<i class="chev"></i></summary><span class="todo"><em>3.01</em>SIMT 核与指令集</span><span class="todo"><em>3.02</em>GPU 访存</span><span class="todo"><em>3.03</em>GPU 接入 SoC</span></details><details class="nav-group" data-g="04"><summary><span>04</span>启动 Linux<i class="chev"></i></summary><span class="todo"><em>4.01</em>BootROM</span><span class="todo"><em>4.02</em>OpenSBI 与设备树</span><span class="todo"><em>4.03</em>内核与根文件系统</span><span class="todo"><em>4.04</em>RTL 仿真启动 Linux</span><span class="todo"><em>4.05</em>GPU 驱动与用户程序</span><span class="todo"><em>4.06</em>SD 卡驱动、关机与重启</span></details><details class="nav-group" data-g="05"><summary><span>05</span>固化启动<i class="chev"></i></summary><span class="todo"><em>5.01</em>JTAG 加载</span><span class="todo"><em>5.02</em>从 QSPI Flash 启动</span></details></nav>
+  <div class="side-foot">
+    <a href="../index.html">↗ 项目首页</a>
+    <a href="https://github.com/mingshun-zhou" target="_blank" rel="noreferrer">↗ GitHub</a>
+    <p>Qiming-SoC · Apache-2.0</p>
+  </div>
+</aside>
+
+<header class="topbar">
+  <div class="crumb"><button class="menu-btn" id="menuBtn" type="button" aria-label="收起目录" title="收起目录"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="8.5,4 4.5,8 8.5,12"/><polyline points="12.5,4 8.5,8 12.5,12"/></svg></button><a href="../index.html">QIMING 教程</a><i>/</i>CPU</div>
+  <div class="top-actions">
+    <a href="https://github.com/mingshun-zhou" target="_blank" rel="noreferrer">反馈与讨论</a>
+    <button type="button" id="themeBtn"><span class="theme-dot"></span>阅读外观</button>
+  </div>
+</header>
+
+<div class="shell">
+  <div class="page">
+    <main>
+      <div class="eyebrow">CHAPTER 01<i>/</i><b>1.02</b></div>
+      <h1>1.02 M模式CSR、异常、中断与性能计数器</h1>
+      <div class="meta-row"><div><span>tag <code>ch1.02</code></span><span>Verilator + Spike</span></div><a href="https://github.com/mingshun-zhou" target="_blank" rel="noreferrer">查看本节代码 ↗</a></div>
+      <article class="prose">
+<p>上一节搭起了能跑RV32I的七级流水线核，但只有同步异常和极少数CSR，还不能响应外部定时器和软件中断，也无法在开发板上直接读取硬件性能计数。本节在不改动流水线主数据通路的前提下，补齐M模式CSR、异步中断以及Top-Down需要的硬件性能计数器<code>mhpmcounter3-9</code>。</p>
+<table>
+<thead>
+<tr class="tcap"><th colspan="3">本节新增</th></tr>
+<tr>
+<th>类型</th>
+<th>ch1.01</th>
+<th>新增内容</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>CSR</td>
+<td><code>mstatus</code>、<code>misa</code>、<code>mtvec</code>、<code>mscratch</code>、<code>mepc</code>、<code>mcause</code>、<code>mtval</code>及只读<span class="st-id">ID</span>寄存器</td>
+<td><code>mie</code>、<code>mip</code>、<code>mtvec</code>向量模式、<code>mcounteren</code>、<code>mcountinhibit</code>、基础计数器扩展Zicntr（<code>mcycle</code>/<code>minstret</code>/<code>time</code>及用户态只读映射）、<code>mhpmcounter3-9</code></td>
+</tr>
+<tr>
+<td>trap</td>
+<td>只支持同步异常</td>
+<td>M模式外部中断（MEI）、软件中断（MSI）、定时器中断（MTI），在<span class="st-mem">MEM2</span>精确响应</td>
+</tr>
+<tr>
+<td>性能统计</td>
+<td>仅仿真平台读取<code>td_*</code>探针</td>
+<td>硬件计数器<code>mhpmcounter3-9</code>与<code>td_*</code>共用分类信号，开发板上直接读出Top-Down两层拆分</td>
+</tr>
+<tr>
+<td>验证手段</td>
+<td>riscv-tests与普通Spike逐条比对</td>
+<td>锁步参考<code>spike_lockstep</code>（中断/MMIO对齐）、仿真逐拍核对<code>sim_hpm_check.hpp</code>、板上/仿真/模型三方校准</td>
+</tr>
+</tbody></table>
+<h2 id="m模式csr与中断设计"><a class="anchor" href="#m模式csr与中断设计">#</a>M模式CSR与中断设计</h2>
+<h3 id="本节补齐的csr"><a class="anchor" href="#本节补齐的csr">#</a>本节补齐的CSR</h3>
+<p>本节CSR的范围与Spike配置<code>--isa=rv32i_zicsr_zifencei_zicntr --priv=mu --pmpregions=0</code>保持一致。其中<code>Zicsr</code>（CSR读写指令）与<code>Zifencei</code>（取指屏障<code>fence.i</code>）已在ch1.01实现，本节新增的<code>Zicntr</code>是RISC-V的基础计数器扩展，定义<code>cycle</code>、<code>time</code>、<code>instret</code>三个64位标准计数器。本节补齐的CSR按用途分为三组：</p>
+<table>
+<thead>
+<tr class="tcap"><th colspan="3">本节新增与扩充的CSR</th></tr>
+<tr>
+<th>分组</th>
+<th>CSR与地址</th>
+<th>实现规则</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>中断控制</td>
+<td><code>mie</code>（0x304）、<code>mip</code>（0x344）、<code>mtvec</code>（0x305）</td>
+<td><code>mie</code>可写MEIE（bit11）、MTIE（bit7）、MSIE（bit3）；<code>mip</code>直接映射外部引脚<code>irq_meip_i</code>/<code>irq_mtip_i</code>/<code>irq_msip_i</code>，软件写忽略；<code>mtvec</code>的MODE位支持bit0（0为Direct，1为Vectored，bit1恒0），向量模式下中断跳到<code>BASE + 4×原因码</code>，同步异常仍跳到<code>BASE</code></td>
+</tr>
+<tr>
+<td>标准计数器与权限</td>
+<td><code>mcycle(h)</code>、<code>minstret(h)</code>、<code>cycle(h)</code>、<code>time(h)</code>、<code>instret(h)</code>、<code>mcounteren</code>（0x306）、<code>mcountinhibit</code>（0x320）</td>
+<td><code>mcycle</code>与<code>minstret</code>为64位可读写；<code>cycle</code>/<code>instret</code>/<code>time</code>为只读映射，<code>time</code>取外部<code>mtime_i</code>；U模式读<code>cycle</code>/<code>time</code>/<code>instret</code>时，<code>mcounteren</code>对应位（CY/TM/IR）必须为1，否则报非法指令；<code>mcountinhibit</code>可写CY（bit0）、IR（bit2）与HPM3-9（bit9:3），TM位恒0</td>
+</tr>
+<tr>
+<td>硬件性能计数器</td>
+<td><code>mhpmcounter3-9(h)</code>（0xB03-0xB09、0xB83-0xB89）</td>
+<td>固定统计Top-Down第二层的7类发射槽位，可读写；未使用的<code>mhpmcounter10-31(h)</code>与<code>mhpmevent3-31</code>读0写忽略；未实现<code>Zihpm</code>（用户态性能计数器只读扩展），用户态<code>hpmcounter3-31</code>访问报非法指令</td>
+</tr>
+</tbody></table>
+<p>没有S模式与PMP，访问<code>satp</code>、<code>medeleg</code>、<code>mideleg</code>和<code>pmpcfg</code>/<code>pmpaddr</code>一律报非法指令。在<code>mcycle</code>或<code>minstret</code>的任一半被软件写入的那一拍，被写的计数器不再自增，保证下一条指令读出的正是刚写入的值，这与RISC-V非特权规范Zicsr一章以及<code>rv32mi-p-instret_overflow</code>用例的要求一致。</p>
+<h3 id="中断的精确响应与访存边界"><a class="anchor" href="#中断的精确响应与访存边界">#</a>中断的精确响应与访存边界</h3>
+<p>中断由外部事件触发，随时可能到达，但流水线里同时存在多条处于不同阶段的指令，必须选定一个唯一的采纳点。本核把中断判定放在<span class="st-mem">MEM2</span>，与同步异常共用同一个提交点：<span class="st-mem">MEM2</span>之前的所有指令都已提交，<span class="st-mem">MEM2</span>及之后的指令都还没有改写寄存器堆、CSR或内存。当<span class="st-mem">MEM2</span>采纳中断时，中断发生在<span class="st-mem">MEM2</span>这条指令执行之前，<code>mepc</code>保存它的PC，它本身不提交，随后冲刷流水线并重定向至中断入口。因为这条指令尚未执行，中断优先于它自身的任何同步异常。</p>
+<p>在<span class="st-mem">MEM2</span>采纳中断时，需要区分两类访存指令：</p>
+<ul>
+<li><strong>MMIO访问不中断</strong>：MMIO请求在指令刚进入<span class="st-mem">MEM2</span>的那一拍就已经发往外设，即使只是读操作也可能带有副作用（例如清除状态位或弹出串口FIFO），因此不能中途作废。MMIO指令照常等待应答并提交，中断推迟到下一条指令响应。</li>
+<li><strong>TCM访存（含store）可中断</strong>：如果在设计时把所有store排除在可中断指令之外，遇到连续写内存的循环时中断会被长期推迟，定向用例<code>irq</code>也会判定中断无法落在store上。真正的约束只有一条：<code>lsu</code>发往TCM的写使能与<code>wbu</code>在<span class="st-mem">MEM2</span>的trap判定，对同一条store是否被中断必须得出逐拍一致的结论。</li>
+</ul>
+<p>ch1.01为了收紧时序，已经把TCM的store写使能提前在<span class="st-mem">MEM1</span>进<span class="st-mem">MEM2</span>时寄存成<code>st_q</code>。为了在不把组合中断逻辑串回BRAM写使能的前提下支持打断TCM store，<code>lsu</code>在<span class="st-mem">MEM1</span>寄存<code>st_q</code>时多看一位<code>irq_pend_nxt</code>（中断挂起寄存器的次态），两拍的配合如下：</p>
+<ul>
+<li><strong>第1拍（<span class="st-mem">MEM1</span>）</strong>：<code>csr_unit</code>算出<code>irq_pend_nxt=1</code>，<code>lsu</code>在拍末把<code>st_q</code>清0。</li>
+<li><strong>第2拍（<span class="st-mem">MEM2</span>）</strong>：store到达<span class="st-mem">MEM2</span>时，<code>st_go=st_q=0</code>不写TCM，同时<code>wbu</code>看到<code>irq_pend_q=1</code>触发中断，两端逐拍一致。</li>
+</ul>
+<figure class="fig"><img src="img/ch1.02/store-irq.jpg" alt="图1：TCM store被中断的流水线时空图"><figcaption>图1：TCM store被中断的流水线时空图</figcaption></figure>
+<h3 id="中断提前一拍寄存与csr写冲刷"><a class="anchor" href="#中断提前一拍寄存与csr写冲刷">#</a>中断提前一拍寄存与CSR写冲刷</h3>
+<p>在<span class="st-mem">MEM2</span>同一拍里把<code>mip &amp; mie</code>、特权级开放判断、MEI&gt;MSI&gt;MTI优先级仲裁以及向量模式的<code>mtvec + 4×原因码</code>加法全部算完再送进trap判定，会让<span class="st-mem">MEM2</span>的组合路径明显拉长。按照架构规格里的时序约束，这一整串计算提前一拍完成，拍末寄存成<code>irq_pend_q</code>、<code>irq_code_q</code>和<code>irq_vec_q</code>，<span class="st-mem">MEM2</span>的<code>wbu</code>只拿寄存器位做1级逻辑判断。外部中断引脚的变化因此晚1拍才被<span class="st-mem">MEM2</span>看到，对异步中断的正确性没有影响。</p>
+<p>提前寄存带来一个软件可见的边界，以写<code>mstatus</code>、<code>mie</code>或<code>mtvec</code>的CSR指令为例：</p>
+<ul>
+<li><strong>第1拍（<span class="st-mem">MEM2</span>）</strong>：CSR指令提交，新值在拍末写入<code>mstatus</code>/<code>mie</code>/<code>mtvec</code>，此时<code>irq_pend_q</code>和<code>irq_vec_q</code>仍是旧值。</li>
+<li><strong>第2拍</strong>：<code>irq_pend_q</code>和<code>irq_vec_q</code>在拍末才按新值更新。如果紧跟在后面的一条指令直接顺着流水线进入<span class="st-mem">MEM2</span>，它看到的是旧的中断状态；开中断后紧接着关中断时，挂起的中断就会被漏掉。</li>
+</ul>
+<p>解决方式很直接：写<code>mstatus</code>、<code>mie</code>或<code>mtvec</code>的CSR指令在<span class="st-mem">MEM2</span>提交时触发冲刷（<code>csr_flush_o</code>），让下一条指令从<code>pc+4</code>重新取指。重取的指令经过<span class="st-if">IF1</span>、<span class="st-if">IF2</span>、<span class="st-id">ID</span>、<span class="st-ex">EX</span>、<span class="st-mem">MEM1</span>再回到<span class="st-mem">MEM2</span>时，<code>irq_pend_q</code>和<code>irq_vec_q</code>早已按新值更新完毕。代价是每次写这三个CSR多花约4拍，但这类操作只出现在开关中断或切换向量表的少量代码里，对整体性能几乎没有影响。<code>trap</code>和<code>mret</code>本身也会冲刷流水线，同理不存在窗口问题。</p>
+<figure class="fig"><img src="img/ch1.02/irq-path.jpg" alt="图2：中断提前一拍寄存与MEM2判定通路"><figcaption>图2：中断提前一拍寄存与MEM2判定通路</figcaption></figure>
+<h2 id="rtl实现"><a class="anchor" href="#rtl实现">#</a>RTL实现</h2>
+<h3 id="改动文件清单"><a class="anchor" href="#改动文件清单">#</a>改动文件清单</h3>
+<p>本节不改流水线级数、前递和取指结构，RTL改动集中在5个核心文件（均在<code>hw/ip/rv_cpu/rtl/</code>下），<code>rv_cpu_top.sv</code>与<code>rv32_pkg.sv</code>只做中断引脚和CSR地址常量透传：</p>
+<figure class="code plain" data-lang="text"><div class="code-bar"><button class="code-toggle" type="button" aria-expanded="true" aria-label="折叠代码" title="折叠代码"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="code-title">本节新增与修改的RTL文件</span><span class="code-tools"><span class="code-lang"></span><button class="copy" type="button" aria-label="复制代码" title="复制代码">复制</button></span></div><pre><code>hw/ip/rv_cpu/rtl/
+  core/
+    rv32_core.sv        接入中断引脚与mtime，Top-Down分类信号同时送td_*探针和csr_hpm
+    pipeline/
+      wbu.sv            MEM2的trap判定加入中断、向量入口与csr_flush冲刷
+      lsu.sv            寄存store写使能st_q时多看一位irq_nxt_i，支持中断打在TCM store上
+    csr/
+      csr_unit.sv       补齐M模式CSR、Zicntr计数器、中断提前寄存与计数器写/增寄存
+      csr_hpm.sv        新增：Top-Down硬件性能计数器mhpmcounter3-9与mcountinhibit.HPM3-9</code></pre></figure>
+<h3 id="中断通路"><a class="anchor" href="#中断通路">#</a>中断通路：csr_unit、wbu与lsu</h3>
+<p>中断从引脚进入<code>csr_unit</code>后，在当前拍就完成挂起掩码、特权级开放判断、优先级选择（MEI&gt;MSI&gt;MTI）与向量目标地址加法，拍末寄存输出给<span class="st-mem">MEM2</span>的<code>wbu</code>；同时把尚未寄存的次态<code>irq_pend_d</code>经<code>irq_pend_nxt_o</code>送给<span class="st-mem">MEM1</span>的<code>lsu</code>：</p>
+<figure class="code" data-lang="systemverilog"><div class="code-bar"><button class="code-toggle" type="button" aria-expanded="true" aria-label="折叠代码" title="折叠代码"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="code-title">csr_unit：中断提前一拍寄存与CSR写冲刷</span><span class="code-tools"><span class="code-lang">SystemVerilog</span><button class="copy" type="button" aria-label="复制代码" title="复制代码">复制</button></span></div><pre><code><span class="line"><span style="color:var(--shiki-token-comment)">/* 第一步：写mstatus/mie/mtvec时产生冲刷请求（不看commit，由wbu在提交时采用） */</span></span>
+<span class="line"><span style="color:var(--shiki-token-keyword)">assign</span><span style="color:var(--shiki-foreground)"> csr_flush_o </span><span style="color:var(--shiki-token-keyword)">=</span><span style="color:var(--shiki-foreground)"> (csr_op_i </span><span style="color:var(--shiki-token-keyword)">!=</span><span style="color:var(--shiki-foreground)"> CSR_OP_NONE) </span><span style="color:var(--shiki-token-keyword)">&#x26;&#x26;</span><span style="color:var(--shiki-foreground)"> write_intent</span></span>
+<span class="line"><span style="color:var(--shiki-token-keyword)">                  &#x26;&#x26;</span><span style="color:var(--shiki-foreground)"> ((csr_addr_i </span><span style="color:var(--shiki-token-keyword)">==</span><span style="color:var(--shiki-foreground)"> CSR_MSTATUS) </span><span style="color:var(--shiki-token-keyword)">||</span><span style="color:var(--shiki-foreground)"> (csr_addr_i </span><span style="color:var(--shiki-token-keyword)">==</span><span style="color:var(--shiki-foreground)"> CSR_MIE)</span></span>
+<span class="line"><span style="color:var(--shiki-token-keyword)">                      ||</span><span style="color:var(--shiki-foreground)"> (csr_addr_i </span><span style="color:var(--shiki-token-keyword)">==</span><span style="color:var(--shiki-foreground)"> CSR_MTVEC));</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:var(--shiki-token-comment)">/* 第二步：计算中断挂起、开放、优先级与向量地址，提前一拍寄存 */</span></span>
+<span class="line"><span style="color:var(--shiki-token-keyword)">assign</span><span style="color:var(--shiki-foreground)"> p_mei  </span><span style="color:var(--shiki-token-keyword)">=</span><span style="color:var(--shiki-foreground)"> irq_meip_i </span><span style="color:var(--shiki-token-keyword)">&#x26;&#x26;</span><span style="color:var(--shiki-foreground)"> meie_q;</span></span>
+<span class="line"><span style="color:var(--shiki-token-keyword)">assign</span><span style="color:var(--shiki-foreground)"> p_msi  </span><span style="color:var(--shiki-token-keyword)">=</span><span style="color:var(--shiki-foreground)"> irq_msip_i </span><span style="color:var(--shiki-token-keyword)">&#x26;&#x26;</span><span style="color:var(--shiki-foreground)"> msie_q;</span></span>
+<span class="line"><span style="color:var(--shiki-token-keyword)">assign</span><span style="color:var(--shiki-foreground)"> p_mti  </span><span style="color:var(--shiki-token-keyword)">=</span><span style="color:var(--shiki-foreground)"> irq_mtip_i </span><span style="color:var(--shiki-token-keyword)">&#x26;&#x26;</span><span style="color:var(--shiki-foreground)"> mtie_q;</span></span>
+<span class="line"><span style="color:var(--shiki-token-keyword)">assign</span><span style="color:var(--shiki-foreground)"> irq_en </span><span style="color:var(--shiki-token-keyword)">=</span><span style="color:var(--shiki-foreground)"> (priv_q </span><span style="color:var(--shiki-token-keyword)">!=</span><span style="color:var(--shiki-foreground)"> PRIV_M) </span><span style="color:var(--shiki-token-keyword)">||</span><span style="color:var(--shiki-foreground)"> mie_q;   </span><span style="color:var(--shiki-token-comment)">// U模式下M中断总是开放，M模式看MIE</span></span>
+<span class="line"><span style="color:var(--shiki-token-keyword)">assign</span><span style="color:var(--shiki-foreground)"> irq_pend_d </span><span style="color:var(--shiki-token-keyword)">=</span><span style="color:var(--shiki-foreground)"> irq_en </span><span style="color:var(--shiki-token-keyword)">&#x26;&#x26;</span><span style="color:var(--shiki-foreground)"> (p_mei </span><span style="color:var(--shiki-token-keyword)">||</span><span style="color:var(--shiki-foreground)"> p_msi </span><span style="color:var(--shiki-token-keyword)">||</span><span style="color:var(--shiki-foreground)"> p_mti);</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:var(--shiki-token-keyword)">always_comb</span><span style="color:var(--shiki-token-keyword)"> begin</span></span>
+<span class="line"><span style="color:var(--shiki-token-keyword)">    if</span><span style="color:var(--shiki-foreground)"> (p_mei)      irq_code_d </span><span style="color:var(--shiki-token-keyword)">=</span><span style="color:var(--shiki-token-constant)"> 4'd11</span><span style="color:var(--shiki-foreground)">;        </span><span style="color:var(--shiki-token-comment)">// MEI > MSI > MTI</span></span>
+<span class="line"><span style="color:var(--shiki-token-keyword)">    else</span><span style="color:var(--shiki-token-keyword)"> if</span><span style="color:var(--shiki-foreground)"> (p_msi) irq_code_d </span><span style="color:var(--shiki-token-keyword)">=</span><span style="color:var(--shiki-token-constant)"> 4'd3</span><span style="color:var(--shiki-foreground)">;</span></span>
+<span class="line"><span style="color:var(--shiki-token-keyword)">    else</span><span style="color:var(--shiki-foreground)">            irq_code_d </span><span style="color:var(--shiki-token-keyword)">=</span><span style="color:var(--shiki-token-constant)"> 4'd7</span><span style="color:var(--shiki-foreground)">;</span></span>
+<span class="line"><span style="color:var(--shiki-token-keyword)">end</span></span>
+<span class="line"><span style="color:var(--shiki-token-keyword)">assign</span><span style="color:var(--shiki-foreground)"> irq_vec_d </span><span style="color:var(--shiki-token-keyword)">=</span><span style="color:var(--shiki-foreground)"> mtvec_vec_q </span><span style="color:var(--shiki-token-keyword)">?</span><span style="color:var(--shiki-foreground)"> (mtvec_q </span><span style="color:var(--shiki-token-keyword)">+</span><span style="color:var(--shiki-token-keyword)"> {</span><span style="color:var(--shiki-token-constant)">26'd0</span><span style="color:var(--shiki-foreground)">, irq_code_d</span><span style="color:var(--shiki-token-keyword)">}</span><span style="color:var(--shiki-foreground)">) </span><span style="color:var(--shiki-token-keyword)">:</span><span style="color:var(--shiki-foreground)"> mtvec_q;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:var(--shiki-token-keyword)">always_ff</span><span style="color:var(--shiki-token-keyword)"> @</span><span style="color:var(--shiki-foreground)">(</span><span style="color:var(--shiki-token-keyword)">posedge</span><span style="color:var(--shiki-foreground)"> clk_i) </span><span style="color:var(--shiki-token-keyword)">begin</span></span>
+<span class="line"><span style="color:var(--shiki-token-keyword)">    if</span><span style="color:var(--shiki-foreground)"> (</span><span style="color:var(--shiki-token-keyword)">!</span><span style="color:var(--shiki-foreground)">rst_n_i) </span><span style="color:var(--shiki-token-keyword)">begin</span></span>
+<span class="line"><span style="color:var(--shiki-foreground)">        irq_pend_q </span><span style="color:var(--shiki-token-keyword)">&#x3C;=</span><span style="color:var(--shiki-token-constant)"> 1'b0</span><span style="color:var(--shiki-foreground)">;  irq_code_q </span><span style="color:var(--shiki-token-keyword)">&#x3C;=</span><span style="color:var(--shiki-token-constant)"> 4'd0</span><span style="color:var(--shiki-foreground)">;  irq_vec_q </span><span style="color:var(--shiki-token-keyword)">&#x3C;=</span><span style="color:var(--shiki-token-constant)"> '0</span><span style="color:var(--shiki-foreground)">;</span></span>
+<span class="line"><span style="color:var(--shiki-token-keyword)">    end</span><span style="color:var(--shiki-token-keyword)"> else</span><span style="color:var(--shiki-token-keyword)"> begin</span></span>
+<span class="line"><span style="color:var(--shiki-foreground)">        irq_pend_q </span><span style="color:var(--shiki-token-keyword)">&#x3C;=</span><span style="color:var(--shiki-foreground)"> irq_pend_d;  irq_code_q </span><span style="color:var(--shiki-token-keyword)">&#x3C;=</span><span style="color:var(--shiki-foreground)"> irq_code_d;  irq_vec_q </span><span style="color:var(--shiki-token-keyword)">&#x3C;=</span><span style="color:var(--shiki-foreground)"> irq_vec_d;</span></span>
+<span class="line"><span style="color:var(--shiki-token-keyword)">    end</span></span>
+<span class="line"><span style="color:var(--shiki-token-keyword)">end</span></span>
+<span class="line"><span style="color:var(--shiki-token-keyword)">assign</span><span style="color:var(--shiki-foreground)"> irq_pend_o     </span><span style="color:var(--shiki-token-keyword)">=</span><span style="color:var(--shiki-foreground)"> irq_pend_q;            </span><span style="color:var(--shiki-token-comment)">// 给MEM2的wbu</span></span>
+<span class="line"><span style="color:var(--shiki-token-keyword)">assign</span><span style="color:var(--shiki-foreground)"> irq_pend_nxt_o </span><span style="color:var(--shiki-token-keyword)">=</span><span style="color:var(--shiki-foreground)"> irq_pend_d;            </span><span style="color:var(--shiki-token-comment)">// 给MEM1的lsu，与下一拍st_q对齐</span></span>
+<span class="line"><span style="color:var(--shiki-token-keyword)">assign</span><span style="color:var(--shiki-foreground)"> trap_vec_o     </span><span style="color:var(--shiki-token-keyword)">=</span><span style="color:var(--shiki-foreground)"> trap_irq_i </span><span style="color:var(--shiki-token-keyword)">?</span><span style="color:var(--shiki-token-keyword)"> {</span><span style="color:var(--shiki-foreground)">irq_vec_q, </span><span style="color:var(--shiki-token-constant)">2'b00</span><span style="color:var(--shiki-token-keyword)">}</span><span style="color:var(--shiki-token-keyword)"> :</span><span style="color:var(--shiki-token-keyword)"> {</span><span style="color:var(--shiki-foreground)">mtvec_q, </span><span style="color:var(--shiki-token-constant)">2'b00</span><span style="color:var(--shiki-token-keyword)">}</span><span style="color:var(--shiki-foreground)">;</span></span></code></pre></figure>
+<p><code>wbu</code>拿到寄存好的<code>irq_pend_i</code>后，只看当前<span class="st-mem">MEM2</span>指令是不是无访存或TCM访存；一旦采纳中断，就置高<code>stop</code>阻断该指令的提交与写回，并把<code>mcause</code>最高位置1、<code>mtval</code>清0。<code>lsu</code>在<span class="st-mem">MEM1</span>生成<code>st_q</code>时加入<code>!irq_nxt_i</code>，保证被中断的TCM store不会写入BRAM：</p>
+<figure class="code" data-lang="systemverilog"><div class="code-bar"><button class="code-toggle" type="button" aria-expanded="true" aria-label="折叠代码" title="折叠代码"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="code-title">wbu与lsu：MEM2中断判定与TCM store写使能对齐</span><span class="code-tools"><span class="code-lang">SystemVerilog</span><button class="copy" type="button" aria-label="复制代码" title="复制代码">复制</button></span></div><pre><code><span class="line"><span style="color:var(--shiki-token-comment)">/* wbu.sv：MEM2中断判定（MMIO访问不中断，中断优先于指令自身异常） */</span></span>
+<span class="line"><span style="color:var(--shiki-token-keyword)">assign</span><span style="color:var(--shiki-foreground)"> irq  </span><span style="color:var(--shiki-token-keyword)">=</span><span style="color:var(--shiki-foreground)"> irq_pend_i </span><span style="color:var(--shiki-token-keyword)">&#x26;&#x26;</span><span style="color:var(--shiki-foreground)"> ((m2_i.mem_op </span><span style="color:var(--shiki-token-keyword)">==</span><span style="color:var(--shiki-foreground)"> MEM_NONE) </span><span style="color:var(--shiki-token-keyword)">||</span><span style="color:var(--shiki-foreground)"> m2_i.tcm);</span></span>
+<span class="line"><span style="color:var(--shiki-token-keyword)">assign</span><span style="color:var(--shiki-foreground)"> stop </span><span style="color:var(--shiki-token-keyword)">=</span><span style="color:var(--shiki-foreground)"> irq </span><span style="color:var(--shiki-token-keyword)">||</span><span style="color:var(--shiki-foreground)"> exc;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:var(--shiki-token-keyword)">assign</span><span style="color:var(--shiki-foreground)"> trap_o       </span><span style="color:var(--shiki-token-keyword)">=</span><span style="color:var(--shiki-foreground)"> m2_go_i </span><span style="color:var(--shiki-token-keyword)">&#x26;&#x26;</span><span style="color:var(--shiki-foreground)"> stop;</span></span>
+<span class="line"><span style="color:var(--shiki-token-keyword)">assign</span><span style="color:var(--shiki-foreground)"> trap_irq_o   </span><span style="color:var(--shiki-token-keyword)">=</span><span style="color:var(--shiki-foreground)"> irq;</span></span>
+<span class="line"><span style="color:var(--shiki-token-keyword)">assign</span><span style="color:var(--shiki-foreground)"> trap_tval_o  </span><span style="color:var(--shiki-token-keyword)">=</span><span style="color:var(--shiki-foreground)"> irq </span><span style="color:var(--shiki-token-keyword)">?</span><span style="color:var(--shiki-token-constant)"> 32'd0</span><span style="color:var(--shiki-token-keyword)"> :</span><span style="color:var(--shiki-foreground)"> tval;</span></span>
+<span class="line"><span style="color:var(--shiki-token-keyword)">assign</span><span style="color:var(--shiki-foreground)"> mret_o       </span><span style="color:var(--shiki-token-keyword)">=</span><span style="color:var(--shiki-foreground)"> m2_go_i </span><span style="color:var(--shiki-token-keyword)">&#x26;&#x26;</span><span style="color:var(--shiki-token-keyword)"> !</span><span style="color:var(--shiki-foreground)">stop </span><span style="color:var(--shiki-token-keyword)">&#x26;&#x26;</span><span style="color:var(--shiki-foreground)"> m2_i.mret;</span></span>
+<span class="line"><span style="color:var(--shiki-token-keyword)">assign</span><span style="color:var(--shiki-foreground)"> csr_commit_o </span><span style="color:var(--shiki-token-keyword)">=</span><span style="color:var(--shiki-foreground)"> m2_go_i </span><span style="color:var(--shiki-token-keyword)">&#x26;&#x26;</span><span style="color:var(--shiki-token-keyword)"> !</span><span style="color:var(--shiki-foreground)">stop;</span></span>
+<span class="line"><span style="color:var(--shiki-token-keyword)">assign</span><span style="color:var(--shiki-foreground)"> flush_o      </span><span style="color:var(--shiki-token-keyword)">=</span><span style="color:var(--shiki-foreground)"> trap_o </span><span style="color:var(--shiki-token-keyword)">||</span><span style="color:var(--shiki-foreground)"> mret_o</span></span>
+<span class="line"><span style="color:var(--shiki-token-keyword)">                   ||</span><span style="color:var(--shiki-foreground)"> (m2_go_i </span><span style="color:var(--shiki-token-keyword)">&#x26;&#x26;</span><span style="color:var(--shiki-token-keyword)"> !</span><span style="color:var(--shiki-foreground)">stop </span><span style="color:var(--shiki-token-keyword)">&#x26;&#x26;</span><span style="color:var(--shiki-foreground)"> (m2_i.fencei </span><span style="color:var(--shiki-token-keyword)">||</span><span style="color:var(--shiki-foreground)"> csr_flush_i));</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:var(--shiki-token-comment)">/* lsu.sv：MEM1进MEM2时寄存TCM store写使能，看同一个中断次态 */</span></span>
+<span class="line"><span style="color:var(--shiki-token-keyword)">always_ff</span><span style="color:var(--shiki-token-keyword)"> @</span><span style="color:var(--shiki-foreground)">(</span><span style="color:var(--shiki-token-keyword)">posedge</span><span style="color:var(--shiki-foreground)"> clk_i) </span><span style="color:var(--shiki-token-keyword)">begin</span></span>
+<span class="line"><span style="color:var(--shiki-token-keyword)">    if</span><span style="color:var(--shiki-foreground)"> (</span><span style="color:var(--shiki-token-keyword)">!</span><span style="color:var(--shiki-foreground)">rst_n_i </span><span style="color:var(--shiki-token-keyword)">||</span><span style="color:var(--shiki-foreground)"> freeze_o) st_q </span><span style="color:var(--shiki-token-keyword)">&#x3C;=</span><span style="color:var(--shiki-token-constant)"> 1'b0</span><span style="color:var(--shiki-foreground)">;</span></span>
+<span class="line"><span style="color:var(--shiki-token-keyword)">    else</span><span style="color:var(--shiki-foreground)"> st_q </span><span style="color:var(--shiki-token-keyword)">&#x3C;=</span><span style="color:var(--shiki-foreground)"> m1_ok_i </span><span style="color:var(--shiki-token-keyword)">&#x26;&#x26;</span><span style="color:var(--shiki-token-keyword)"> !</span><span style="color:var(--shiki-foreground)">flush_i </span><span style="color:var(--shiki-token-keyword)">&#x26;&#x26;</span><span style="color:var(--shiki-token-keyword)"> !</span><span style="color:var(--shiki-foreground)">irq_nxt_i </span><span style="color:var(--shiki-token-keyword)">&#x26;&#x26;</span><span style="color:var(--shiki-foreground)"> m1_i.tcm</span></span>
+<span class="line"><span style="color:var(--shiki-token-keyword)">              &#x26;&#x26;</span><span style="color:var(--shiki-foreground)"> (m1_i.mem_op </span><span style="color:var(--shiki-token-keyword)">==</span><span style="color:var(--shiki-foreground)"> MEM_STORE);</span></span>
+<span class="line"><span style="color:var(--shiki-token-keyword)">end</span></span></code></pre></figure>
+<h3 id="top-down硬件性能计数器csr_hpm"><a class="anchor" href="#top-down硬件性能计数器csr_hpm">#</a>Top-Down硬件性能计数器csr_hpm</h3>
+<p>ch1.01里已经在<code>rv32_core</code>末尾实现了发射点（<span class="st-id">ID</span>进<span class="st-ex">EX</span>）的Top-Down分类逻辑与3拍延迟线，当时只作为<code>td_*</code>探针供Verilator仿真读取。本节把同一组7类第二层信号直接接入新增模块<code>csr_hpm</code>，映射到<code>mhpmcounter3-9</code>，并在第三层探针中补入<code>td3_irq</code>（中断冲刷）和<code>td3_csr_flush</code>（写<code>mstatus</code>/<code>mie</code>/<code>mtvec</code>冲刷）。</p>
+<p>单发射时每拍有1个发射槽位，每个槽位归且只归这7类中的一类，因此七个计数器之和严格等于经过的时钟拍数（<code>residual = cycles - 七类之和 = 0</code>）。因为硬件计数器和仿真探针共用同一组源信号，开发板、Verilator仿真与性能模型三方的统计口径不会分叉，后面章节加上Cache和双发射后计数器编号保持不变。</p>
+<table>
+<thead>
+<tr class="tcap"><th colspan="4">mhpmcounter3-9与Top-Down事件编号对应关系</th></tr>
+<tr>
+<th>计数器</th>
+<th>仿真探针</th>
+<th>Top-Down第一层</th>
+<th>本节的来源</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>mhpmcounter3</code></td>
+<td><code>td_retiring</code></td>
+<td>Retiring</td>
+<td>发出且最终提交的指令</td>
+</tr>
+<tr>
+<td><code>mhpmcounter4</code></td>
+<td><code>td_br_mispred</code></td>
+<td>Bad Speculation</td>
+<td><span class="st-ex">EX</span>判跳引起的分支冲刷（本节无分支预测）</td>
+</tr>
+<tr>
+<td><code>mhpmcounter5</code></td>
+<td><code>td_other_flush</code></td>
+<td>Bad Speculation</td>
+<td>trap、中断、<code>mret</code>、<code>fence.i</code>、写<code>mstatus</code>/<code>mie</code>/<code>mtvec</code>冲刷</td>
+</tr>
+<tr>
+<td><code>mhpmcounter6</code></td>
+<td><code>td_fe_latency</code></td>
+<td>Frontend Bound</td>
+<td>取指队列空且非冲刷造成</td>
+</tr>
+<tr>
+<td><code>mhpmcounter7</code></td>
+<td><code>td_fe_bandwidth</code></td>
+<td>Frontend Bound</td>
+<td>单发射恒为0</td>
+</tr>
+<tr>
+<td><code>mhpmcounter8</code></td>
+<td><code>td_core_bound</code></td>
+<td>Backend Bound</td>
+<td>load-use等待、CSR结果等待</td>
+</tr>
+<tr>
+<td><code>mhpmcounter9</code></td>
+<td><code>td_mem_bound</code></td>
+<td>Backend Bound</td>
+<td>MMIO等待应答导致的冻结</td>
+</tr>
+</tbody></table>
+<figure class="fig"><img src="img/ch1.02/hpm-flow.jpg" alt="图3：Top-Down分类与硬件性能计数器csr_hpm数据流"><figcaption>图3：Top-Down分类与硬件性能计数器csr_hpm数据流</figcaption></figure>
+<p>为避免分类逻辑直接串入64位加法器，<code>csr_hpm</code>先用<code>ev_q</code>把每拍的7类事件寄存一拍再累加；代价是计数器读数比事件本身晚1拍，不影响区段统计。软件写入计数器的逻辑也同样寄存一拍，原因见后面「时序收敛」。</p>
+<figure class="code" data-lang="systemverilog"><div class="code-bar"><button class="code-toggle" type="button" aria-expanded="true" aria-label="折叠代码" title="折叠代码"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="code-title">csr_hpm 核心逻辑</span><span class="code-tools"><span class="code-lang">SystemVerilog</span><button class="copy" type="button" aria-label="复制代码" title="复制代码">复制</button></span></div><pre><code><span class="line"><span style="color:var(--shiki-token-keyword)">module</span><span style="color:var(--shiki-token-function)"> csr_hpm</span></span>
+<span class="line"><span style="color:var(--shiki-token-keyword)">    import</span><span style="color:var(--shiki-token-constant)"> rv32_pkg</span><span style="color:var(--shiki-token-keyword)">::*</span><span style="color:var(--shiki-foreground)">;</span></span>
+<span class="line"><span style="color:var(--shiki-foreground)">(</span></span>
+<span class="line"><span style="color:var(--shiki-token-constant)">    input</span><span style="color:var(--shiki-token-keyword)">  logic</span><span style="color:var(--shiki-foreground)">            clk_i, rst_n_i,       </span><span style="color:var(--shiki-token-comment)">// 时钟、低有效复位</span></span>
+<span class="line"><span style="color:var(--shiki-token-constant)">    input</span><span style="color:var(--shiki-token-keyword)">  logic</span><span style="color:var(--shiki-foreground)"> [</span><span style="color:var(--shiki-token-constant)">9</span><span style="color:var(--shiki-token-keyword)">:</span><span style="color:var(--shiki-token-constant)">3</span><span style="color:var(--shiki-foreground)">][</span><span style="color:var(--shiki-token-constant)">1</span><span style="color:var(--shiki-token-keyword)">:</span><span style="color:var(--shiki-token-constant)">0</span><span style="color:var(--shiki-foreground)">] event_i,              </span><span style="color:var(--shiki-token-comment)">// 本拍各类发射槽位计数（0..W）</span></span>
+<span class="line"><span style="color:var(--shiki-token-constant)">    input</span><span style="color:var(--shiki-token-keyword)">  logic</span><span style="color:var(--shiki-foreground)"> [</span><span style="color:var(--shiki-token-constant)">11</span><span style="color:var(--shiki-token-keyword)">:</span><span style="color:var(--shiki-token-constant)">0</span><span style="color:var(--shiki-foreground)">]     csr_addr_i,           </span><span style="color:var(--shiki-token-comment)">// CSR地址</span></span>
+<span class="line"><span style="color:var(--shiki-token-constant)">    input</span><span style="color:var(--shiki-token-keyword)">  logic</span><span style="color:var(--shiki-foreground)">            csr_we_i,             </span><span style="color:var(--shiki-token-comment)">// 本拍CSR写提交</span></span>
+<span class="line"><span style="color:var(--shiki-token-constant)">    input</span><span style="color:var(--shiki-token-keyword)">  logic</span><span style="color:var(--shiki-foreground)"> [</span><span style="color:var(--shiki-token-constant)">31</span><span style="color:var(--shiki-token-keyword)">:</span><span style="color:var(--shiki-token-constant)">0</span><span style="color:var(--shiki-foreground)">]     csr_wval_i,           </span><span style="color:var(--shiki-token-comment)">// 读改写后的新值</span></span>
+<span class="line"><span style="color:var(--shiki-token-constant)">    output</span><span style="color:var(--shiki-token-keyword)"> logic</span><span style="color:var(--shiki-foreground)">            hit_o,                </span><span style="color:var(--shiki-token-comment)">// 命中mhpmcounter3-9(h)</span></span>
+<span class="line"><span style="color:var(--shiki-token-constant)">    output</span><span style="color:var(--shiki-token-keyword)"> logic</span><span style="color:var(--shiki-foreground)"> [</span><span style="color:var(--shiki-token-constant)">31</span><span style="color:var(--shiki-token-keyword)">:</span><span style="color:var(--shiki-token-constant)">0</span><span style="color:var(--shiki-foreground)">]     rdata_o,              </span><span style="color:var(--shiki-token-comment)">// CSR读出值</span></span>
+<span class="line"><span style="color:var(--shiki-token-constant)">    output</span><span style="color:var(--shiki-token-keyword)"> logic</span><span style="color:var(--shiki-foreground)"> [</span><span style="color:var(--shiki-token-constant)">9</span><span style="color:var(--shiki-token-keyword)">:</span><span style="color:var(--shiki-token-constant)">3</span><span style="color:var(--shiki-foreground)">]      inh_o                 </span><span style="color:var(--shiki-token-comment)">// mcountinhibit.HPM3-9</span></span>
+<span class="line"><span style="color:var(--shiki-foreground)">);</span></span>
+<span class="line"><span style="color:var(--shiki-token-keyword)">    logic</span><span style="color:var(--shiki-foreground)"> [</span><span style="color:var(--shiki-token-constant)">9</span><span style="color:var(--shiki-token-keyword)">:</span><span style="color:var(--shiki-token-constant)">3</span><span style="color:var(--shiki-foreground)">][</span><span style="color:var(--shiki-token-constant)">63</span><span style="color:var(--shiki-token-keyword)">:</span><span style="color:var(--shiki-token-constant)">0</span><span style="color:var(--shiki-foreground)">] hpm_cnt_q;</span></span>
+<span class="line"><span style="color:var(--shiki-token-keyword)">    logic</span><span style="color:var(--shiki-foreground)"> [</span><span style="color:var(--shiki-token-constant)">9</span><span style="color:var(--shiki-token-keyword)">:</span><span style="color:var(--shiki-token-constant)">3</span><span style="color:var(--shiki-foreground)">][</span><span style="color:var(--shiki-token-constant)">1</span><span style="color:var(--shiki-token-keyword)">:</span><span style="color:var(--shiki-token-constant)">0</span><span style="color:var(--shiki-foreground)">]  ev_q;</span></span>
+<span class="line"><span style="color:var(--shiki-token-keyword)">    logic</span><span style="color:var(--shiki-foreground)"> [</span><span style="color:var(--shiki-token-constant)">9</span><span style="color:var(--shiki-token-keyword)">:</span><span style="color:var(--shiki-token-constant)">3</span><span style="color:var(--shiki-foreground)">]       hpm_inh_q, hpm_wr, hpm_wr_q;</span></span>
+<span class="line"><span style="color:var(--shiki-token-keyword)">    logic</span><span style="color:var(--shiki-foreground)">             hpm_whi_q;</span></span>
+<span class="line"><span style="color:var(--shiki-token-keyword)">    logic</span><span style="color:var(--shiki-foreground)"> [</span><span style="color:var(--shiki-token-constant)">31</span><span style="color:var(--shiki-token-keyword)">:</span><span style="color:var(--shiki-token-constant)">0</span><span style="color:var(--shiki-foreground)">]      hpm_wdat_q;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:var(--shiki-token-comment)">    /* 第一步：地址译码与软件读出（若上一拍有写入尚未写入计数器，则直接旁路hpm_wdat_q） */</span></span>
+<span class="line"><span style="color:var(--shiki-token-keyword)">    assign</span><span style="color:var(--shiki-foreground)"> in_rng </span><span style="color:var(--shiki-token-keyword)">=</span><span style="color:var(--shiki-foreground)"> (csr_addr_i[</span><span style="color:var(--shiki-token-constant)">11</span><span style="color:var(--shiki-token-keyword)">:</span><span style="color:var(--shiki-token-constant)">8</span><span style="color:var(--shiki-foreground)">] </span><span style="color:var(--shiki-token-keyword)">==</span><span style="color:var(--shiki-token-constant)"> 4'hB</span><span style="color:var(--shiki-foreground)">) </span><span style="color:var(--shiki-token-keyword)">&#x26;&#x26;</span><span style="color:var(--shiki-foreground)"> (csr_addr_i[</span><span style="color:var(--shiki-token-constant)">6</span><span style="color:var(--shiki-token-keyword)">:</span><span style="color:var(--shiki-token-constant)">4</span><span style="color:var(--shiki-foreground)">] </span><span style="color:var(--shiki-token-keyword)">==</span><span style="color:var(--shiki-token-constant)"> 3'd0</span><span style="color:var(--shiki-foreground)">)</span></span>
+<span class="line"><span style="color:var(--shiki-token-keyword)">                 &#x26;&#x26;</span><span style="color:var(--shiki-foreground)"> (csr_addr_i[</span><span style="color:var(--shiki-token-constant)">3</span><span style="color:var(--shiki-token-keyword)">:</span><span style="color:var(--shiki-token-constant)">0</span><span style="color:var(--shiki-foreground)">] </span><span style="color:var(--shiki-token-keyword)">>=</span><span style="color:var(--shiki-token-constant)"> 4'd3</span><span style="color:var(--shiki-foreground)">) </span><span style="color:var(--shiki-token-keyword)">&#x26;&#x26;</span><span style="color:var(--shiki-foreground)"> (csr_addr_i[</span><span style="color:var(--shiki-token-constant)">3</span><span style="color:var(--shiki-token-keyword)">:</span><span style="color:var(--shiki-token-constant)">0</span><span style="color:var(--shiki-foreground)">] </span><span style="color:var(--shiki-token-keyword)">&#x3C;=</span><span style="color:var(--shiki-token-constant)"> 4'd9</span><span style="color:var(--shiki-foreground)">);</span></span>
+<span class="line"><span style="color:var(--shiki-token-keyword)">    assign</span><span style="color:var(--shiki-foreground)"> hit_o  </span><span style="color:var(--shiki-token-keyword)">=</span><span style="color:var(--shiki-foreground)"> in_rng;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:var(--shiki-token-keyword)">    always_comb</span><span style="color:var(--shiki-token-keyword)"> begin</span></span>
+<span class="line"><span style="color:var(--shiki-foreground)">        rdata_o </span><span style="color:var(--shiki-token-keyword)">=</span><span style="color:var(--shiki-token-constant)"> '0</span><span style="color:var(--shiki-foreground)">;</span></span>
+<span class="line"><span style="color:var(--shiki-token-keyword)">        for</span><span style="color:var(--shiki-foreground)"> (</span><span style="color:var(--shiki-token-keyword)">int</span><span style="color:var(--shiki-foreground)"> n </span><span style="color:var(--shiki-token-keyword)">=</span><span style="color:var(--shiki-token-constant)"> 3</span><span style="color:var(--shiki-foreground)">; n </span><span style="color:var(--shiki-token-keyword)">&#x3C;=</span><span style="color:var(--shiki-token-constant)"> 9</span><span style="color:var(--shiki-foreground)">; n</span><span style="color:var(--shiki-token-keyword)">++</span><span style="color:var(--shiki-foreground)">) </span><span style="color:var(--shiki-token-keyword)">begin</span></span>
+<span class="line"><span style="color:var(--shiki-token-keyword)">            if</span><span style="color:var(--shiki-foreground)"> (in_rng </span><span style="color:var(--shiki-token-keyword)">&#x26;&#x26;</span><span style="color:var(--shiki-foreground)"> (csr_addr_i[</span><span style="color:var(--shiki-token-constant)">3</span><span style="color:var(--shiki-token-keyword)">:</span><span style="color:var(--shiki-token-constant)">0</span><span style="color:var(--shiki-foreground)">] </span><span style="color:var(--shiki-token-keyword)">==</span><span style="color:var(--shiki-token-constant)"> 4</span><span style="color:var(--shiki-token-keyword)">'</span><span style="color:var(--shiki-foreground)">(n))) </span><span style="color:var(--shiki-token-keyword)">begin</span></span>
+<span class="line"><span style="color:var(--shiki-token-keyword)">                if</span><span style="color:var(--shiki-foreground)"> (hpm_wr_q[n] </span><span style="color:var(--shiki-token-keyword)">&#x26;&#x26;</span><span style="color:var(--shiki-foreground)"> (hpm_whi_q </span><span style="color:var(--shiki-token-keyword)">==</span><span style="color:var(--shiki-foreground)"> csr_addr_i[</span><span style="color:var(--shiki-token-constant)">7</span><span style="color:var(--shiki-foreground)">])) rdata_o </span><span style="color:var(--shiki-token-keyword)">=</span><span style="color:var(--shiki-foreground)"> hpm_wdat_q;</span></span>
+<span class="line"><span style="color:var(--shiki-token-keyword)">                else</span><span style="color:var(--shiki-foreground)"> rdata_o </span><span style="color:var(--shiki-token-keyword)">=</span><span style="color:var(--shiki-foreground)"> csr_addr_i[</span><span style="color:var(--shiki-token-constant)">7</span><span style="color:var(--shiki-foreground)">] </span><span style="color:var(--shiki-token-keyword)">?</span><span style="color:var(--shiki-foreground)"> hpm_cnt_q[n][</span><span style="color:var(--shiki-token-constant)">63</span><span style="color:var(--shiki-token-keyword)">:</span><span style="color:var(--shiki-token-constant)">32</span><span style="color:var(--shiki-foreground)">] </span><span style="color:var(--shiki-token-keyword)">:</span><span style="color:var(--shiki-foreground)"> hpm_cnt_q[n][</span><span style="color:var(--shiki-token-constant)">31</span><span style="color:var(--shiki-token-keyword)">:</span><span style="color:var(--shiki-token-constant)">0</span><span style="color:var(--shiki-foreground)">];</span></span>
+<span class="line"><span style="color:var(--shiki-token-keyword)">            end</span></span>
+<span class="line"><span style="color:var(--shiki-token-keyword)">        end</span></span>
+<span class="line"><span style="color:var(--shiki-token-keyword)">    end</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:var(--shiki-token-comment)">    /* 第二步：寄存事件与软件写入；下一拍再写入或累加到64位计数器 */</span></span>
+<span class="line"><span style="color:var(--shiki-token-keyword)">    always_ff</span><span style="color:var(--shiki-token-keyword)"> @</span><span style="color:var(--shiki-foreground)">(</span><span style="color:var(--shiki-token-keyword)">posedge</span><span style="color:var(--shiki-foreground)"> clk_i) </span><span style="color:var(--shiki-token-keyword)">begin</span></span>
+<span class="line"><span style="color:var(--shiki-token-keyword)">        if</span><span style="color:var(--shiki-foreground)"> (</span><span style="color:var(--shiki-token-keyword)">!</span><span style="color:var(--shiki-foreground)">rst_n_i) </span><span style="color:var(--shiki-token-keyword)">begin</span></span>
+<span class="line"><span style="color:var(--shiki-foreground)">            hpm_cnt_q  </span><span style="color:var(--shiki-token-keyword)">&#x3C;=</span><span style="color:var(--shiki-token-constant)"> '0</span><span style="color:var(--shiki-foreground)">;</span></span>
+<span class="line"><span style="color:var(--shiki-foreground)">            ev_q       </span><span style="color:var(--shiki-token-keyword)">&#x3C;=</span><span style="color:var(--shiki-token-constant)"> '0</span><span style="color:var(--shiki-foreground)">;</span></span>
+<span class="line"><span style="color:var(--shiki-foreground)">            hpm_inh_q  </span><span style="color:var(--shiki-token-keyword)">&#x3C;=</span><span style="color:var(--shiki-token-constant)"> '0</span><span style="color:var(--shiki-foreground)">;</span></span>
+<span class="line"><span style="color:var(--shiki-foreground)">            hpm_wr_q   </span><span style="color:var(--shiki-token-keyword)">&#x3C;=</span><span style="color:var(--shiki-token-constant)"> '0</span><span style="color:var(--shiki-foreground)">;</span></span>
+<span class="line"><span style="color:var(--shiki-foreground)">            hpm_whi_q  </span><span style="color:var(--shiki-token-keyword)">&#x3C;=</span><span style="color:var(--shiki-token-constant)"> 1'b0</span><span style="color:var(--shiki-foreground)">;</span></span>
+<span class="line"><span style="color:var(--shiki-foreground)">            hpm_wdat_q </span><span style="color:var(--shiki-token-keyword)">&#x3C;=</span><span style="color:var(--shiki-token-constant)"> '0</span><span style="color:var(--shiki-foreground)">;</span></span>
+<span class="line"><span style="color:var(--shiki-token-keyword)">        end</span><span style="color:var(--shiki-token-keyword)"> else</span><span style="color:var(--shiki-token-keyword)"> begin</span></span>
+<span class="line"><span style="color:var(--shiki-foreground)">            ev_q       </span><span style="color:var(--shiki-token-keyword)">&#x3C;=</span><span style="color:var(--shiki-foreground)"> event_i;</span></span>
+<span class="line"><span style="color:var(--shiki-foreground)">            hpm_wr_q   </span><span style="color:var(--shiki-token-keyword)">&#x3C;=</span><span style="color:var(--shiki-foreground)"> hpm_wr;</span></span>
+<span class="line"><span style="color:var(--shiki-foreground)">            hpm_whi_q  </span><span style="color:var(--shiki-token-keyword)">&#x3C;=</span><span style="color:var(--shiki-foreground)"> csr_addr_i[</span><span style="color:var(--shiki-token-constant)">7</span><span style="color:var(--shiki-foreground)">];</span></span>
+<span class="line"><span style="color:var(--shiki-foreground)">            hpm_wdat_q </span><span style="color:var(--shiki-token-keyword)">&#x3C;=</span><span style="color:var(--shiki-foreground)"> csr_wval_i;</span></span>
+<span class="line"><span style="color:var(--shiki-token-keyword)">            for</span><span style="color:var(--shiki-foreground)"> (</span><span style="color:var(--shiki-token-keyword)">int</span><span style="color:var(--shiki-foreground)"> n </span><span style="color:var(--shiki-token-keyword)">=</span><span style="color:var(--shiki-token-constant)"> 3</span><span style="color:var(--shiki-foreground)">; n </span><span style="color:var(--shiki-token-keyword)">&#x3C;=</span><span style="color:var(--shiki-token-constant)"> 9</span><span style="color:var(--shiki-foreground)">; n</span><span style="color:var(--shiki-token-keyword)">++</span><span style="color:var(--shiki-foreground)">) </span><span style="color:var(--shiki-token-keyword)">begin</span></span>
+<span class="line"><span style="color:var(--shiki-token-keyword)">                if</span><span style="color:var(--shiki-foreground)"> (hpm_wr_q[n]) </span><span style="color:var(--shiki-token-keyword)">begin</span></span>
+<span class="line"><span style="color:var(--shiki-token-keyword)">                    if</span><span style="color:var(--shiki-foreground)"> (hpm_whi_q) hpm_cnt_q[n][</span><span style="color:var(--shiki-token-constant)">63</span><span style="color:var(--shiki-token-keyword)">:</span><span style="color:var(--shiki-token-constant)">32</span><span style="color:var(--shiki-foreground)">] </span><span style="color:var(--shiki-token-keyword)">&#x3C;=</span><span style="color:var(--shiki-foreground)"> hpm_wdat_q;</span></span>
+<span class="line"><span style="color:var(--shiki-token-keyword)">                    else</span><span style="color:var(--shiki-foreground)">           hpm_cnt_q[n][</span><span style="color:var(--shiki-token-constant)">31</span><span style="color:var(--shiki-token-keyword)">:</span><span style="color:var(--shiki-token-constant)">0</span><span style="color:var(--shiki-foreground)">]  </span><span style="color:var(--shiki-token-keyword)">&#x3C;=</span><span style="color:var(--shiki-foreground)"> hpm_wdat_q;</span></span>
+<span class="line"><span style="color:var(--shiki-token-keyword)">                end</span><span style="color:var(--shiki-token-keyword)"> else</span><span style="color:var(--shiki-token-keyword)"> if</span><span style="color:var(--shiki-foreground)"> (</span><span style="color:var(--shiki-token-keyword)">!</span><span style="color:var(--shiki-foreground)">hpm_inh_q[n]) </span><span style="color:var(--shiki-token-keyword)">begin</span></span>
+<span class="line"><span style="color:var(--shiki-foreground)">                    hpm_cnt_q[n] </span><span style="color:var(--shiki-token-keyword)">&#x3C;=</span><span style="color:var(--shiki-foreground)"> hpm_cnt_q[n] </span><span style="color:var(--shiki-token-keyword)">+</span><span style="color:var(--shiki-token-constant)"> 64</span><span style="color:var(--shiki-token-keyword)">'</span><span style="color:var(--shiki-foreground)">(ev_q[n]);</span></span>
+<span class="line"><span style="color:var(--shiki-token-keyword)">                end</span></span>
+<span class="line"><span style="color:var(--shiki-token-keyword)">            end</span></span>
+<span class="line"><span style="color:var(--shiki-token-keyword)">            if</span><span style="color:var(--shiki-foreground)"> (csr_we_i </span><span style="color:var(--shiki-token-keyword)">&#x26;&#x26;</span><span style="color:var(--shiki-foreground)"> (csr_addr_i </span><span style="color:var(--shiki-token-keyword)">==</span><span style="color:var(--shiki-foreground)"> CSR_MCOUNTINHIBIT)) hpm_inh_q </span><span style="color:var(--shiki-token-keyword)">&#x3C;=</span><span style="color:var(--shiki-foreground)"> csr_wval_i[</span><span style="color:var(--shiki-token-constant)">9</span><span style="color:var(--shiki-token-keyword)">:</span><span style="color:var(--shiki-token-constant)">3</span><span style="color:var(--shiki-foreground)">];</span></span>
+<span class="line"><span style="color:var(--shiki-token-keyword)">        end</span></span>
+<span class="line"><span style="color:var(--shiki-token-keyword)">    end</span></span>
+<span class="line"><span style="color:var(--shiki-token-keyword)">    assign</span><span style="color:var(--shiki-foreground)"> inh_o </span><span style="color:var(--shiki-token-keyword)">=</span><span style="color:var(--shiki-foreground)"> hpm_inh_q;</span></span>
+<span class="line"><span style="color:var(--shiki-token-keyword)">endmodule</span></span></code></pre></figure>
+<h2 id="验证与性能"><a class="anchor" href="#验证与性能">#</a>验证与性能</h2>
+<h3 id="功能验证"><a class="anchor" href="#功能验证">#</a>功能验证</h3>
+<p>本节在普通Difftest之外补了两项验证机制。针对中断和MMIO类定向测试，引入<strong>锁步参考</strong><code>spike_lockstep</code>，按RTL提交记录逐条驱动Spike，使中断在RTL响应的那一条指令处进入、MMIO读返回相同数据，从而继续逐条比对。针对硬件性能计数器，仿真主程序接入<code>sim_hpm_check.hpp</code>，每拍按<code>td_*</code>探针推算<code>mhpmcounter3-9</code>的应有值并与RTL逐拍比较，任何一拍偏差都会立即报错。</p>
+<table>
+<thead>
+<tr class="tcap"><th colspan="3">功能测试结果</th></tr>
+<tr>
+<th>测试套件</th>
+<th>通过数</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Verilator lint</td>
+<td>2/2</td>
+<td><code>rv_cpu_top</code>与<code>sim_top</code>均无警告</td>
+</tr>
+<tr>
+<td>riscv-tests rv32ui</td>
+<td>41/42</td>
+<td><code>ma_data</code>为预期失败用例（记在<code>sw/tests/xfail.md</code>），其余均经Difftest</td>
+</tr>
+<tr>
+<td>riscv-tests rv32mi</td>
+<td>15/16</td>
+<td><code>zicntr</code>、<code>instret_overflow</code>本节起通过；仅剩<code>pmpaddr</code>属ch1.05，其余均经Difftest</td>
+</tr>
+<tr>
+<td>定向测试用例</td>
+<td>9/9</td>
+<td>新增<code>clint</code>、<code>irq</code>、<code>irq_csr_window</code>（锁步Difftest）与<code>hpm_test</code>（135项增量+5项绝对值自检）</td>
+</tr>
+<tr>
+<td>裸机程序</td>
+<td>3/3</td>
+<td><code>hello</code>、<code>timer_irq</code>、<code>coremark_short</code>，全程<code>mhpmcounter3-9</code>与<code>td_*</code>逐拍一致</td>
+</tr>
+</tbody></table>
+<p>因为Difftest对计数器CSR只比对PC和指令、不比对读回值，<code>hpm_test</code>专门增加了5项绝对值检查（写入<code>minstret</code>/<code>mcycle</code>后紧跟读、跨32位进位读以及<code>mcountinhibit</code>停住后读），确保去掉读出补正时能立刻抓出错误。以下命令在仓库根目录执行：</p>
+<figure class="code term" data-lang="bash"><div class="code-bar"><button class="code-toggle" type="button" aria-expanded="true" aria-label="折叠代码" title="折叠代码"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="code-title">验证命令</span><span class="code-tools"><span class="code-lang">终端</span><button class="copy" type="button" aria-label="复制代码" title="复制代码">复制</button></span></div><pre><code><span class="line"><span class="prompt">$ </span><span style="color:var(--shiki-token-comment)"># 静态检查（rv_cpu_top与sim_top）</span></span>
+<span class="line"><span class="prompt">$ </span><span style="color:var(--shiki-token-function)">make</span><span style="color:var(--shiki-token-string)"> lint</span></span>
+<span class="line"><span class="prompt">$ </span><span style="color:var(--shiki-token-comment)"># riscv-tests回归测试（含Spike逐条比对，结果在build/regress/）</span></span>
+<span class="line"><span class="prompt">$ </span><span style="color:var(--shiki-token-function)">make</span><span style="color:var(--shiki-token-string)"> regress</span></span>
+<span class="line"><span class="prompt">$ </span><span style="color:var(--shiki-token-comment)"># 9个定向测试用例（含锁步参考与hpm_test自检）</span></span>
+<span class="line"><span class="prompt">$ </span><span style="color:var(--shiki-token-function)">make</span><span style="color:var(--shiki-token-string)"> directed</span></span>
+<span class="line"><span class="prompt">$ </span><span style="color:var(--shiki-token-comment)"># 裸机程序仿真（含timer_irq中断示例与逐拍计数器核对）</span></span>
+<span class="line"><span class="prompt">$ </span><span style="color:var(--shiki-token-function)">make</span><span style="color:var(--shiki-token-string)"> sw-sim</span></span></code></pre></figure>
+<h3 id="性能与三方校准"><a class="anchor" href="#性能与三方校准">#</a>性能与三方校准</h3>
+<p>本节未改动流水线主数据通路，<code>coremark_short</code>（30次迭代）仍是0.834 CoreMark/MHz、CPI 1.648，<code>qmodel</code>（配置<code>CSR_USE_BUBBLES=2</code>）计分区段为35948513拍，比RTL提交记录35948516拍少3拍。</p>
+<p>借助本节新增的<code>mhpmcounter3-9</code>，用同一份CoreMark 1000次迭代ELF在开发板（100MHz，跑分83.4，耗时11.98s）、Verilator仿真和<code>qmodel</code>上做三方校准：</p>
+<table>
+<thead>
+<tr class="tcap"><th colspan="5">CoreMark 1000次迭代三方校准（板上100MHz vs Verilator vs qmodel）</th></tr>
+<tr>
+<th>计数器</th>
+<th>板上</th>
+<th>Verilator</th>
+<th>qmodel</th>
+<th>模型 - 板上</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>mcycle</code></td>
+<td>1198253435</td>
+<td>1198253435</td>
+<td>1198253418</td>
+<td>-17</td>
+</tr>
+<tr>
+<td><code>minstret</code></td>
+<td>726712272</td>
+<td>726712272</td>
+<td>726712262</td>
+<td>-10</td>
+</tr>
+<tr>
+<td><code>mhpmcounter3</code> retiring</td>
+<td>726712272</td>
+<td>726712272</td>
+<td>726712262</td>
+<td>-10</td>
+</tr>
+<tr>
+<td><code>mhpmcounter4</code> br_mispred</td>
+<td>423818646</td>
+<td>423818646</td>
+<td>423818643</td>
+<td>-3</td>
+</tr>
+<tr>
+<td><code>mhpmcounter5</code> other_flush</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td><code>mhpmcounter6</code> fe_latency</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td><code>mhpmcounter7</code> fe_bandwidth</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td><code>mhpmcounter8</code> core_bound</td>
+<td>47722517</td>
+<td>47722517</td>
+<td>47722513</td>
+<td>-4</td>
+</tr>
+<tr>
+<td><code>mhpmcounter9</code> mem_bound</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+</tbody></table>
+<p>TCM连接下访存拍数固定且计分区段内无MMIO访问，板上与Verilator仿真的9个计数器逐位相等，七类之和等于<code>mcycle</code>（<code>residual=0</code>），Top-Down第一层占比为Retiring 60.6%、Bad Speculation 35.4%（全为<code>br_mispred</code>）、Frontend Bound 0%、Backend Bound 4.0%（全为<code>core_bound</code>）。<code>qmodel</code>在近12亿拍里与板上只差17拍（0.0000014%），且不随迭代次数增长，差异仅来自两端统计窗口起止点相差几条<code>csrr</code>指令。</p>
+<p>本节也用<code>rv32i</code>编译运行了<code>sw/bench</code>里的19个Embench-IoT程序与9个微基准（乘除法由libgcc软件例程完成，结果校验全部通过，Embench计分区段几何平均1026.5万拍），留给ch1.03加入M扩展后对比。</p>
+<h2 id="时序收敛"><a class="anchor" href="#时序收敛">#</a>时序收敛</h2>
+<h3 id="问题"><a class="anchor" href="#问题">#</a>问题</h3>
+<p>功能与性能验证通过后，进行时序收敛。时序结果由Vivado 2025.2.1综合、布局布线得到（器件XC7A100T-2，100MHz约束，TCM 128KiB）。第一次OOC实现的时序余量从ch1.01的+1.383ns降到+0.994ns，整片实现<code>fpga_top_mini</code>更是降到+0.431ns，低于规格要求的整核OOC+1.5ns目标。</p>
+<p>最差的20条路径全部从<code>mem1_q.csr_addr</code>出发，按终点分为两族：</p>
+<ul>
+<li><strong>minstret族（4条，+0.994<del>+1.283ns，17</del>24级）</strong>：<code>mem1_q.csr_addr</code>经地址译码、合法性判定<code>csr_illegal</code>、<code>wbu</code>的trap判定（扇出122）算出<code>instret_i = m2_go &amp;&amp; !trap</code>，再把这1位送进<code>minstret_q + instret_i</code>的64位进位链。</li>
+<li><strong>mhpmcounter族（16条，+1.162<del>+1.286ns，22</del>24级）</strong>：虽然事件<code>ev_q</code>已经寄存，但计数器次态写成「软件写入时取读改写结果<code>wval</code>，否则取<code>cnt + ev_q</code>」。Vivado把这个二选一合进了进位链输入端，导致CSR地址译码、读出旧值、<code>csrrs</code>/<code>csrrc</code>读改写一路穿过整条16段CARRY4进位链。</li>
+</ul>
+<p>两族的根因相同：64位计数器的次态里混进了<span class="st-mem">MEM2</span>本拍才算出的组合信号，把「<span class="st-mem">MEM2</span>的CSR/trap判定」和「64位进位链」串成了同一条路径。<code>mcycle</code>的写入也是同样结构，只是本轮未排进前20条，若不一起改，收紧另外两族后它就会变成新的最差路径。</p>
+<h3 id="改法"><a class="anchor" href="#改法">#</a>改法：64位计数器次态只由寄存器算出</h3>
+<p>收紧原则很明确：64位计数器的次态输入只能来自寄存器，<span class="st-mem">MEM2</span>本拍算出的判定和写入结果只写进1位或32位寄存器，下一拍再落入64位计数器。具体分两处改动：</p>
+<ul>
+<li><strong><code>mcycle</code>与<code>minstret</code>（<code>csr_unit</code>）</strong>：本拍是否计数寄存为<code>cy_inc_q</code>/<code>ir_inc_q</code>（寄存时就把停止位和「写入当拍不自增」算进去），软件写入值寄存为<code>wr_cy_q</code>/<code>wr_ir_q</code>、<code>cnt_whi_q</code>、<code>cnt_wdat_q</code>。次态<code>*_d</code>完全由寄存器算出，软件读出时取<code>*_d</code>而不是<code>*_q</code>，自动补上还寄存在<code>inc_q</code>里的上一拍增量或刚写入的值，读出结果逐拍不变。如果不做读出补正、直接读<code>minstret_q</code>，<code>csrr minstret</code>会少算紧挨在前面提交的那1条指令，<code>rv32mi-p-instret_overflow</code>会直接报错。</li>
+<li><strong><code>mhpmcounter3-9</code>（<code>csr_hpm</code>）</strong>：事件<code>ev_q</code>已寄存，不再多延一拍；软件写入值同样先寄存为<code>hpm_wr_q</code>、<code>hpm_whi_q</code>、<code>hpm_wdat_q</code>，下一拍再拼进计数器。如果写入后紧跟着读同一个计数器，读出通路用1级二选一直接旁路<code>hpm_wdat_q</code>，不经过进位链。</li>
+</ul>
+<figure class="fig"><img src="img/ch1.02/cnt-timing.jpg" alt="图4：64位计数器时序收紧前后对比"><figcaption>图4：64位计数器时序收紧前后对比</figcaption></figure>
+<figure class="code" data-lang="systemverilog"><div class="code-bar"><button class="code-toggle" type="button" aria-expanded="true" aria-label="折叠代码" title="折叠代码"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="code-title">csr_unit：mcycle与minstret的次态只由寄存器算出</span><span class="code-tools"><span class="code-lang">SystemVerilog</span><button class="copy" type="button" aria-label="复制代码" title="复制代码">复制</button></span></div><pre><code><span class="line"><span style="color:var(--shiki-token-comment)">/* 第一步：次态完全由寄存器算出，软件读出直接取mcycle_d/minstret_d补正1拍延迟 */</span></span>
+<span class="line"><span style="color:var(--shiki-token-keyword)">always_comb</span><span style="color:var(--shiki-token-keyword)"> begin</span></span>
+<span class="line"><span style="color:var(--shiki-foreground)">    mcycle_d   </span><span style="color:var(--shiki-token-keyword)">=</span><span style="color:var(--shiki-foreground)"> mcycle_q </span><span style="color:var(--shiki-token-keyword)">+</span><span style="color:var(--shiki-token-keyword)"> {</span><span style="color:var(--shiki-token-constant)">63'd0</span><span style="color:var(--shiki-foreground)">, cy_inc_q</span><span style="color:var(--shiki-token-keyword)">}</span><span style="color:var(--shiki-foreground)">;</span></span>
+<span class="line"><span style="color:var(--shiki-foreground)">    minstret_d </span><span style="color:var(--shiki-token-keyword)">=</span><span style="color:var(--shiki-foreground)"> minstret_q </span><span style="color:var(--shiki-token-keyword)">+</span><span style="color:var(--shiki-token-keyword)"> {</span><span style="color:var(--shiki-token-constant)">63'd0</span><span style="color:var(--shiki-foreground)">, ir_inc_q</span><span style="color:var(--shiki-token-keyword)">}</span><span style="color:var(--shiki-foreground)">;</span></span>
+<span class="line"><span style="color:var(--shiki-token-keyword)">    if</span><span style="color:var(--shiki-foreground)"> (wr_cy_q) </span><span style="color:var(--shiki-token-keyword)">begin</span></span>
+<span class="line"><span style="color:var(--shiki-token-keyword)">        if</span><span style="color:var(--shiki-foreground)"> (cnt_whi_q) mcycle_d[</span><span style="color:var(--shiki-token-constant)">63</span><span style="color:var(--shiki-token-keyword)">:</span><span style="color:var(--shiki-token-constant)">32</span><span style="color:var(--shiki-foreground)">] </span><span style="color:var(--shiki-token-keyword)">=</span><span style="color:var(--shiki-foreground)"> cnt_wdat_q;</span></span>
+<span class="line"><span style="color:var(--shiki-token-keyword)">        else</span><span style="color:var(--shiki-foreground)">           mcycle_d[</span><span style="color:var(--shiki-token-constant)">31</span><span style="color:var(--shiki-token-keyword)">:</span><span style="color:var(--shiki-token-constant)">0</span><span style="color:var(--shiki-foreground)">]  </span><span style="color:var(--shiki-token-keyword)">=</span><span style="color:var(--shiki-foreground)"> cnt_wdat_q;</span></span>
+<span class="line"><span style="color:var(--shiki-token-keyword)">    end</span></span>
+<span class="line"><span style="color:var(--shiki-token-keyword)">    if</span><span style="color:var(--shiki-foreground)"> (wr_ir_q) </span><span style="color:var(--shiki-token-keyword)">begin</span></span>
+<span class="line"><span style="color:var(--shiki-token-keyword)">        if</span><span style="color:var(--shiki-foreground)"> (cnt_whi_q) minstret_d[</span><span style="color:var(--shiki-token-constant)">63</span><span style="color:var(--shiki-token-keyword)">:</span><span style="color:var(--shiki-token-constant)">32</span><span style="color:var(--shiki-foreground)">] </span><span style="color:var(--shiki-token-keyword)">=</span><span style="color:var(--shiki-foreground)"> cnt_wdat_q;</span></span>
+<span class="line"><span style="color:var(--shiki-token-keyword)">        else</span><span style="color:var(--shiki-foreground)">           minstret_d[</span><span style="color:var(--shiki-token-constant)">31</span><span style="color:var(--shiki-token-keyword)">:</span><span style="color:var(--shiki-token-constant)">0</span><span style="color:var(--shiki-foreground)">]  </span><span style="color:var(--shiki-token-keyword)">=</span><span style="color:var(--shiki-foreground)"> cnt_wdat_q;</span></span>
+<span class="line"><span style="color:var(--shiki-token-keyword)">    end</span></span>
+<span class="line"><span style="color:var(--shiki-token-keyword)">end</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:var(--shiki-token-comment)">/* 第二步：MEM2本拍只把增量标志与写入值写进短寄存器，不进64位进位链 */</span></span>
+<span class="line"><span style="color:var(--shiki-token-keyword)">always_ff</span><span style="color:var(--shiki-token-keyword)"> @</span><span style="color:var(--shiki-foreground)">(</span><span style="color:var(--shiki-token-keyword)">posedge</span><span style="color:var(--shiki-foreground)"> clk_i) </span><span style="color:var(--shiki-token-keyword)">begin</span></span>
+<span class="line"><span style="color:var(--shiki-token-keyword)">    if</span><span style="color:var(--shiki-foreground)"> (</span><span style="color:var(--shiki-token-keyword)">!</span><span style="color:var(--shiki-foreground)">rst_n_i) </span><span style="color:var(--shiki-token-keyword)">begin</span></span>
+<span class="line"><span style="color:var(--shiki-foreground)">        mcycle_q </span><span style="color:var(--shiki-token-keyword)">&#x3C;=</span><span style="color:var(--shiki-token-constant)"> '0</span><span style="color:var(--shiki-foreground)">; minstret_q </span><span style="color:var(--shiki-token-keyword)">&#x3C;=</span><span style="color:var(--shiki-token-constant)"> '0</span><span style="color:var(--shiki-foreground)">;</span></span>
+<span class="line"><span style="color:var(--shiki-foreground)">        cy_inc_q </span><span style="color:var(--shiki-token-keyword)">&#x3C;=</span><span style="color:var(--shiki-token-constant)"> 1'b0</span><span style="color:var(--shiki-foreground)">; ir_inc_q </span><span style="color:var(--shiki-token-keyword)">&#x3C;=</span><span style="color:var(--shiki-token-constant)"> 1'b0</span><span style="color:var(--shiki-foreground)">;</span></span>
+<span class="line"><span style="color:var(--shiki-foreground)">        wr_cy_q  </span><span style="color:var(--shiki-token-keyword)">&#x3C;=</span><span style="color:var(--shiki-token-constant)"> 1'b0</span><span style="color:var(--shiki-foreground)">; wr_ir_q  </span><span style="color:var(--shiki-token-keyword)">&#x3C;=</span><span style="color:var(--shiki-token-constant)"> 1'b0</span><span style="color:var(--shiki-foreground)">;</span></span>
+<span class="line"><span style="color:var(--shiki-foreground)">        cnt_whi_q </span><span style="color:var(--shiki-token-keyword)">&#x3C;=</span><span style="color:var(--shiki-token-constant)"> 1'b0</span><span style="color:var(--shiki-foreground)">; cnt_wdat_q </span><span style="color:var(--shiki-token-keyword)">&#x3C;=</span><span style="color:var(--shiki-token-constant)"> '0</span><span style="color:var(--shiki-foreground)">;</span></span>
+<span class="line"><span style="color:var(--shiki-token-keyword)">    end</span><span style="color:var(--shiki-token-keyword)"> else</span><span style="color:var(--shiki-token-keyword)"> begin</span></span>
+<span class="line"><span style="color:var(--shiki-foreground)">        mcycle_q   </span><span style="color:var(--shiki-token-keyword)">&#x3C;=</span><span style="color:var(--shiki-foreground)"> mcycle_d;</span></span>
+<span class="line"><span style="color:var(--shiki-foreground)">        minstret_q </span><span style="color:var(--shiki-token-keyword)">&#x3C;=</span><span style="color:var(--shiki-foreground)"> minstret_d;</span></span>
+<span class="line"><span style="color:var(--shiki-foreground)">        cy_inc_q   </span><span style="color:var(--shiki-token-keyword)">&#x3C;=</span><span style="color:var(--shiki-token-keyword)"> !</span><span style="color:var(--shiki-foreground)">cy_inh_q </span><span style="color:var(--shiki-token-keyword)">&#x26;&#x26;</span><span style="color:var(--shiki-token-keyword)"> !</span><span style="color:var(--shiki-foreground)">wr_mcycle;</span></span>
+<span class="line"><span style="color:var(--shiki-foreground)">        ir_inc_q   </span><span style="color:var(--shiki-token-keyword)">&#x3C;=</span><span style="color:var(--shiki-token-keyword)"> !</span><span style="color:var(--shiki-foreground)">ir_inh_q </span><span style="color:var(--shiki-token-keyword)">&#x26;&#x26;</span><span style="color:var(--shiki-token-keyword)"> !</span><span style="color:var(--shiki-foreground)">wr_minstret </span><span style="color:var(--shiki-token-keyword)">&#x26;&#x26;</span><span style="color:var(--shiki-foreground)"> instret_i;</span></span>
+<span class="line"><span style="color:var(--shiki-foreground)">        wr_cy_q    </span><span style="color:var(--shiki-token-keyword)">&#x3C;=</span><span style="color:var(--shiki-foreground)"> wr_mcycle;</span></span>
+<span class="line"><span style="color:var(--shiki-foreground)">        wr_ir_q    </span><span style="color:var(--shiki-token-keyword)">&#x3C;=</span><span style="color:var(--shiki-foreground)"> wr_minstret;</span></span>
+<span class="line"><span style="color:var(--shiki-foreground)">        cnt_whi_q  </span><span style="color:var(--shiki-token-keyword)">&#x3C;=</span><span style="color:var(--shiki-foreground)"> csr_addr_i[</span><span style="color:var(--shiki-token-constant)">7</span><span style="color:var(--shiki-foreground)">];</span></span>
+<span class="line"><span style="color:var(--shiki-foreground)">        cnt_wdat_q </span><span style="color:var(--shiki-token-keyword)">&#x3C;=</span><span style="color:var(--shiki-foreground)"> wval;</span></span>
+<span class="line"><span style="color:var(--shiki-token-keyword)">    end</span></span>
+<span class="line"><span style="color:var(--shiki-token-keyword)">end</span></span></code></pre></figure>
+<h3 id="结果"><a class="anchor" href="#结果">#</a>结果</h3>
+<p>改完后全部回归测试和CoreMark拍数逐拍不变。计数器路径彻底退出关键路径：从CSR出发到64位计数器的最差路径退到+2.765ns，CSR地址译码不再出现在前2000条路径里。</p>
+<table>
+<thead>
+<tr class="tcap"><th colspan="3">64位计数器时序收紧前后对比（100MHz约束）</th></tr>
+<tr>
+<th>指标</th>
+<th>改前</th>
+<th>改后</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>OOC时序余量 / Fmax</td>
+<td>+0.994ns / 111.0MHz</td>
+<td>+1.389ns / 116.1MHz（+0.395ns）</td>
+</tr>
+<tr>
+<td>OOC资源（LUT / FF）</td>
+<td>3299 / 2978</td>
+<td>3427 / 3023（多128 LUT、45 FF）</td>
+</tr>
+<tr>
+<td>OOC最差路径族</td>
+<td><code>mem1_q.csr_addr</code>→<code>minstret_q</code>进位链（17级）</td>
+<td><code>id_ex_q.fwd1</code>→前递→AGU→TCM BRAM读地址（4级，布线84%）</td>
+</tr>
+<tr>
+<td>整片余量 / Fmax</td>
+<td>+0.431ns / 104.5MHz</td>
+<td>+1.192ns / 113.5MHz（+0.761ns）</td>
+</tr>
+<tr>
+<td>整片资源（LUT / FF）</td>
+<td>3607 / 3208</td>
+<td>3827 / 3253</td>
+</tr>
+</tbody></table>
+<p>剩下的最差族是<span class="st-ex">EX</span>前递经AGU到TCM访存阵列32块BRAM的读地址，84%的延迟来自全芯片跨区走线。这是TCM128KiB双份阵列本身的结构限制，ch1.07换成小容量L1 Cache后这条路径会重写，本节不再为此改动访存拍数。</p>
+<h2 id="本节结果"><a class="anchor" href="#本节结果">#</a>本节结果</h2>
+<table>
+<thead>
+<tr class="tcap"><th colspan="2">本节结果</th></tr>
+<tr>
+<th>类别</th>
+<th>结果</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>功能</td>
+<td>Verilator lint无警告；riscv-tests rv32ui 41/42（<code>ma_data</code>预期失败）、rv32mi 15/16（<code>zicntr</code>、<code>instret_overflow</code>本节起通过，仅剩<code>pmpaddr</code>属ch1.05），均经Difftest；定向测试9/9；裸机程序3/3（含<code>timer_irq</code>）</td>
+</tr>
+<tr>
+<td>性能</td>
+<td>CoreMark/MHz 0.834（CPI 1.648，与ch1.01持平）；Top-Down：retiring 60.6%、br_mispred 35.4%、core_bound 4.0%、其余0%；Embench（rv32i）几何平均1026.5万拍</td>
+</tr>
+<tr>
+<td>三方校准</td>
+<td>板上100MHz实测CoreMark 1000次迭代83.4分（11.98s），板上与Verilator 9个计数器逐位相等，<code>qmodel</code>差17拍</td>
+</tr>
+<tr>
+<td>时序</td>
+<td>OOC时序余量+1.389ns（Fmax 116.1MHz，改前+0.994ns）；整片+1.192ns（113.5MHz，改前+0.431ns）；剩余最差族为前递→AGU→TCM BRAM读地址（4级，布线84%）</td>
+</tr>
+<tr>
+<td>资源</td>
+<td>OOC LUT 3427、FF 3023、BRAM 64、DSP 0（<code>csr_unit</code>含<code>csr_hpm</code>占LUT 1476、FF 813）；整片LUT 3827、FF 3253</td>
+</tr>
+</tbody></table>
+
+      </article>
+      <nav class="pager"><a class="prev" href="ch1.01.html"><small>← 上一节</small><strong>1.01 最小可运行CPU</strong></a><span class="next"><small>下一节 →（未写）</small><strong>1.03 M 扩展：乘除法</strong></span></nav>
+    </main>
+    <aside class="toc" aria-label="本页内容">
+      <div class="toc-h">本页内容</div>
+      <ul><li class="d2"><a href="#m模式csr与中断设计">M模式CSR与中断设计</a></li><li class="d3"><a href="#本节补齐的csr">本节补齐的CSR</a></li><li class="d3"><a href="#中断的精确响应与访存边界">中断的精确响应与访存边界</a></li><li class="d3"><a href="#中断提前一拍寄存与csr写冲刷">中断提前一拍寄存与CSR写冲刷</a></li><li class="d2"><a href="#rtl实现">RTL实现</a></li><li class="d3"><a href="#改动文件清单">改动文件清单</a></li><li class="d3"><a href="#中断通路">中断通路：csr_unit、wbu与lsu</a></li><li class="d3"><a href="#top-down硬件性能计数器csr_hpm">Top-Down硬件性能计数器csr_hpm</a></li><li class="d2"><a href="#验证与性能">验证与性能</a></li><li class="d3"><a href="#功能验证">功能验证</a></li><li class="d3"><a href="#性能与三方校准">性能与三方校准</a></li><li class="d2"><a href="#时序收敛">时序收敛</a></li><li class="d3"><a href="#问题">问题</a></li><li class="d3"><a href="#改法">改法：64位计数器次态只由寄存器算出</a></li><li class="d3"><a href="#结果">结果</a></li><li class="d2"><a href="#本节结果">本节结果</a></li></ul>
+      <div class="toc-note">每节对应一个 Git 标签，<br>checkout 后即可复现本页输出。</div>
+    </aside>
+  </div>
+</div>
+
+<footer class="footer"><span>QIMING · 开源 RISC-V SoC 教程</span><span><a href="../index.html">项目首页</a> · Apache-2.0</span></footer>
+
+<script>
+// 实验台：卡片可展开到全屏；正文里的实验链接在当前页弹出全屏实验台，载入对应的实验。
+// Esc 或"收起"回到原来的阅读位置。实验台在 iframe 里按 Esc 时，会通过 postMessage 通知这里。
+(() => {
+  let cur = null;
+  const lock = on => { document.documentElement.classList.toggle('lab-lock', on); };
+  const collapse = () => {
+    if (!cur) return;
+    if (cur.classList.contains('lab-pop')) { ro && ro.unobserve(cur.querySelector('.lab-view')); cur.remove(); }
+    else { cur.classList.remove('lab-full'); cur.querySelector('.lab-exp').textContent = '展开'; fit(cur.querySelector('.lab-view')); }
+    cur = null; lock(false);
+  };
+  const expand = card => {
+    collapse();
+    card.classList.add('lab-full'); card.querySelector('.lab-exp').textContent = '收起';
+    cur = card; lock(true); fit(card.querySelector('.lab-view'));
+  };
+  // 缩放比只看外层尺寸，不依赖 iframe 里的内容。设计宽是 CSS 变量 --lab-w。
+  // 未展开：--lab-s = 卡片宽 / 设计宽；全屏：--lab-fs = min(1, 视口宽 / 设计宽)，窄屏也保持三栏
+  const fit = view => {
+    const card = view.closest('.lab-card');
+    const w = parseFloat(getComputedStyle(card).getPropertyValue('--lab-w')) || 1280;
+    if (!view.clientWidth) return;
+    if (card.classList.contains('lab-full')) card.style.setProperty('--lab-fs', Math.min(1, view.clientWidth / w).toFixed(4));
+    else card.style.setProperty('--lab-s', (view.clientWidth / w).toFixed(4));
+  };
+  const ro = 'ResizeObserver' in window ? new ResizeObserver(es => es.forEach(e => fit(e.target))) : null;
+  document.querySelectorAll('.lab-card .lab-view').forEach(v => { fit(v); ro && ro.observe(v); });
+  document.querySelectorAll('.lab-card .lab-exp').forEach(b => b.addEventListener('click', () => {
+    const card = b.closest('.lab-card');
+    card === cur ? collapse() : expand(card);
+  }));
+  document.querySelectorAll('.prose a[href^="../lab/"]:not(.lab-acts a)').forEach(a => {
+    a.classList.add('lab-link');
+    a.addEventListener('click', e => {
+      if (e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;   // 想开新标签页的照旧
+      e.preventDefault();
+      const href = a.getAttribute('href');
+      const src = href + (href.includes('?') ? '&' : '?') + 'embed=1';
+      const card = document.createElement('div');
+      card.className = 'lab-card lab-pop';
+      card.innerHTML = '<div class="lab-bar"><span class="lab-title"></span><span class="lab-acts">'
+        + '<button class="lab-exp" type="button">收起</button><a target="_blank" rel="noreferrer">新窗口 ↗</a></span></div><div class="lab-view"><iframe></iframe></div>';
+      card.querySelector('.lab-title').textContent = '实验：' + a.textContent.trim();
+      card.querySelector('.lab-acts a').href = href;
+      card.querySelector('.lab-exp').addEventListener('click', collapse);
+      card.querySelector('iframe').src = src;
+      document.body.append(card);
+      ro && ro.observe(card.querySelector('.lab-view'));
+      expand(card);
+    });
+  });
+  addEventListener('keydown', e => { if (e.key === 'Escape') collapse(); });
+  addEventListener('message', e => { if (e.data === 'qm-lab-close') collapse(); });
+})();
+(() => {
+  document.querySelectorAll('figure.code').forEach(fig => {
+    const toggle = fig.querySelector('.code-toggle');
+    if (toggle) toggle.addEventListener('click', () => {
+      const collapsed = fig.classList.toggle('collapsed');
+      toggle.setAttribute('aria-expanded', String(!collapsed));
+      toggle.setAttribute('aria-label', collapsed ? '展开代码' : '折叠代码');
+      toggle.title = collapsed ? '展开代码' : '折叠代码';
+    });
+    const copy = fig.querySelector('.copy');
+    if (copy) copy.addEventListener('click', () => {
+      const text = fig.querySelector('code').innerText.replace(/^\$ /gm, '');
+      let timer = 0;
+      const done = () => {
+        copy.classList.add('copied');
+        copy.textContent = '已复制';
+        copy.setAttribute('aria-label', '已复制');
+        copy.title = '已复制';
+        clearTimeout(timer);
+        timer = setTimeout(() => {
+          copy.classList.remove('copied');
+          copy.textContent = '复制';
+          copy.setAttribute('aria-label', '复制代码');
+          copy.title = '复制代码';
+        }, 1200);
+      };
+      if (navigator.clipboard) navigator.clipboard.writeText(text).then(done, () => {});
+    });
+  });
+})();
+// 滚动高亮：右栏目录和浮动面板里指向同一小节的条目一起亮起
+const links = [...document.querySelectorAll('.toc a')];
+const map = new Map(), all = [];
+const track = a => { const k = decodeURIComponent(a.getAttribute('href').slice(1)); all.push(a); if (!map.has(k)) map.set(k, []); map.get(k).push(a); };
+links.forEach(track);
+let onMark = null;
+const mark = id => { all.forEach(a => a.classList.remove('on')); (map.get(id) || []).forEach(a => a.classList.add('on')); if (onMark) onMark(id); };
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) mark(e.target.id); }), { rootMargin: '-80px 0px -70% 0px' });
+document.querySelectorAll('.prose h2[id], .prose h3[id], .prose h4[id]').forEach(h => io.observe(h));
+document.getElementById('themeBtn').addEventListener('click', () => {
+  const d = document.documentElement, dark = d.dataset.theme !== 'dark';
+  if (dark) d.dataset.theme = 'dark'; else delete d.dataset.theme;
+  try { localStorage.setItem('qm-theme', dark ? 'dark' : 'light'); } catch (e) {}
+});
+// 左栏章节分组：展开/收起状态记在浏览器里；当前章节总是展开
+(() => {
+  let st = {}; try { st = JSON.parse(localStorage.getItem('qm-nav') || '{}'); } catch (e) {}
+  document.querySelectorAll('.nav-group').forEach(d => {
+    const g = d.dataset.g, cur = !!d.querySelector('a.active');
+    if (!cur && g in st) d.open = st[g];
+    d.addEventListener('toggle', () => { st[g] = d.open; try { localStorage.setItem('qm-nav', JSON.stringify(st)); } catch (e) {} });
+  });
+})();
+// 左栏本页标题树：点箭头展开或收起；滚动时高亮当前小节，并自动展开它所在的上层标题
+(() => {
+  const tree = document.querySelector('.ptree'); if (!tree) return;
+  tree.querySelectorAll('.ptog:not(.none)').forEach(b => b.addEventListener('click', e => { e.preventDefault(); b.closest('li').classList.toggle('open'); }));
+  const links = [...tree.querySelectorAll('a[data-h]')];
+  const byId = new Map(links.map(a => [a.dataset.h, a]));
+  const mark = id => {
+    const a = byId.get(id); if (!a) return;
+    links.forEach(x => x.classList.toggle('on', x === a));
+    for (let li = a.closest('li'); li; li = li.parentElement.closest('li')) {
+      if (li.classList.contains('has')) li.classList.add('open');
+    }
+  };
+  const hs = [...document.querySelectorAll('.prose h2[id], .prose h3[id], .prose h4[id]')];
+  const io2 = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) mark(e.target.id); }), { rootMargin: '-80px 0px -70% 0px' });
+  hs.forEach(h => io2.observe(h));
+})();
+// 目录栏开关：宽屏收起/展开整栏并记住状态；窄屏作为抽屉弹出
+(() => {
+  const btn = document.getElementById('menuBtn'), side = document.getElementById('sidebar');
+  const narrow = () => matchMedia('(max-width:900px)').matches;
+  try { if (localStorage.getItem('qm-side') === 'off') document.body.classList.add('side-off'); } catch (e) {}
+  const label = () => {
+    const shown = narrow() ? side.classList.contains('open') : !document.body.classList.contains('side-off');
+    const t = shown ? '收起目录' : '展开目录';
+    btn.title = t; btn.setAttribute('aria-label', t);
+  };
+  btn.addEventListener('click', () => {
+    if (narrow()) {
+      document.body.classList.toggle('drawer-open', side.classList.toggle('open'));
+    } else {
+      const off = document.body.classList.toggle('side-off');
+      try { localStorage.setItem('qm-side', off ? 'off' : 'on'); } catch (e) {}
+    }
+    label();
+  });
+  // 窄屏抽屉打开时：点抽屉外面或按 Esc 收起
+  document.addEventListener('click', e => {
+    if (!narrow() || !side.classList.contains('open')) return;
+    if (side.contains(e.target) || btn.contains(e.target)) return;
+    side.classList.remove('open');
+    document.body.classList.remove('drawer-open');
+    label();
+  });
+  addEventListener('keydown', e => {
+    if (e.key === 'Escape' && narrow() && side.classList.contains('open')) {
+      side.classList.remove('open');
+      document.body.classList.remove('drawer-open');
+      label();
+    }
+  });
+  addEventListener('resize', label);
+  label();
+})();
+// 层次（本页大纲）：按钮放在左上角目录开关旁边，只在左栏收起时出现；点开后占住左侧一栏并一直显示，
+// 展开目录树时收起。列表从右栏 .toc 克隆，接上同一套滚动高亮
+(() => {
+  const src = document.querySelector('.toc ul');
+  const menuBtn = document.getElementById('menuBtn');
+  if (!src || !src.querySelector('a') || !menuBtn) return;
+  const btn = document.createElement('button');
+  btn.type = 'button'; btn.id = 'outlineBtn'; btn.className = 'outline-fab';
+  btn.title = '本页内容'; btn.setAttribute('aria-label', '本页内容'); btn.setAttribute('aria-expanded', 'false'); btn.setAttribute('aria-controls', 'outlinePanel');
+  btn.innerHTML = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><circle cx="3" cy="4" r=".9" fill="currentColor" stroke="none"/><line x1="5.5" y1="4" x2="13.5" y2="4"/><circle cx="5" cy="8" r=".9" fill="currentColor" stroke="none"/><line x1="7.5" y1="8" x2="13.5" y2="8"/><circle cx="7" cy="12" r=".9" fill="currentColor" stroke="none"/><line x1="9.5" y1="12" x2="13.5" y2="12"/></svg>';
+  const panel = document.createElement('nav');
+  panel.id = 'outlinePanel'; panel.className = 'outline-panel'; panel.hidden = true; panel.setAttribute('aria-label', '本页内容');
+  const head = document.createElement('div'); head.className = 'outline-h'; head.textContent = '本页内容';
+  panel.append(head, src.cloneNode(true));
+  menuBtn.after(btn);
+  document.body.append(panel);
+  const links = [...panel.querySelectorAll('a')];
+  links.forEach(track);
+  // 让当前小节的条目留在面板可见范围内（只滚动面板，不动页面）
+  const reveal = () => {
+    const on = panel.querySelector('a.on'); if (!on) return;
+    const top = on.offsetTop, bot = top + on.offsetHeight;
+    if (top < panel.scrollTop + 4) panel.scrollTop = Math.max(0, top - 4);
+    else if (bot > panel.scrollTop + panel.clientHeight - 4) panel.scrollTop = bot - panel.clientHeight + 4;
+  };
+  const set = open => {
+    panel.hidden = !open;
+    document.body.classList.toggle('outline-open', open);
+    btn.classList.toggle('on', open); btn.setAttribute('aria-expanded', String(open));
+    if (!open) return;
+    const cur = document.querySelector('.toc a.on');
+    if (cur) { const h = cur.getAttribute('href'); links.forEach(a => a.classList.toggle('on', a.getAttribute('href') === h)); }
+    else if (!panel.querySelector('a.on')) links[0].classList.add('on'); // 还没滚到任何小节：先亮第一项
+    reveal();
+  };
+  onMark = () => { if (!panel.hidden) reveal(); };
+  // 按钮常显：点一下，左边就是本页大纲。目录树开着时先收起目录树再显示大纲；再点一次收起大纲。
+  btn.addEventListener('click', () => {
+    if (!panel.hidden) { set(false); return; }
+    const side = document.getElementById('sidebar');
+    const drawerOpen = matchMedia('(max-width:900px)').matches && side.classList.contains('open');
+    if (drawerOpen || !document.body.classList.contains('side-off')) menuBtn.click();
+    set(true);
+  });
+  // 展开目录树时收起层次面板；点面板里的条目只跳转，不收起
+  menuBtn.addEventListener('click', () => set(false));
+})();
+// 阅读进度条：页面顶部一条细线，按滚动进度变长
+(() => {
+  const bar = document.createElement('div'); bar.className = 'progress'; bar.setAttribute('aria-hidden', 'true');
+  document.body.append(bar);
+  const upd = () => {
+    const max = document.documentElement.scrollHeight - innerHeight;
+    bar.style.width = (max > 0 ? Math.min(1, Math.max(0, scrollY / max)) : 0) * 100 + '%';
+  };
+  addEventListener('scroll', upd, { passive: true });
+  addEventListener('resize', upd);
+  upd();
+})();
+</script>
+</body>
+</html>
