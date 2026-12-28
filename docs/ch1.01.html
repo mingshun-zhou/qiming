@@ -19,7 +19,7 @@
     <span><b>QIMING</b><small>从零手搓 RISC-V SoC</small></span>
   </a>
   <div class="side-ver"><i></i>教程草稿 · 未发布</div>
-  <nav><details class="nav-group" data-g="00"><summary><span>00</span>环境与方法<i class="chev"></i></summary><a href="ch0.html"><em>0</em>开发环境</a></details><details class="nav-group" data-g="01" open><summary><span>01</span>CPU<i class="chev"></i></summary><a href="ch1.00.html"><em>1.0</em>CPU微架构基础</a><a href="ch1.00b.html"><em>1.00b</em>CPU微架构设计流程</a><a href="ch1.01.html" class="active"><em>1.01</em>最小可运行CPU</a><ul class="ptree"><li class="p2 has" data-sec="最小可运行cpu的结构"><div class="prow"><button class="ptog" type="button" aria-label="展开或收起"></button><a href="#最小可运行cpu的结构" data-h="最小可运行cpu的结构">最小可运行CPU的结构</a></div><ul class="ptree3"><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#tcm" data-h="tcm">TCM：容量、地址窗口和接口</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#cpu核" data-h="cpu核">CPU核</a></div></li></ul></li><li class="p2 has" data-sec="核的rtl实现"><div class="prow"><button class="ptog" type="button" aria-label="展开或收起"></button><a href="#核的rtl实现" data-h="核的rtl实现">核的RTL实现</a></div><ul class="ptree3"><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#verilog的模块化和层次化设计" data-h="verilog的模块化和层次化设计">Verilog的模块化和层次化设计</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#项目树" data-h="项目树">项目树</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#顶层" data-h="顶层">顶层：rv32_core的模块与连线</a></div></li><li class="p3 has"><div class="prow"><button class="ptog" type="button" aria-label="展开或收起"></button><a href="#if1/if2" data-h="if1/if2">IF1/IF2：取指与取指队列</a></div><ul class="ptree4"><li><a href="#1.-pc选择和ifu两级分工" data-h="1.-pc选择和ifu两级分工">1. PC选择和ifu两级分工</a></li><li><a href="#2.-if1" data-h="2.-if1">2. IF1</a></li><li><a href="#3.-if2与取指队列" data-h="3.-if2与取指队列">3. IF2与取指队列</a></li></ul></li><li class="p3 has"><div class="prow"><button class="ptog" type="button" aria-label="展开或收起"></button><a href="#id" data-h="id">ID：译码、前递与发射</a></div><ul class="ptree4"><li><a href="#1.-idu、decoder与gpr" data-h="1.-idu、decoder与gpr">1. idu、decoder与gpr</a></li><li><a href="#2.-数据冒险与前递" data-h="2.-数据冒险与前递">2. 数据冒险与前递</a></li><li><a href="#3.-发射判定issue" data-h="3.-发射判定issue">3. 发射判定issue</a></li></ul></li><li class="p3 has"><div class="prow"><button class="ptog" type="button" aria-label="展开或收起"></button><a href="#ex" data-h="ex">EX：运算、分支与地址生成</a></div><ul class="ptree4"><li><a href="#1.-分支判定bru与重定向信号寄存" data-h="1.-分支判定bru与重定向信号寄存">1. 分支判定bru与重定向信号寄存</a></li><li><a href="#2.-alu与agu" data-h="2.-alu与agu">2. alu与agu</a></li></ul></li><li class="p3 has"><div class="prow"><button class="ptog" type="button" aria-label="展开或收起"></button><a href="#mem1/mem2" data-h="mem1/mem2">MEM1/MEM2：访存与store-load合并</a></div><ul class="ptree4"><li><a href="#store-load型数据冒险的处理" data-h="store-load型数据冒险的处理">store-load型数据冒险的处理</a></li></ul></li><li class="p3 has"><div class="prow"><button class="ptog" type="button" aria-label="展开或收起"></button><a href="#mem2/wb" data-h="mem2/wb">MEM2/WB：CSR、trap与写回</a></div><ul class="ptree4"><li><a href="#1.-精确异常判定时机" data-h="1.-精确异常判定时机">1. 精确异常判定时机</a></li><li><a href="#2.-wbu模块与trap判定" data-h="2.-wbu模块与trap判定">2. wbu模块与trap判定</a></li><li><a href="#3.-csr_unit模块" data-h="3.-csr_unit模块">3. csr_unit模块</a></li></ul></li><li class="p3 has"><div class="prow"><button class="ptog" type="button" aria-label="展开或收起"></button><a href="#顶层的寄存器更新" data-h="顶层的寄存器更新">顶层的寄存器更新：冻结、冲刷与重定向</a></div><ul class="ptree4"><li><a href="#ex冻结时保存前递结果" data-h="ex冻结时保存前递结果">EX冻结时保存前递结果</a></li></ul></li></ul></li><li class="p2" data-sec="tcm的rtl实现"><div class="prow"><span class="ptog none"></span><a href="#tcm的rtl实现" data-h="tcm的rtl实现">TCM的RTL实现</a></div></li><li class="p2 has" data-sec="验证与性能"><div class="prow"><button class="ptog" type="button" aria-label="展开或收起"></button><a href="#验证与性能" data-h="验证与性能">验证与性能</a></div><ul class="ptree3"><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#功能验证" data-h="功能验证">功能验证</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#性能分析" data-h="性能分析">性能分析</a></div></li></ul></li><li class="p2 has" data-sec="时序收敛"><div class="prow"><button class="ptog" type="button" aria-label="展开或收起"></button><a href="#时序收敛" data-h="时序收敛">时序收敛</a></div><ul class="ptree3"><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#问题" data-h="问题">问题</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#改法" data-h="改法">改法：放宽读使能，提前写使能</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#结果" data-h="结果">结果</a></div></li></ul></li><li class="p2" data-sec="小结"><div class="prow"><span class="ptog none"></span><a href="#小结" data-h="小结">小结</a></div></li></ul><a href="ch1.02.html"><em>1.02</em>M模式CSR、异常、中断与性能计数器</a><span class="todo"><em>1.03</em>M 扩展：乘除法</span><a href="ch1.04.html"><em>1.04</em>分支预测</a><span class="todo"><em>1.05</em>S/U 特权级与 PMP</span><span class="todo"><em>1.06</em>Sv32 地址转换</span><span class="todo"><em>1.07</em>L1 Cache 与 AXI</span><span class="todo"><em>1.08</em>总线接口 BIU</span><span class="todo"><em>1.09</em>A 扩展：原子指令</span><span class="todo"><em>1.10</em>顺序双发射</span><span class="todo"><em>1.11</em>性能优化</span></details><details class="nav-group" data-g="02"><summary><span>02</span>SoC 集成与外设<i class="chev"></i></summary><span class="todo"><em>2.01</em>最小 SoC 与仿真平台</span><span class="todo"><em>2.02</em>地址映射与 AXI crossbar</span><span class="todo"><em>2.03</em>APB 总线、SYSCON 与 GPIO</span><span class="todo"><em>2.04</em>UART 串口</span><span class="todo"><em>2.05</em>中断：CLINT 与 PLIC</span><span class="todo"><em>2.06</em>跨时钟域与 DDR3</span><span class="todo"><em>2.07</em>SPI：QSPI Flash 与 SD 卡</span></details><details class="nav-group" data-g="03"><summary><span>03</span>Tiny-GPU<i class="chev"></i></summary><span class="todo"><em>3.01</em>SIMT 核与指令集</span><span class="todo"><em>3.02</em>GPU 访存</span><span class="todo"><em>3.03</em>GPU 接入 SoC</span></details><details class="nav-group" data-g="04"><summary><span>04</span>启动 Linux<i class="chev"></i></summary><span class="todo"><em>4.01</em>BootROM</span><span class="todo"><em>4.02</em>OpenSBI 与设备树</span><span class="todo"><em>4.03</em>内核与根文件系统</span><span class="todo"><em>4.04</em>RTL 仿真启动 Linux</span><span class="todo"><em>4.05</em>GPU 驱动与用户程序</span><span class="todo"><em>4.06</em>SD 卡驱动、关机与重启</span></details><details class="nav-group" data-g="05"><summary><span>05</span>固化启动<i class="chev"></i></summary><span class="todo"><em>5.01</em>JTAG 加载</span><span class="todo"><em>5.02</em>从 QSPI Flash 启动</span></details></nav>
+  <nav><details class="nav-group" data-g="00"><summary><span>00</span>环境与方法<i class="chev"></i></summary><a href="ch0.html"><em>0</em>开发环境</a></details><details class="nav-group" data-g="01" open><summary><span>01</span>CPU<i class="chev"></i></summary><a href="ch1.00.html"><em>1.0</em>CPU微架构基础</a><a href="ch1.00a.html"><em>1.00a</em>RISC-V指令集基础</a><a href="ch1.00b.html"><em>1.00b</em>CPU微架构设计流程</a><a href="ch1.01.html" class="active"><em>1.01</em>最小可运行CPU</a><ul class="ptree"><li class="p2 has" data-sec="最小可运行cpu的结构"><div class="prow"><button class="ptog" type="button" aria-label="展开或收起"></button><a href="#最小可运行cpu的结构" data-h="最小可运行cpu的结构">最小可运行CPU的结构</a></div><ul class="ptree3"><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#tcm" data-h="tcm">TCM：容量、地址窗口和接口</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#cpu核" data-h="cpu核">CPU核</a></div></li></ul></li><li class="p2 has" data-sec="核的rtl实现"><div class="prow"><button class="ptog" type="button" aria-label="展开或收起"></button><a href="#核的rtl实现" data-h="核的rtl实现">核的RTL实现</a></div><ul class="ptree3"><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#verilog的模块化和层次化设计" data-h="verilog的模块化和层次化设计">Verilog的模块化和层次化设计</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#项目树" data-h="项目树">项目树</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#顶层" data-h="顶层">顶层：rv32_core的模块与连线</a></div></li><li class="p3 has"><div class="prow"><button class="ptog" type="button" aria-label="展开或收起"></button><a href="#if1/if2" data-h="if1/if2">IF1/IF2：取指与取指队列</a></div><ul class="ptree4"><li><a href="#1.-pc选择和ifu两级分工" data-h="1.-pc选择和ifu两级分工">1. PC选择和ifu两级分工</a></li><li><a href="#2.-if1" data-h="2.-if1">2. IF1</a></li><li><a href="#3.-if2与取指队列" data-h="3.-if2与取指队列">3. IF2与取指队列</a></li></ul></li><li class="p3 has"><div class="prow"><button class="ptog" type="button" aria-label="展开或收起"></button><a href="#id" data-h="id">ID：译码、前递与发射</a></div><ul class="ptree4"><li><a href="#1.-idu、decoder与gpr" data-h="1.-idu、decoder与gpr">1. idu、decoder与gpr</a></li><li><a href="#2.-数据冒险与前递" data-h="2.-数据冒险与前递">2. 数据冒险与前递</a></li><li><a href="#3.-发射判定issue" data-h="3.-发射判定issue">3. 发射判定issue</a></li></ul></li><li class="p3 has"><div class="prow"><button class="ptog" type="button" aria-label="展开或收起"></button><a href="#ex" data-h="ex">EX：运算、分支与地址生成</a></div><ul class="ptree4"><li><a href="#1.-分支判定bru与重定向信号寄存" data-h="1.-分支判定bru与重定向信号寄存">1. 分支判定bru与重定向信号寄存</a></li><li><a href="#2.-alu与agu" data-h="2.-alu与agu">2. alu与agu</a></li></ul></li><li class="p3 has"><div class="prow"><button class="ptog" type="button" aria-label="展开或收起"></button><a href="#mem1/mem2" data-h="mem1/mem2">MEM1/MEM2：访存与store-load合并</a></div><ul class="ptree4"><li><a href="#store-load型数据冒险的处理" data-h="store-load型数据冒险的处理">store-load型数据冒险的处理</a></li></ul></li><li class="p3 has"><div class="prow"><button class="ptog" type="button" aria-label="展开或收起"></button><a href="#mem2/wb" data-h="mem2/wb">MEM2/WB：CSR、trap与写回</a></div><ul class="ptree4"><li><a href="#1.-精确异常判定时机" data-h="1.-精确异常判定时机">1. 精确异常判定时机</a></li><li><a href="#2.-wbu模块与trap判定" data-h="2.-wbu模块与trap判定">2. wbu模块与trap判定</a></li><li><a href="#3.-csr_unit模块" data-h="3.-csr_unit模块">3. csr_unit模块</a></li></ul></li><li class="p3 has"><div class="prow"><button class="ptog" type="button" aria-label="展开或收起"></button><a href="#顶层的寄存器更新" data-h="顶层的寄存器更新">顶层的寄存器更新：冻结、冲刷与重定向</a></div><ul class="ptree4"><li><a href="#ex冻结时保存前递结果" data-h="ex冻结时保存前递结果">EX冻结时保存前递结果</a></li></ul></li></ul></li><li class="p2" data-sec="tcm的rtl实现"><div class="prow"><span class="ptog none"></span><a href="#tcm的rtl实现" data-h="tcm的rtl实现">TCM的RTL实现</a></div></li><li class="p2 has" data-sec="验证与性能"><div class="prow"><button class="ptog" type="button" aria-label="展开或收起"></button><a href="#验证与性能" data-h="验证与性能">验证与性能</a></div><ul class="ptree3"><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#功能验证" data-h="功能验证">功能验证</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#性能分析" data-h="性能分析">性能分析</a></div></li></ul></li><li class="p2 has" data-sec="时序收敛"><div class="prow"><button class="ptog" type="button" aria-label="展开或收起"></button><a href="#时序收敛" data-h="时序收敛">时序收敛</a></div><ul class="ptree3"><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#问题" data-h="问题">问题</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#改法" data-h="改法">改法：放宽读使能，提前写使能</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#结果" data-h="结果">结果</a></div></li></ul></li><li class="p2" data-sec="小结"><div class="prow"><span class="ptog none"></span><a href="#小结" data-h="小结">小结</a></div></li></ul><a href="ch1.02.html"><em>1.02</em>M模式CSR、异常、中断与性能计数器</a><span class="todo"><em>1.03</em>M 扩展：乘除法</span><a href="ch1.04.html"><em>1.04</em>分支预测</a><span class="todo"><em>1.05</em>S/U 特权级与 PMP</span><span class="todo"><em>1.06</em>Sv32 地址转换</span><span class="todo"><em>1.07</em>L1 Cache 与 AXI</span><span class="todo"><em>1.08</em>总线接口 BIU</span><span class="todo"><em>1.09</em>A 扩展：原子指令</span><span class="todo"><em>1.10</em>顺序双发射</span><span class="todo"><em>1.11</em>性能优化</span></details><details class="nav-group" data-g="02"><summary><span>02</span>SoC 集成与外设<i class="chev"></i></summary><span class="todo"><em>2.01</em>最小 SoC 与仿真平台</span><span class="todo"><em>2.02</em>地址映射与 AXI crossbar</span><span class="todo"><em>2.03</em>APB 总线、SYSCON 与 GPIO</span><span class="todo"><em>2.04</em>UART 串口</span><span class="todo"><em>2.05</em>中断：CLINT 与 PLIC</span><span class="todo"><em>2.06</em>跨时钟域与 DDR3</span><span class="todo"><em>2.07</em>SPI：QSPI Flash 与 SD 卡</span></details><details class="nav-group" data-g="03"><summary><span>03</span>Tiny-GPU<i class="chev"></i></summary><span class="todo"><em>3.01</em>SIMT 核与指令集</span><span class="todo"><em>3.02</em>GPU 访存</span><span class="todo"><em>3.03</em>GPU 接入 SoC</span></details><details class="nav-group" data-g="04"><summary><span>04</span>启动 Linux<i class="chev"></i></summary><span class="todo"><em>4.01</em>BootROM</span><span class="todo"><em>4.02</em>OpenSBI 与设备树</span><span class="todo"><em>4.03</em>内核与根文件系统</span><span class="todo"><em>4.04</em>RTL 仿真启动 Linux</span><span class="todo"><em>4.05</em>GPU 驱动与用户程序</span><span class="todo"><em>4.06</em>SD 卡驱动、关机与重启</span></details><details class="nav-group" data-g="05"><summary><span>05</span>固化启动<i class="chev"></i></summary><span class="todo"><em>5.01</em>JTAG 加载</span><span class="todo"><em>5.02</em>从 QSPI Flash 启动</span></details></nav>
   <div class="side-foot">
     <a href="../index.html">↗ 项目首页</a>
     <a href="https://github.com/mingshun-zhou" target="_blank" rel="noreferrer">↗ GitHub</a>
@@ -47,7 +47,7 @@
 <p><strong>冯诺依曼架构</strong>计算机由<strong>CPU、存储器、输入设备和输出设备</strong>组成，对于最小可运行CPU，只需要保留执行指令的CPU核和存储程序与数据的存储器即可，输入输出设备并非必需。</p>
 <figure class="fig"><img src="img/ch1.01/system.jpg" alt="图1：系统级框图"><figcaption>图1：系统级框图</figcaption></figure>
 <h3 id="tcm"><a class="anchor" href="#tcm">#</a>TCM：容量、地址窗口和接口</h3>
-<p>本节选用的存储是<strong>紧耦合存储TCM</strong>（tightly coupled memory）：一块直接接在流水线上的片上BRAM，读写都是固定1拍，访问时间确定，不经过Cache和总线，没有缺失、总线握手和DDR的随机延时等问题。早期设计中只需要面对CPU核本身，不必过早引入总线和存储模型这些额外的设计难题，ch1.07 以后才会换成Cache和AXI总线。</p>
+<p>本节选用的存储是<strong>紧耦合存储TCM</strong>（tightly coupled memory）：一块直接接在流水线上的片上BRAM，读写都是固定1拍，访问时间确定，不经过Cache和总线，没有缺失、总线握手和DDR的随机延时等问题。早期设计中只需要面对CPU核本身，不必过早引入总线和存储模型这些额外的设计难题，ch1.07以后才会换成Cache和AXI总线。</p>
 <p>板上TCM取128KiB，地址空间从<code>RESET_VECTOR</code>开始，复位后第一条指令从这里取。窗口以外的地址不算TCM，走核的MMIO口，由仿真平台里的外设模型应答；等应答期间冻结流水线后端，这是本节唯一的冻结来源。</p>
 <h3 id="cpu核"><a class="anchor" href="#cpu核">#</a>CPU核</h3>
 <p>核的特性则由指令集和特权级决定。本节取最小的功能集合，让RV官方测试集riscv-tests能跑起来，同时给后面的部件留出位置。</p>
@@ -55,9 +55,9 @@
 <thead>
 <tr class="tcap"><th colspan="3">最小CPU核实现的功能</th></tr>
 <tr>
-<th>类型</th>
-<th>本节实现</th>
-<th>完整功能实现</th>
+<th><strong>类型</strong></th>
+<th><strong>本节实现</strong></th>
+<th><strong>完整功能实现</strong></th>
 </tr>
 </thead>
 <tbody><tr>
@@ -67,7 +67,7 @@
 </tr>
 <tr>
 <td>特权级</td>
-<td>机器模式M，用户模式U</td>
+<td>M模式、U模式</td>
 <td>S模式ch1.05</td>
 </tr>
 <tr>
@@ -140,15 +140,15 @@ sim/verilator/
 <thead>
 <tr class="tcap"><th colspan="3">流水级模块和分工</th></tr>
 <tr>
-<th>流水级</th>
-<th>模块</th>
-<th>做什么</th>
+<th><strong>流水级</strong></th>
+<th><strong>模块</strong></th>
+<th><strong>做什么</strong></th>
 </tr>
 </thead>
 <tbody><tr>
 <td><span class="st-if">IF1</span>、<span class="st-if">IF2</span></td>
 <td><code>ifu</code></td>
-<td><span class="st-if">IF1</span>选出取指PC，发出取指请求；<span class="st-if">IF2</span>拿到从TCM返回的指令，写进4项取指队列</td>
+<td><span class="st-if">IF1</span>选出取指PC，发出取指请求；<span class="st-if">IF2</span>拿到从TCM返回的指令，写进4项<strong>取指队列</strong>（fetch queue）</td>
 </tr>
 <tr>
 <td><span class="st-id">ID</span></td>
@@ -171,10 +171,10 @@ sim/verilator/
 <td><span class="st-mem">MEM2</span>做trap判定、选写回值；<span class="st-wb">WB</span>写寄存器堆</td>
 </tr>
 </tbody></table>
-<p><code>rv32_core</code>做例化和连线，连接流水级模块和级间寄存器。级间寄存器<strong>[ID/EX]</strong>、<strong>[EX/MEM1]</strong>、<strong>[MEM1/MEM2]</strong>、<strong>[MEM2/WB]</strong>，分别对应RTL里的<code>id_ex_q</code>、<code>ex_mem_q</code>、<code>mem1_q</code>、<code>mem2_q</code>，每个流水级都带有效位：<code>ex_v_q</code>、<code>m1_v_q</code>、<code>m2_v_q</code>、<code>wb_v_q</code>，有效位为0的项，下一拍就是气泡，有效位为 1，表示本流水级有指令。</p>
+<p><code>rv32_core</code>做例化和连线，连接流水级模块和级间寄存器。级间寄存器<strong>[ID/EX]</strong>、<strong>[EX/MEM1]</strong>、<strong>[MEM1/MEM2]</strong>、<strong>[MEM2/WB]</strong>，分别对应RTL里的<code>id_ex_q</code>、<code>ex_mem_q</code>、<code>mem1_q</code>、<code>mem2_q</code>，每个流水级都带有效位：<code>ex_v_q</code>、<code>m1_v_q</code>、<code>m2_v_q</code>、<code>wb_v_q</code>，有效位为0的项，下一拍就是气泡，有效位为1，表示本流水级有指令。</p>
 <p>寄存器里存的<code>ex_v_q</code>、<code>m1_v_q</code>、<code>m2_v_q</code>只表示这一级有没有指令，指令是否真正有效，是否能正常提交还要考虑冲刷：</p>
 <ul>
-<li><code>flush_q</code>（来自<span class="st-mem">MEM2</span>的trap、<code>mret</code>、<code>fence.i</code>）为1时，<span class="st-ex">EX</span>、<span class="st-mem">MEM1</span>、<span class="st-mem">MEM2</span>三条更年轻的指令都要作废；</li>
+<li><code>flush_q</code>（来自<span class="st-mem">MEM2</span>的trap、<em>mret</em>、<em>fence.i</em>）为1时，<span class="st-ex">EX</span>、<span class="st-mem">MEM1</span>、<span class="st-mem">MEM2</span>三条更年轻的指令都要作废；</li>
 <li><code>ex_redirect_q</code>（来自<span class="st-ex">EX</span>判跳）为1时，刚进<span class="st-ex">EX</span>的那条指令要作废。</li>
 </ul>
 <p>把这两种冲刷考虑进去后，由<code>hazard_ctrl</code>算出<span class="st-ex">EX</span>、<span class="st-mem">MEM1</span>、<span class="st-mem">MEM2</span>的实际有效位<code>ex_ok</code>、<code>m1_ok</code>、<code>m2_ok</code>：</p>
@@ -265,7 +265,7 @@ sim/verilator/
 <p><code>dec_t</code>是译码结果（操作码、立即数、源和目的寄存器号、访存与CSR操作等），<code>exc_e</code>是异常原因，<code>fwd_sel_e</code>是前递选择，它们的定义也在<code>rv32_pkg.sv</code>里。</p>
 <h3 id="if1/if2"><a class="anchor" href="#if1/if2">#</a>IF1/IF2：取指与取指队列</h3>
 <h4 id="1.-pc选择和ifu两级分工"><a class="anchor" href="#1.-pc选择和ifu两级分工">#</a>1. PC选择和ifu两级分工</h4>
-<p>程序执行不会一直顺序往下走，遇到跳转(分支、<code>jal</code>、<code>jalr</code>)或异常(trap、<code>mret</code>)时，CPU要换到新地址取指，这叫<strong>PC重定向</strong>。重定向请求有两个来源：<span class="st-ex">EX</span>判跳，以及<span class="st-mem">MEM2</span>的trap、mret、fence.i。这两个结果当拍就能得到，但如果直接拿去选下一条PC，组合路径会拉长、影响主频；所以先把重定向信号(<code>ex_redirect_q</code>、<code>flush_q</code>)寄存，下一拍再送进前端。</p>
+<p>程序执行不会一直顺序往下走，遇到跳转(分支、<em>jal</em>、<em>jalr</em>)或异常(trap、<em>mret</em>)时，CPU要换到新地址取指，这叫<strong>PC重定向</strong>（redirect）。重定向请求有两个来源：<span class="st-ex">EX</span>判跳，以及<span class="st-mem">MEM2</span>的trap、mret、fence.i。这两个结果当拍就能得到，但如果直接拿去选下一条PC，组合路径会拉长、影响主频；所以先把重定向信号(<code>ex_redirect_q</code>、<code>flush_q</code>)寄存，下一拍再送进前端。</p>
 <p><span class="st-if">IF1</span>每拍选出的下一条取指地址叫<code>if1_pc</code>(即<code>next_pc</code>)。正常取指时它来自<code>pc_q</code>，重定向时来自上面两个寄存器里的目标地址；两个来源在<code>rv32_core</code>里合成<code>ifu.redirect_i</code>，其中<span class="st-mem">MEM2</span>冲刷优先。</p>
 <figure class="code" data-lang="systemverilog"><div class="code-bar"><button class="code-toggle" type="button" aria-expanded="true" aria-label="折叠代码" title="折叠代码"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="code-title">前端重定向请求</span><span class="code-tools"><span class="code-lang">SystemVerilog</span><button class="copy" type="button" aria-label="复制代码" title="复制代码">复制</button></span></div><pre><code><span class="line"><span style="color:var(--shiki-token-comment)">/* 重定向源都是寄存器：EX 判跳或 MEM2 的 trap/mret/fence.i */</span></span>
 <span class="line"><span style="color:var(--shiki-token-keyword)">assign</span><span style="color:var(--shiki-foreground)"> fe_redirect   </span><span style="color:var(--shiki-token-keyword)">=</span><span style="color:var(--shiki-foreground)"> flush_q </span><span style="color:var(--shiki-token-keyword)">||</span><span style="color:var(--shiki-foreground)"> ex_redirect_q;   </span><span style="color:var(--shiki-token-comment)">// 前端重定向请求</span></span>
@@ -298,15 +298,15 @@ sim/verilator/
 <span class="line"><span style="color:var(--shiki-token-comment)">    /* ... Konata 用的序号输出略 */</span></span>
 <span class="line"><span style="color:var(--shiki-foreground)">);</span></span></code></pre></figure>
 <figure class="fig"><img src="img/ch1.01/ifu.jpg" alt="图3：ifu模块黑盒框图"><figcaption>图3：ifu模块黑盒框图</figcaption></figure>
-<p>理想情况下CPU给地址就能当拍拿到指令，但TCM是1拍同步读：这一拍给地址，下一拍才能出数据。所以取指被拆成两拍，<strong><span class="st-if">IF1</span>只管发地址，<span class="st-if">IF2</span>只管接数据</strong>：<span class="st-if">IF1</span>看不到存储返回数据，<span class="st-if">IF2</span>不参与下一拍PC选择，两级通过<code>if2_v_q</code>、<code>if2_pc_q</code>和取指队列交接。</p>
+<p>理想情况下CPU给地址就能当拍拿到指令，但TCM是1拍同步读：这一拍给地址，下一拍才能出数据。所以取指被拆成两拍，<strong>IF1只管发地址，IF2只管接数据</strong>：<span class="st-if">IF1</span>看不到存储返回数据，<span class="st-if">IF2</span>不参与下一拍PC选择，两级通过<code>if2_v_q</code>、<code>if2_pc_q</code>和取指队列交接。</p>
 <table>
 <thead>
 <tr class="tcap"><th colspan="4">ifu的两级分工</th></tr>
 <tr>
-<th>位置</th>
-<th>这一拍做什么</th>
-<th>寄存器</th>
-<th>交给谁</th>
+<th><strong>位置</strong></th>
+<th><strong>这一拍做什么</strong></th>
+<th><strong>寄存器</strong></th>
+<th><strong>交给谁</strong></th>
 </tr>
 </thead>
 <tbody><tr>
@@ -356,7 +356,7 @@ sim/verilator/
 <span class="line"><span style="color:var(--shiki-token-keyword)">end</span></span></code></pre></figure>
 <h4 id="3.-if2与取指队列"><a class="anchor" href="#3.-if2与取指队列">#</a>3. IF2与取指队列</h4>
 <p>如果<span class="st-if">IF2</span>拿到指令直接交给<span class="st-id">ID</span>，一旦<span class="st-id">ID</span>被卡住(冻结或load-use)，刚从TCM返出来的指令就会无处存放，停顿信号也会一路逆传回<span class="st-if">IF1</span>的PC选择逻辑。因此在<span class="st-if">IF2</span>与<span class="st-id">ID</span>之间放一个取指队列，用来隔开<span class="st-id">ID</span>冻结与<span class="st-if">IF1</span>的PC选择——<span class="st-id">ID</span>冻结时前两级继续取指，直到队列满才停发读请求。</p>
-<p>取指队列深度4，<strong>每项存PC、指令和<code>fault</code></strong><strong>，</strong>由<span class="st-if">IF2</span>写、<span class="st-id">ID</span>读。没有重定向、冻结或load-use时，队头才发射出队；发生重定向时，取指队列清空，本拍从TCM返回的指令也会被丢弃</p>
+<p>取指队列深度4，<strong>每项存PC、指令和<code>fault</code></strong>，由<span class="st-if">IF2</span>写、<span class="st-id">ID</span>读。没有重定向、冻结或load-use时，队头才发射出队；发生重定向时，取指队列清空，本拍从TCM返回的指令也会被丢弃</p>
 <figure class="code" data-lang="systemverilog"><div class="code-bar"><button class="code-toggle" type="button" aria-expanded="true" aria-label="折叠代码" title="折叠代码"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="code-title">取指队列的读写</span><span class="code-tools"><span class="code-lang">SystemVerilog</span><button class="copy" type="button" aria-label="复制代码" title="复制代码">复制</button></span></div><pre><code><span class="line"><span style="color:var(--shiki-token-keyword)">fq_entry_t</span><span style="color:var(--shiki-foreground)">     fq_q [FQ_DEPTH];</span></span>
 <span class="line"><span style="color:var(--shiki-token-keyword)">logic</span><span style="color:var(--shiki-foreground)"> [PW</span><span style="color:var(--shiki-token-keyword)">-</span><span style="color:var(--shiki-token-constant)">1</span><span style="color:var(--shiki-token-keyword)">:</span><span style="color:var(--shiki-token-constant)">0</span><span style="color:var(--shiki-foreground)">] rd_ptr_q, wr_ptr_q;</span></span>
 <span class="line"><span style="color:var(--shiki-token-keyword)">logic</span><span style="color:var(--shiki-foreground)">          push, pop;</span></span>
@@ -449,9 +449,9 @@ sim/verilator/
 <span class="line"><span style="color:var(--shiki-token-keyword)">        endcase</span></span>
 <span class="line"><span style="color:var(--shiki-token-keyword)">    end</span></span>
 <span class="line"><span style="color:var(--shiki-token-keyword)">endmodule</span></span></code></pre></figure>
-<aside class="callout hl" style="--callout-bg:rgb(255,245,235);--callout-border:rgb(255,186,107)"><span class="callout-emoji" aria-hidden="true">🌅</span><div class="callout-body"><p>前面的指令要把结果写进寄存器R，后面的指令要从寄存器R读数。下文称这个两边都要访问的寄存器R叫<strong>共用寄存器</strong>，写R指令叫<strong>生产者指令</strong>，读R的指令叫<strong>消费者指令</strong>。显然，共用寄存器是生产者指令的目的寄存器<code>rd</code>，同时是消费者指令的源寄存器<code>rs1</code>或<code>rs2</code>。</p>
+<aside class="callout hl" style="--callout-bg:rgb(255,245,235);--callout-border:rgb(255,186,107)"><span class="callout-emoji" aria-hidden="true">🌅</span><div class="callout-body"><p>前面的指令要把结果写进寄存器R，后面的指令要从寄存器R读数。下文称这个两边都要访问的寄存器R叫<strong>共用寄存器</strong>（shared register），写R指令叫<strong>生产者指令</strong>（producer），读R的指令叫<strong>消费者指令</strong>（consumer）。显然，共用寄存器是生产者指令的目的寄存器<code>rd</code>，同时是消费者指令的源寄存器<code>rs1</code>或<code>rs2</code>。</p>
 </div></aside>
-<p><code>gpr</code>读口在<span class="st-id">ID</span>、写口在<span class="st-wb">WB</span>，如果寄存器堆只做“边沿写入、组合读出”，生产者指令在<span class="st-wb">WB</span>写共用寄存器R时，消费者指令在<span class="st-id">ID</span>级同拍读R拿到的还是旧值，就得额外拉一路前递。把<code>gpr</code>做成<strong>写穿</strong>后，<span class="st-wb">WB</span>同拍写进去的新值<span class="st-id">ID</span>同拍就能读到，<span class="st-wb">WB</span>里的这条生产者指令就不需要再进前递网络。</p>
+<p><code>gpr</code>读口在<span class="st-id">ID</span>、写口在<span class="st-wb">WB</span>，如果寄存器堆只做“边沿写入、组合读出”，生产者指令在<span class="st-wb">WB</span>写共用寄存器R时，消费者指令在<span class="st-id">ID</span>级同拍读R拿到的还是旧值，就得额外拉一路前递。把<code>gpr</code>做成<strong>写穿</strong>（write-through）后，<span class="st-wb">WB</span>同拍写进去的新值<span class="st-id">ID</span>同拍就能读到，<span class="st-wb">WB</span>里的这条生产者指令就不需要再进<strong>前递网络</strong>（forwarding network）。</p>
 <figure class="code" data-lang="systemverilog"><div class="code-bar"><button class="code-toggle" type="button" aria-expanded="true" aria-label="折叠代码" title="折叠代码"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="code-title">gpr</span><span class="code-tools"><span class="code-lang">SystemVerilog</span><button class="copy" type="button" aria-label="复制代码" title="复制代码">复制</button></span></div><pre><code><span class="line"><span style="color:var(--shiki-token-keyword)">module</span><span style="color:var(--shiki-token-function)"> gpr</span><span style="color:var(--shiki-foreground)"> (</span></span>
 <span class="line"><span style="color:var(--shiki-token-constant)">    input</span><span style="color:var(--shiki-token-keyword)">  logic</span><span style="color:var(--shiki-foreground)">        clk_i, rst_n_i,          </span><span style="color:var(--shiki-token-comment)">// 时钟、复位</span></span>
 <span class="line"><span style="color:var(--shiki-token-constant)">    input</span><span style="color:var(--shiki-token-keyword)">  logic</span><span style="color:var(--shiki-foreground)"> [</span><span style="color:var(--shiki-token-constant)">4</span><span style="color:var(--shiki-token-keyword)">:</span><span style="color:var(--shiki-token-constant)">0</span><span style="color:var(--shiki-foreground)">]  raddr1_i, raddr2_i,      </span><span style="color:var(--shiki-token-comment)">// 两个读地址（ID有两个源）</span></span>
@@ -474,14 +474,14 @@ sim/verilator/
 <span class="line"><span style="color:var(--shiki-token-keyword)">    end</span></span>
 <span class="line"><span style="color:var(--shiki-token-keyword)">endmodule</span></span></code></pre></figure>
 <h4 id="2.-数据冒险与前递"><a class="anchor" href="#2.-数据冒险与前递">#</a>2. 数据冒险与前递</h4>
-<p>在顺序单发射流水线里，指令按顺序读寄存器、按顺序写回，不会出现读后写（WAR）和写后写（WAW），数据冒险只剩写后读（RAW）。这里处理的是<strong>寄存器写后读（RAW）数据冒险</strong>：消费者指令在<span class="st-ex">EX</span>要用源操作数时，生产者指令可能还在<span class="st-mem">MEM1</span>、<span class="st-mem">MEM2</span>或<span class="st-wb">WB</span>，结果还没写回寄存器堆；如果消费者指令先冻结，等生产者指令写回再读会拖慢流水线，所以这里用<strong>前递网络</strong>把结果直接送回<span class="st-ex">EX</span>（内存RAW冒险:store-load见后文<code>lsu</code>一节）。表里的流水级，是消费者指令进入<span class="st-ex">EX</span>的那一拍，生产者指令所在的流水级：</p>
+<p>在顺序单发射流水线里，指令按顺序读寄存器、按顺序写回，不会出现读后写（WAR）和写后写（WAW），数据冒险只剩写后读（RAW）。这里处理的是<strong>寄存器写后读（RAW）数据冒险</strong>：消费者指令在<span class="st-ex">EX</span>要用源操作数时，生产者指令可能还在<span class="st-mem">MEM1</span>、<span class="st-mem">MEM2</span>或<span class="st-wb">WB</span>，结果还没写回寄存器堆；如果消费者指令先冻结，等生产者指令写回再读会拖慢流水线，所以这里用前递网络把结果直接送回<span class="st-ex">EX</span>（内存RAW冒险:store-load见后文<code>lsu</code>一节）。表里的流水级，是消费者指令进入<span class="st-ex">EX</span>的那一拍，生产者指令所在的流水级：</p>
 <table>
 <thead>
 <tr class="tcap"><th colspan="3">前递来源</th></tr>
 <tr>
-<th>生产者指令所在的流水级</th>
-<th>前递数据取自</th>
-<th>选择值</th>
+<th><strong>生产者指令所在的流水级</strong></th>
+<th><strong>前递数据取自</strong></th>
+<th><strong>选择值</strong></th>
 </tr>
 </thead>
 <tbody><tr>
@@ -506,7 +506,7 @@ sim/verilator/
 </tr>
 </tbody></table>
 <p>时序规范里，要求前递只取级间寄存器里已经存好的值，不能取ALU或load对齐在这一拍刚算出的结果，否则两级的运算串在同一拍里，会有超时风险。所以前递来源全是寄存器，<span class="st-ex">EX</span>里只剩一个<strong>前递4选1模块，前递4选1</strong>的输入是表里列出的选择值。</p>
-<p><strong>选择值，</strong>要通过比较消费者指令的源寄存器号<code>rs1</code>/<code>rs2</code>和生产者指令的目的寄存器号<code>rd</code>是否相等得到。如果等到<span class="st-ex">EX</span>才进行比较，寄存器号比较、4选1、ALU运算会串在同一拍，路径太长。所以<code>hazard_ctrl</code>在<span class="st-id">ID</span>这一拍就算好下一拍<span class="st-ex">EX</span>的前递选择值，并存进<strong>[ID/EX]</strong>的<code>fwd1</code>、<code>fwd2</code>；进<span class="st-ex">EX</span>时直接用这个选择信号控4选1。</p>
+<p><strong>选择值</strong>，要通过比较消费者指令的源寄存器号<code>rs1</code>/<code>rs2</code>和生产者指令的目的寄存器号<code>rd</code>是否相等得到。如果等到<span class="st-ex">EX</span>才进行比较，寄存器号比较、4选1、ALU运算会串在同一拍，路径太长。所以<code>hazard_ctrl</code>在<span class="st-id">ID</span>这一拍就算好下一拍<span class="st-ex">EX</span>的前递选择值，并存进<strong>[ID/EX]</strong>的<code>fwd1</code>、<code>fwd2</code>；进<span class="st-ex">EX</span>时直接用这个选择信号控4选1。</p>
 <p>它的内部逻辑分两步：先按重定向来源算出<span class="st-ex">EX</span>、<span class="st-mem">MEM1</span>、<span class="st-mem">MEM2</span>的有效位，再给<span class="st-id">ID</span>的两个源操作数各挑一路前递。</p>
 <figure class="code" data-lang="systemverilog"><div class="code-bar"><button class="code-toggle" type="button" aria-expanded="true" aria-label="折叠代码" title="折叠代码"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="code-title">hazard_ctrl：有效位清零与pick</span><span class="code-tools"><span class="code-lang">SystemVerilog</span><button class="copy" type="button" aria-label="复制代码" title="复制代码">复制</button></span></div><pre><code><span class="line"><span style="color:var(--shiki-token-comment)">/* 第一步：重定向时把相应的有效位清零 */</span></span>
 <span class="line"><span style="color:var(--shiki-token-keyword)">assign</span><span style="color:var(--shiki-foreground)"> ex_ok </span><span style="color:var(--shiki-token-keyword)">=</span><span style="color:var(--shiki-foreground)"> ex_v_q </span><span style="color:var(--shiki-token-keyword)">&#x26;&#x26;</span><span style="color:var(--shiki-token-keyword)"> !</span><span style="color:var(--shiki-foreground)">flush_q </span><span style="color:var(--shiki-token-keyword)">&#x26;&#x26;</span><span style="color:var(--shiki-token-keyword)"> !</span><span style="color:var(--shiki-foreground)">ex_redirect_q;  </span><span style="color:var(--shiki-token-comment)">// 受2个重定向来源影响</span></span>
@@ -527,16 +527,16 @@ sim/verilator/
 <ol>
 <li><strong>前递来源的选择逻辑</strong></li>
 </ol>
-<p>当指令不读寄存器(<code>en</code>为假)时，没有数据依赖，直接选<code>FWD_NONE</code>；否则按从新到旧(<span class="st-ex">EX</span>→<span class="st-mem">MEM1</span>→<span class="st-mem">MEM2</span>)找到写共用寄存器R的生产者指令，<strong>先命中谁就用谁</strong><strong>，</strong>也就是说当两条生产者指令都写共用寄存器时，取最新那条。</p>
+<p>当指令不读寄存器(<code>en</code>为假)时，没有数据依赖，直接选<code>FWD_NONE</code>；否则按从新到旧(<span class="st-ex">EX</span>→<span class="st-mem">MEM1</span>→<span class="st-mem">MEM2</span>)找到写共用寄存器R的生产者指令，<strong>先命中谁就用谁</strong>，也就是说当两条生产者指令都写共用寄存器时，取最新那条。</p>
 <ol start="2">
 <li><strong>load-use冒险（及CSR读）</strong></li>
 </ol>
-<p>普通运算在<span class="st-ex">EX</span>末尾就出结果，下一拍到<span class="st-mem">MEM1</span>就能前递；但生产者指令是load或CSR读时，要到<strong><span class="st-mem">MEM2</span>末尾</strong>才出结果(<code>exl</code>、<code>m1l</code>标出这两类晚到的指令)，紧跟<code>lw x1, 0(x2)</code>的<code>add x3, x1, x4</code>会这样走：</p>
+<p>普通运算在<span class="st-ex">EX</span>末尾就出结果，下一拍到<span class="st-mem">MEM1</span>就能前递；但生产者指令是load或CSR读时，要到<strong>MEM2末尾</strong>才出结果(<code>exl</code>、<code>m1l</code>标出这两类晚到的指令)，紧跟<code>lw x1, 0(x2)</code>的<code>add x3, x1, x4</code>会这样走：</p>
 <ul>
-<li><strong>第1拍</strong>：<code>lw</code>在<span class="st-ex">EX</span>(<code>exl=1</code>，还没出数)→<span class="st-id">ID</span>冻第1拍</li>
-<li><strong>第2拍</strong>：<code>lw</code>在<span class="st-mem">MEM1</span>(<code>m1l=1</code>，还没出数)→<span class="st-id">ID</span>冻第2拍</li>
-<li><strong>第3拍</strong>：<code>lw</code>在<span class="st-mem">MEM2</span>(本拍末出数)→<code>add</code>发射</li>
-<li><strong>第4拍</strong>：<code>add</code>在<span class="st-ex">EX</span>，<code>lw</code>在<span class="st-wb">WB</span>→走<code>FWD_WB</code>拿到数</li>
+<li><strong>第1拍</strong>：<em>lw</em>在<span class="st-ex">EX</span>(<code>exl=1</code>，还没出数)→<span class="st-id">ID</span>冻第1拍</li>
+<li><strong>第2拍</strong>：<em>lw</em>在<span class="st-mem">MEM1</span>(<code>m1l=1</code>，还没出数)→<span class="st-id">ID</span>冻第2拍</li>
+<li><strong>第3拍</strong>：<em>lw</em>在<span class="st-mem">MEM2</span>(本拍末出数)→<em>add</em>发射</li>
+<li><strong>第4拍</strong>：<em>add</em>在<span class="st-ex">EX</span>，<em>lw</em>在<span class="st-wb">WB</span>→走<code>FWD_WB</code>拿到数</li>
 </ul>
 <p>总共要冻结<strong>2拍</strong>，生产者指令是晚到的load或CSR读时，前递选择照常给出，同时<code>load_use_o</code>置1让指令在<span class="st-id">ID</span>等待。</p>
 <ol start="3">
@@ -565,7 +565,7 @@ sim/verilator/
 <span class="line"><span style="color:var(--shiki-token-constant)">    output</span><span style="color:var(--shiki-token-keyword)"> fwd_sel_e</span><span style="color:var(--shiki-foreground)">    fwd1_o, fwd2_o               </span><span style="color:var(--shiki-token-comment)">// 给 EX 的两个前递选择</span></span>
 <span class="line"><span style="color:var(--shiki-foreground)">);</span></span></code></pre></figure>
 <h4 id="3.-发射判定issue"><a class="anchor" href="#3.-发射判定issue">#</a>3. 发射判定issue</h4>
-<p><strong>发射</strong>就是把取指队列头的<strong>指令送进</strong><strong><span class="st-ex">EX</span>级</strong>，本拍如果决定要发射(<code>issue_o=1</code>)，就会同时做两件事：</p>
+<p><strong>发射</strong>（issue）就是把取指队列头的<strong>指令送进EX级</strong>，本拍如果决定要发射(<code>issue_o=1</code>)，就会同时做两件事：</p>
 <ul>
 <li>通过<code>ifu.fq_pop_i</code>把队列头取走</li>
 <li>本拍末把<code>id_ex_d</code>写进<strong>[ID/EX]</strong>，<code>ex_v_q</code>置1，下一拍交给<span class="st-ex">EX</span>执行</li>
@@ -584,7 +584,7 @@ sim/verilator/
 <ul>
 <li><code>fq_valid_i</code>：取指队列里得有指令，空着没东西可发</li>
 <li><code>!flush_q_i</code>、<code>!ex_redirect_q_i</code>：正在冲刷或重定向，队列头是错误路径指令，不能放进<span class="st-ex">EX</span></li>
-<li><code>!freeze_i</code>：后端冻结了（来源见前面的 TCM 一节），<span class="st-ex">EX</span>里的旧指令还没挪走，<span class="st-id">ID</span>不能硬塞新指令覆盖它</li>
+<li><code>!freeze_i</code>：后端冻结了（来源见前面的TCM一节），<span class="st-ex">EX</span>里的旧指令还没挪走，<span class="st-id">ID</span>不能硬塞新指令覆盖它</li>
 <li><code>!load_use_i</code>：前面有load或CSR读还没出结果，现在发进去<span class="st-ex">EX</span>也拿不到数据，得先等着</li>
 </ul>
 <p>发射条件只用现成的寄存器位和<code>hazard_ctrl</code>的输出，不等译码结果和异常判定。<code>issue_o</code>同时控制队列出队和<strong>[ID/EX]</strong>写入，等译码算完再决定发射会拉长这条路径。</p>
@@ -612,7 +612,7 @@ sim/verilator/
 <p>本节没有分支预测，前端在分支指令到达<span class="st-ex">EX</span>之前已经按顺序取了后面的指令。等<span class="st-ex">EX</span>比较完发现要跳转时，判定结果先寄存一拍，下一拍再通知前端重定向：</p>
 <figure class="code" data-lang="systemverilog"><div class="code-bar"><button class="code-toggle" type="button" aria-expanded="true" aria-label="折叠代码" title="折叠代码"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="code-title">重定向信号寄存</span><span class="code-tools"><span class="code-lang">SystemVerilog</span><button class="copy" type="button" aria-label="复制代码" title="复制代码">复制</button></span></div><pre><code><span class="line"><span style="color:var(--shiki-foreground)">ex_redirect_q    </span><span style="color:var(--shiki-token-keyword)">&#x3C;=</span><span style="color:var(--shiki-foreground)"> ex_go </span><span style="color:var(--shiki-token-keyword)">&#x26;&#x26;</span><span style="color:var(--shiki-foreground)"> ex_br;    </span><span style="color:var(--shiki-token-comment)">// 本拍在 EX 判出跳转</span></span>
 <span class="line"><span style="color:var(--shiki-foreground)">ex_redirect_pc_q </span><span style="color:var(--shiki-token-keyword)">&#x3C;=</span><span style="color:var(--shiki-foreground)"> ex_br_pc;          </span><span style="color:var(--shiki-token-comment)">// 下一拍 IF1 用这个 PC 重定向</span></span></code></pre></figure>
-<p>下一拍<code>ex_redirect_q</code>清空<span class="st-if">IF2</span>、取指队列和<span class="st-id">ID</span>，并让<span class="st-if">IF1</span>从目标地址取指，所以一条成立的分支、<code>jal</code>或<code>jalr</code>都要丢3拍。</p>
+<p>下一拍<code>ex_redirect_q</code>清空<span class="st-if">IF2</span>、取指队列和<span class="st-id">ID</span>，并让<span class="st-if">IF1</span>从目标地址取指，所以一条成立的分支、<em>jal</em>或<em>jalr</em>都要丢3拍。</p>
 <p>在<code>bru</code>里比较操作数，算分支跳转目标：</p>
 <figure class="code" data-lang="systemverilog"><div class="code-bar"><button class="code-toggle" type="button" aria-expanded="true" aria-label="折叠代码" title="折叠代码"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="code-title">bru 模块</span><span class="code-tools"><span class="code-lang">SystemVerilog</span><button class="copy" type="button" aria-label="复制代码" title="复制代码">复制</button></span></div><pre><code><span class="line"><span style="color:var(--shiki-token-keyword)">module</span><span style="color:var(--shiki-token-function)"> bru</span></span>
 <span class="line"><span style="color:var(--shiki-token-keyword)">    import</span><span style="color:var(--shiki-token-constant)"> rv32_pkg</span><span style="color:var(--shiki-token-keyword)">::*</span><span style="color:var(--shiki-foreground)">;</span></span>
@@ -641,7 +641,7 @@ sim/verilator/
 <span class="line"><span style="color:var(--shiki-token-keyword)">    assign</span><span style="color:var(--shiki-foreground)"> taken_o    </span><span style="color:var(--shiki-token-keyword)">=</span><span style="color:var(--shiki-foreground)"> is_jal_i </span><span style="color:var(--shiki-token-keyword)">||</span><span style="color:var(--shiki-foreground)"> is_jalr_i </span><span style="color:var(--shiki-token-keyword)">||</span><span style="color:var(--shiki-foreground)"> (is_branch_i </span><span style="color:var(--shiki-token-keyword)">&#x26;&#x26;</span><span style="color:var(--shiki-foreground)"> cond);             </span><span style="color:var(--shiki-token-comment)">// 无条件跳转或分支条件成立</span></span>
 <span class="line"><span style="color:var(--shiki-token-keyword)">    assign</span><span style="color:var(--shiki-foreground)"> misalign_o </span><span style="color:var(--shiki-token-keyword)">=</span><span style="color:var(--shiki-foreground)"> taken_o </span><span style="color:var(--shiki-token-keyword)">&#x26;&#x26;</span><span style="color:var(--shiki-foreground)"> target_o[</span><span style="color:var(--shiki-token-constant)">1</span><span style="color:var(--shiki-foreground)">];                                     </span><span style="color:var(--shiki-token-comment)">// 目标不是 4 字节对齐</span></span>
 <span class="line"><span style="color:var(--shiki-token-keyword)">endmodule</span></span></code></pre></figure>
-<p>分支和<code>jal</code>的目标是<code>pc+imm</code>，<code>jalr</code>是<code>rs1+imm</code>并清掉最低位。若跳转成立但目标不是4字节对齐，<code>misalign_o</code>置1；<code>exu</code>不把它当重定向，而是记成取指地址不对齐异常：</p>
+<p>分支和<em>jal</em>的目标是<code>pc+imm</code>，<em>jalr</em>是<code>rs1+imm</code>并清掉最低位。若跳转成立但目标不是4字节对齐，<code>misalign_o</code>置1；<code>exu</code>不把它当重定向，而是记成取指地址不对齐异常：</p>
 <figure class="code" data-lang="systemverilog"><div class="code-bar"><button class="code-toggle" type="button" aria-expanded="true" aria-label="折叠代码" title="折叠代码"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="code-title">exu 的跳转输出</span><span class="code-tools"><span class="code-lang">SystemVerilog</span><button class="copy" type="button" aria-label="复制代码" title="复制代码">复制</button></span></div><pre><code><span class="line"><span style="color:var(--shiki-token-keyword)">assign</span><span style="color:var(--shiki-foreground)"> redirect_o    </span><span style="color:var(--shiki-token-keyword)">=</span><span style="color:var(--shiki-foreground)"> br_taken </span><span style="color:var(--shiki-token-keyword)">&#x26;&#x26;</span><span style="color:var(--shiki-token-keyword)"> !</span><span style="color:var(--shiki-foreground)">br_misalign </span><span style="color:var(--shiki-token-keyword)">&#x26;&#x26;</span><span style="color:var(--shiki-token-keyword)"> !</span><span style="color:var(--shiki-foreground)">id_ex_i.exc;   </span><span style="color:var(--shiki-token-comment)">// 有异常不重定向</span></span>
 <span class="line"><span style="color:var(--shiki-token-keyword)">assign</span><span style="color:var(--shiki-foreground)"> redirect_pc_o </span><span style="color:var(--shiki-token-keyword)">=</span><span style="color:var(--shiki-foreground)"> br_target;                                  </span><span style="color:var(--shiki-token-comment)">// 跳到 bru 算出的目标</span></span></code></pre></figure>
 <h4 id="2.-alu与agu"><a class="anchor" href="#2.-alu与agu">#</a>2. alu与agu</h4>
@@ -734,8 +734,8 @@ sim/verilator/
 <thead>
 <tr class="tcap"><th colspan="2">lsu的三拍分工</th></tr>
 <tr>
-<th>流水级</th>
-<th>这一拍做什么</th>
+<th><strong>流水级</strong></th>
+<th><strong>这一拍做什么</strong></th>
 </tr>
 </thead>
 <tbody><tr>
@@ -752,7 +752,7 @@ sim/verilator/
 </tr>
 </tbody></table>
 <h4 id="store-load型数据冒险的处理"><a class="anchor" href="#store-load型数据冒险的处理">#</a>store-load型数据冒险的处理</h4>
-<p>前面<code>hazard_ctrl</code>处理的是寄存器写后读冒险：源寄存器号在<span class="st-id">ID</span>就能确定，可以提前算好整字前递。store和load之间则存在内存上的写后读冒险——访存地址到<span class="st-ex">EX</span>才算出来，而且可能只重叠部分字节（例如<code>sb</code>后紧跟<code>lw</code>），因此不在<span class="st-id">ID</span>处理，而是留在<code>lsu</code>里按字节合并处理。</p>
+<p>前面<code>hazard_ctrl</code>处理的是寄存器写后读冒险：源寄存器号在<span class="st-id">ID</span>就能确定，可以提前算好整字前递。store和load之间则存在内存上的写后读冒险——访存地址到<span class="st-ex">EX</span>才算出来，而且可能只重叠部分字节（例如<em>sb</em>后紧跟<em>lw</em>），因此不在<span class="st-id">ID</span>处理，而是留在<code>lsu</code>里按字节合并处理。</p>
 <p>load在<span class="st-ex">EX</span>发起读请求，store却要到<span class="st-mem">MEM2</span>末尾才写进TCM。load发读请求那一拍，前面最多有两条尚未写入TCM的store：一条正在<span class="st-mem">MEM2</span>（同拍末写，读口拿到的是写前旧值），另一条正在<span class="st-mem">MEM1</span>（下一拍末写）。</p>
 <figure class="fig"><img src="img/ch1.01/store-load.jpg" alt="图7：store后面的load"><figcaption>图7：store后面的load</figcaption></figure>
 <p>为了不冻结load，<code>lsu</code>记下最近一次TCM写的字地址、字节使能和数据（<code>last_v_q</code>、<code>last_wa_q</code>、<code>last_be_q</code>、<code>last_data_q</code>）。load进入<span class="st-mem">MEM1</span>时，把这两处store的字地址（<code>addr[31:2]</code>）分别与load比较，命中的字节按“新覆盖旧”（<span class="st-mem">MEM2</span>优先于<code>last_*</code>）合并后寄存进<code>mem1_q.fwd_be</code>和<code>mem1_q.fwd_data</code>；到<span class="st-mem">MEM2</span>再覆盖到TCM读回的字上。比较放在<span class="st-mem">MEM1</span>而不是<span class="st-mem">MEM2</span>，避免给<span class="st-mem">MEM2</span>的“BRAM输出→对齐→写回”路径再串比较器。关键的合并逻辑如下：</p>
@@ -777,15 +777,15 @@ sim/verilator/
 <span class="line"><span style="color:var(--shiki-token-keyword)">for</span><span style="color:var(--shiki-foreground)"> (</span><span style="color:var(--shiki-token-keyword)">int</span><span style="color:var(--shiki-foreground)"> i </span><span style="color:var(--shiki-token-keyword)">=</span><span style="color:var(--shiki-token-constant)"> 0</span><span style="color:var(--shiki-foreground)">; i </span><span style="color:var(--shiki-token-keyword)">&#x3C;</span><span style="color:var(--shiki-token-constant)"> 4</span><span style="color:var(--shiki-foreground)">; i</span><span style="color:var(--shiki-token-keyword)">++</span><span style="color:var(--shiki-foreground)">)</span></span>
 <span class="line"><span style="color:var(--shiki-foreground)">    tcm_word[</span><span style="color:var(--shiki-token-constant)">8</span><span style="color:var(--shiki-token-keyword)">*</span><span style="color:var(--shiki-foreground)">i </span><span style="color:var(--shiki-token-keyword)">+:</span><span style="color:var(--shiki-token-constant)"> 8</span><span style="color:var(--shiki-foreground)">] </span><span style="color:var(--shiki-token-keyword)">=</span><span style="color:var(--shiki-foreground)"> m2_i.fwd_be[i] </span><span style="color:var(--shiki-token-keyword)">?</span><span style="color:var(--shiki-foreground)"> m2_i.fwd_data[</span><span style="color:var(--shiki-token-constant)">8</span><span style="color:var(--shiki-token-keyword)">*</span><span style="color:var(--shiki-foreground)">i </span><span style="color:var(--shiki-token-keyword)">+:</span><span style="color:var(--shiki-token-constant)"> 8</span><span style="color:var(--shiki-foreground)">] : m2_i.ld_word[</span><span style="color:var(--shiki-token-constant)">8</span><span style="color:var(--shiki-token-keyword)">*</span><span style="color:var(--shiki-foreground)">i </span><span style="color:var(--shiki-token-keyword)">+:</span><span style="color:var(--shiki-token-constant)"> 8</span><span style="color:var(--shiki-foreground)">]; </span><span style="color:var(--shiki-token-comment)">// fwd_be=1 取新数据，否则取 TCM 读回字节</span></span></code></pre></figure>
 <h3 id="mem2/wb"><a class="anchor" href="#mem2/wb">#</a>MEM2/WB：CSR、trap与写回</h3>
-<p><strong>CSR</strong>（控制和状态寄存器）独立于通用寄存器<code>x0~x31</code>，专门用来配置特权级、记录异常现场和提供硬件信息。<strong>trap</strong>包含同步异常和异步中断两类：本节只实现由指令执行触发的同步异常（如非法指令、地址不对齐、<code>ecall</code>），异步中断归到ch1.02。</p>
-<p>CSR和trap放在一起讲，是因为两者在硬件里强绑定：发生同步异常时，CPU要把出错现场写进CSR并从<code>mtvec</code>取trap 处理函数的入口地址；执行<code>mret</code>返回时也要从CSR恢复PC和特权级。而且<span class="st-mem">MEM2</span>这一拍由<code>lsu</code>、<code>csr_unit</code>、<code>wbu</code>并行完成访存、CSR读写和trap收口，下一拍<span class="st-wb">WB</span>级再由<code>wbu</code>写回寄存器堆。本节只实现规范要求的最小CSR子集：</p>
+<p><strong>CSR</strong>（控制和状态寄存器）独立于通用寄存器<code>x0~x31</code>，专门用来配置特权级、记录异常现场和提供硬件信息。<strong>trap</strong>包含同步异常和异步中断两类：本节只实现由指令执行触发的同步异常（如非法指令、地址不对齐、<em>ecall</em>），异步中断归到ch1.02。</p>
+<p>CSR和trap放在一起讲，是因为两者在硬件里强绑定：发生同步异常时，CPU要把出错现场写进CSR并从<code>mtvec</code>取trap处理函数的入口地址；执行<em>mret</em>返回时也要从CSR恢复PC和特权级。而且<span class="st-mem">MEM2</span>这一拍由<code>lsu</code>、<code>csr_unit</code>、<code>wbu</code>并行完成访存、CSR读写和trap收口，下一拍<span class="st-wb">WB</span>级再由<code>wbu</code>写回寄存器堆。本节只实现规范要求的最小CSR子集：</p>
 <table>
 <thead>
 <tr class="tcap"><th colspan="3">本节实现的最小CSR子集</th></tr>
 <tr>
-<th>类别</th>
-<th>CSR</th>
-<th>用途</th>
+<th><strong>类别</strong></th>
+<th><strong>CSR</strong></th>
+<th><strong>用途</strong></th>
 </tr>
 </thead>
 <tbody><tr>
@@ -805,15 +805,15 @@ sim/verilator/
 </tr>
 </tbody></table>
 <h4 id="1.-精确异常判定时机"><a class="anchor" href="#1.-精确异常判定时机">#</a>1. 精确异常判定时机</h4>
-<p><strong>精确异常</strong>要求发生trap时，比它早的指令都已完成，比它新的指令都没有改动任何arch寄存器状态。流水线里同时有多条指令在跑，如果在<span class="st-id">ID</span>或<span class="st-ex">EX</span>就地报异常并冲刷，可能会和更老指令的访存或异常冲突。</p>
+<p><strong>精确异常</strong>（precise exception）要求发生trap时，比它早的指令都已完成，比它新的指令都没有改动任何arch寄存器状态。流水线里同时有多条指令在跑，如果在<span class="st-id">ID</span>或<span class="st-ex">EX</span>就地报异常并冲刷，可能会和更老指令的访存或异常冲突。</p>
 <p>因此本节把所有异常都随指令带到<span class="st-mem">MEM2</span>统一判定。异常来源有三层：</p>
 <ol>
 <li><span class="st-id">ID</span>级能确定的取指访问错、非法指令、断点；</li>
 <li><span class="st-ex">EX</span>级能确定的分支目标不对齐和访存地址不对齐；</li>
-<li><span class="st-mem">MEM2</span>级才生效的<code>ecall</code>、U模式下的<code>mret</code>、CSR非法和MMIO应答错误。</li>
+<li><span class="st-mem">MEM2</span>级才生效的<em>ecall</em>、U模式下的<em>mret</em>、CSR非法和MMIO应答错误。</li>
 </ol>
 <p><span class="st-id">ID</span>和<span class="st-ex">EX</span>发现的异常只置位、不冻结；<span class="st-mem">MEM2</span>是唯一做trap判定的地方——因为store和CSR都在<span class="st-mem">MEM2</span>写，比它老的指令已经提交，比它新的指令还没改过任何体系结构状态，在这里冲刷就自然能得到精确异常。</p>
-<p>trap、<code>mret</code>、<code>fence.i</code>共用一条冲刷信号，判定结果寄存成<code>flush_q</code>，下一拍冲刷前面所有级并让<span class="st-if">IF1</span>重定向，<code>flush_pc_q</code>分别是trap向量、<code>mepc</code>和本条PC加4。</p>
+<p>trap、<em>mret</em>、<em>fence.i</em>共用一条冲刷信号，判定结果寄存成<code>flush_q</code>，下一拍冲刷前面所有级并让<span class="st-if">IF1</span>重定向，<code>flush_pc_q</code>分别是trap向量、<code>mepc</code>和本条PC加4。</p>
 <p>trap判定只在<code>m2_go</code>为1时生效，<code>m2_go = m2_ok &amp;&amp; !freeze</code>。冻结期间<span class="st-mem">MEM2</span>里是MMIO访问，判定被按住；解冻后，冲刷只在那一拍发出一次。</p>
 <h4 id="2.-wbu模块与trap判定"><a class="anchor" href="#2.-wbu模块与trap判定">#</a>2. wbu模块与trap判定</h4>
 <p><code>wbu</code>负责<span class="st-mem">MEM2</span>的trap判定与写回值选择，并在<span class="st-wb">WB</span>级写寄存器堆和提交。模块端口如下：</p>
@@ -843,7 +843,7 @@ sim/verilator/
 <span class="line"><span style="color:var(--shiki-token-constant)">    output</span><span style="color:var(--shiki-token-keyword)"> logic</span><span style="color:var(--shiki-foreground)"> [</span><span style="color:var(--shiki-token-constant)">31</span><span style="color:var(--shiki-token-keyword)">:</span><span style="color:var(--shiki-token-constant)">0</span><span style="color:var(--shiki-foreground)">] gpr_wdata_o        </span><span style="color:var(--shiki-token-comment)">// 写数据</span></span>
 <span class="line"><span style="color:var(--shiki-token-comment)">    /* ... commit_* 提交口略 */</span></span>
 <span class="line"><span style="color:var(--shiki-foreground)">);</span></span></code></pre></figure>
-<p>异常原因按固定优先级选择，最先命中的生效：<span class="st-id">ID</span>/<span class="st-ex">EX</span>已定异常的优先最高，<code>ecall</code>次之，再是U模式<code>mret</code>和CSR非法，最后是MMIO应答错误。</p>
+<p>异常原因按固定优先级选择，最先命中的生效：<span class="st-id">ID</span>/<span class="st-ex">EX</span>已定异常的优先最高，<em>ecall</em>次之，再是U模式<em>mret</em>和CSR非法，最后是MMIO应答错误。</p>
 <figure class="code" data-lang="systemverilog"><div class="code-bar"><button class="code-toggle" type="button" aria-expanded="true" aria-label="折叠代码" title="折叠代码"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="code-title">MEM2 的 trap 判定</span><span class="code-tools"><span class="code-lang">SystemVerilog</span><button class="copy" type="button" aria-label="复制代码" title="复制代码">复制</button></span></div><pre><code><span class="line"><span style="color:var(--shiki-token-comment)">/* exc/cause/tval：本拍这条指令是否 trap、原因码、附加信息 */</span></span>
 <span class="line"><span style="color:var(--shiki-token-keyword)">always_comb</span><span style="color:var(--shiki-token-keyword)"> begin</span></span>
 <span class="line"><span style="color:var(--shiki-foreground)">    exc </span><span style="color:var(--shiki-token-keyword)">=</span><span style="color:var(--shiki-token-constant)"> 1'b0</span><span style="color:var(--shiki-foreground)">; cause </span><span style="color:var(--shiki-token-keyword)">=</span><span style="color:var(--shiki-foreground)"> EXC_ILLEGAL; tval </span><span style="color:var(--shiki-token-keyword)">=</span><span style="color:var(--shiki-token-constant)"> '0</span><span style="color:var(--shiki-foreground)">;</span></span>
@@ -870,7 +870,7 @@ sim/verilator/
 <span class="line"><span style="color:var(--shiki-token-keyword)">end</span></span></code></pre></figure>
 <p>判定完成后，<code>wb_d_o</code>被包装成<code>wb_t</code>，在本拍末时钟上升沿写进<code>mem2_q</code>，供下一拍的<span class="st-wb">WB</span>使用；<code>flush_o</code>和<code>flush_pc_o</code>寄存在<code>rv32_core</code>里，就是<code>flush_q</code>和<code>flush_pc_q</code>。</p>
 <h4 id="3.-csr_unit模块"><a class="anchor" href="#3.-csr_unit模块">#</a>3. csr_unit模块</h4>
-<p><code>csr_unit</code>在<span class="st-mem">MEM2</span>执行CSR读写，保存上面列出的最小CSR子集和当前特权级<code>priv_q</code>。它与<code>wbu</code>配合工作：接收<code>wbu</code>送来的<code>csr_commit_i</code>、<code>trap_i</code>和<code>mret_i</code>更新CSR和特权级；反过来向<code>wbu</code>输出<code>csr_illegal_o</code>用于判非法，并送出<code>trap_vec_o</code>（<code>mtvec</code>）和<code>mepc_o</code>作为trap与<code>mret</code>的重定向地址。完整端口定义如下：</p>
+<p><code>csr_unit</code>在<span class="st-mem">MEM2</span>执行CSR读写，保存上面列出的最小CSR子集和当前特权级<code>priv_q</code>。它与<code>wbu</code>配合工作：接收<code>wbu</code>送来的<code>csr_commit_i</code>、<code>trap_i</code>和<code>mret_i</code>更新CSR和特权级；反过来向<code>wbu</code>输出<code>csr_illegal_o</code>用于判非法，并送出<code>trap_vec_o</code>（<code>mtvec</code>）和<code>mepc_o</code>作为trap与<em>mret</em>的重定向地址。完整端口定义如下：</p>
 <figure class="code" data-lang="systemverilog"><div class="code-bar"><button class="code-toggle" type="button" aria-expanded="true" aria-label="折叠代码" title="折叠代码"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="code-title">csr_unit 模块定义</span><span class="code-tools"><span class="code-lang">SystemVerilog</span><button class="copy" type="button" aria-label="复制代码" title="复制代码">复制</button></span></div><pre><code><span class="line"><span style="color:var(--shiki-token-keyword)">module</span><span style="color:var(--shiki-token-function)"> csr_unit</span></span>
 <span class="line"><span style="color:var(--shiki-token-keyword)">    import</span><span style="color:var(--shiki-token-constant)"> rv32_pkg</span><span style="color:var(--shiki-token-keyword)">::*</span><span style="color:var(--shiki-foreground)">;</span></span>
 <span class="line"><span style="color:var(--shiki-token-keyword)">#</span><span style="color:var(--shiki-foreground)">(</span></span>
@@ -920,9 +920,9 @@ sim/verilator/
 <span class="line"><span style="color:var(--shiki-token-keyword)">end</span></span></code></pre></figure>
 <p><code>freeze</code>为1时<span class="st-ex">EX</span>、<span class="st-mem">MEM1</span>、<span class="st-mem">MEM2</span>保持，<span class="st-wb">WB</span>进气泡；数据部分不复位，有效性只看<code>*_v_q</code>。</p>
 <h4 id="ex冻结时保存前递结果"><a class="anchor" href="#ex冻结时保存前递结果">#</a>EX冻结时保存前递结果</h4>
-<p>前递选择由<span class="st-id">ID</span>级在每一拍提前算好。存进<strong>[ID/EX]</strong>的只是“下一拍从哪一级取数”：比如 <code>FWD_MEM1</code> 表示下一拍从 <span class="st-mem">MEM1</span> 级取结果。它成立的前提是：假设下一拍每条指令都会向前推进一级。</p>
-<p>冻结则会打破这个假设。假设消费者指令已在<span class="st-ex">EX</span>，生产者指令在<span class="st-wb">WB</span>，那么消费者手里的<code>FWD_WB</code>是它还在<span class="st-id">ID</span>时存下的选择，当时生产者指令在<span class="st-mem">MEM2</span>。freeze 一来，消费者留在<span class="st-ex">EX</span>，<span class="st-wb">WB</span>里的生产者写回后离开流水线，下一拍<span class="st-wb">WB</span>变成气泡；消费者手里的<code>FWD_WB</code>却没变，按它去<span class="st-wb">WB</span>级就取不到原来那条生产者指令的结果了。已经进入<span class="st-ex">EX</span>的指令不会让<span class="st-id">ID</span>重算选择，所以只要冻结持续，消费者就一直拿着这个过时的选择。</p>
-<p>因此在freeze的那一拍，要趁<span class="st-ex">EX</span>已经前递好的<code>ex_rs1</code>、<code>ex_rs2</code> 仍然正确，把它们写回<strong>[ID/EX]</strong>的<code>rs1_val</code>、<code>rs2_val</code>，同时把<code>fwd1</code>、<code>fwd2</code>清成<code>FWD_NONE</code>。在<span class="st-ex">EX</span>的4选1里，<code>FWD_NONE</code>选的是<code>rs1_val</code>、<code>rs2_val</code>这一路，也就是<span class="st-id">ID</span>从寄存器堆读出的值；现在这两项已被换成前递后的操作数，所以之后<span class="st-ex">EX</span>直接用保存好的操作数，不再依赖生产者停在哪一级。冻结持续几拍，就保持几拍，解冻后照常运算。<span class="st-id">ID</span>里的指令在冻结期间没有发射，解冻后的第一拍会按当时的流水线位置重新计算选择。</p>
+<p>前递选择由<span class="st-id">ID</span>级在每一拍提前算好。存进<strong>[ID/EX]</strong>的只是“下一拍从哪一级取数”：比如<code>FWD_MEM1</code>表示下一拍从<span class="st-mem">MEM1</span>级取结果。它成立的前提是：假设下一拍每条指令都会向前推进一级。</p>
+<p>冻结则会打破这个假设。假设消费者指令已在<span class="st-ex">EX</span>，生产者指令在<span class="st-wb">WB</span>，那么消费者手里的<code>FWD_WB</code>是它还在<span class="st-id">ID</span>时存下的选择，当时生产者指令在<span class="st-mem">MEM2</span>。freeze一来，消费者留在<span class="st-ex">EX</span>，<span class="st-wb">WB</span>里的生产者写回后离开流水线，下一拍<span class="st-wb">WB</span>变成气泡；消费者手里的<code>FWD_WB</code>却没变，按它去<span class="st-wb">WB</span>级就取不到原来那条生产者指令的结果了。已经进入<span class="st-ex">EX</span>的指令不会让<span class="st-id">ID</span>重算选择，所以只要冻结持续，消费者就一直拿着这个过时的选择。</p>
+<p>因此在freeze的那一拍，要趁<span class="st-ex">EX</span>已经前递好的<code>ex_rs1</code>、<code>ex_rs2</code>仍然正确，把它们写回<strong>[ID/EX]</strong>的<code>rs1_val</code>、<code>rs2_val</code>，同时把<code>fwd1</code>、<code>fwd2</code>清成<code>FWD_NONE</code>。在<span class="st-ex">EX</span>的4选1里，<code>FWD_NONE</code>选的是<code>rs1_val</code>、<code>rs2_val</code>这一路，也就是<span class="st-id">ID</span>从寄存器堆读出的值；现在这两项已被换成前递后的操作数，所以之后<span class="st-ex">EX</span>直接用保存好的操作数，不再依赖生产者停在哪一级。冻结持续几拍，就保持几拍，解冻后照常运算。<span class="st-id">ID</span>里的指令在冻结期间没有发射，解冻后的第一拍会按当时的流水线位置重新计算选择。</p>
 <figure class="code" data-lang="systemverilog"><div class="code-bar"><button class="code-toggle" type="button" aria-expanded="true" aria-label="折叠代码" title="折叠代码"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="code-title">EX 冻结时保存前递后的操作数</span><span class="code-tools"><span class="code-lang">SystemVerilog</span><button class="copy" type="button" aria-label="复制代码" title="复制代码">复制</button></span></div><pre><code><span class="line"><span style="color:var(--shiki-token-keyword)">always_comb</span><span style="color:var(--shiki-token-keyword)"> begin</span></span>
 <span class="line"><span style="color:var(--shiki-foreground)">    id_ex_hold         </span><span style="color:var(--shiki-token-keyword)">=</span><span style="color:var(--shiki-foreground)"> id_ex_q;</span></span>
 <span class="line"><span style="color:var(--shiki-foreground)">    id_ex_hold.rs1_val </span><span style="color:var(--shiki-token-keyword)">=</span><span style="color:var(--shiki-foreground)"> ex_rs1;      </span><span style="color:var(--shiki-token-comment)">// 前递后的 rs1 值</span></span>
@@ -940,7 +940,7 @@ sim/verilator/
 <p>7系列FPGA的BRAM只有两个口，放不下三个访问口。可选的做法有三种：</p>
 <ol>
 <li><strong>取指和store共用一个口，store优先</strong>：store那一拍取指少取一条。CoreMark里store约占指令的10%，连续几条store时取指队列会被取空。而且<span class="st-if">IF1</span>的读使能要看<span class="st-mem">MEM2</span>有没有store，这个信号会串进BRAM的地址和使能路径，规格限定这类路径最多3级逻辑。</li>
-<li><strong>访存用一块真双口BRAM</strong><strong>，取指另用一块只读存储</strong>：<code>fence.i</code>之后取指必须能看到store写进去的新指令，取指那块也得能写，结果和第3种一样。</li>
+<li><strong>访存用一块真双口BRAM，取指另用一块只读存储</strong>：<em>fence.i</em>之后取指必须能看到store写进去的新指令，取指那块也得能写，结果和第3种一样。</li>
 <li><strong>存两份内容相同的阵列，store同时写两份</strong>：取指副本叫<code>imem</code>，访存副本叫<code>mem</code>，各是「一读一写」的简单双口，三个口互不争用，不需要仲裁。</li>
 </ol>
 <p>本节选第3种。</p>
@@ -982,7 +982,7 @@ sim/verilator/
 <span class="line"><span style="color:var(--shiki-token-keyword)">        end</span></span>
 <span class="line"><span style="color:var(--shiki-token-keyword)">    end</span></span>
 <span class="line"><span style="color:var(--shiki-token-keyword)">endmodule</span></span></code></pre></figure>
-<p>三段<code>always_ff</code>分别对应取指读口、load读口和写口。写口按8个字节分别判断<code>w_be_i</code>，store同时写两份，所以<code>imem</code>和<code>mem</code>内容始终相同；<code>fence.i</code>之后从<code>imem</code>取到的就是store刚写的指令。</p>
+<p>三段<code>always_ff</code>分别对应取指读口、load读口和写口。写口按8个字节分别判断<code>w_be_i</code>，store同时写两份，所以<code>imem</code>和<code>mem</code>内容始终相同；<em>fence.i</em>之后从<code>imem</code>取到的就是store刚写的指令。</p>
 <p>读口是1拍同步读：这一拍给地址和读使能，下一拍输出数据；读使能无效时输出不保证保持。数据到达时使用的一方要自己存起来：<span class="st-mem">MEM1</span>可能被冻结，所以lsu在读数据到达那一拍先无条件存起来，之后各拍从这个保存值取。</p>
 <h2 id="验证与性能"><a class="anchor" href="#验证与性能">#</a>验证与性能</h2>
 <p>这节的测试代码都在Verilator RTL仿真上跑，取TCM 128KiB，测试程序和CoreMark使用<code>rv32i</code>编译，结果对应仓库的<code>ch1.01</code>标签。功能是否正确，用Difftest和用例自检确认；性能用<code>coremark_short</code>跑分测试，并用Top-Down进行性能分析。</p>
@@ -991,9 +991,9 @@ sim/verilator/
 <thead>
 <tr class="tcap"><th colspan="3">验证结果</th></tr>
 <tr>
-<th>测试项</th>
-<th>结果</th>
-<th>说明</th>
+<th><strong>测试项</strong></th>
+<th><strong>结果</strong></th>
+<th><strong>说明</strong></th>
 </tr>
 </thead>
 <tbody><tr>
@@ -1022,7 +1022,7 @@ sim/verilator/
 <h3 id="性能分析"><a class="anchor" href="#性能分析">#</a>性能分析</h3>
 <p><code>coremark_short</code>跑30次迭代，计分区段总共35948448拍、21801907条指令：CPI = 1.649，CoreMark/MHz = 30 × 10^6 / 35948448 = 0.834。</p>
 <figure class="fig"><img src="img/ch1.01/topdown.jpg" alt="图10：Top-Down分类和CPI栈图"><figcaption>图10：Top-Down分类和CPI栈图</figcaption></figure>
-<p>如图可知，Bad Speculation占35.35%，全部来自br_mispred：本节的分支、<code>jal</code>、<code>jalr</code>都要到<span class="st-ex">EX</span>才判跳，跳一次冲刷3拍。</p>
+<p>如图可知，Bad Speculation占35.35%，全部来自br_mispred：本节的分支、<em>jal</em>、<em>jalr</em>都要到<span class="st-ex">EX</span>才判跳，跳一次冲刷3拍。</p>
 <p>Backend Bound占4.01%，主要来自load-use：消费者指令要在<span class="st-id">ID</span>多等2拍。</p>
 <p><code>qmodel</code>按本节配置跑同一个程序，得到计分区段35948442拍，比RTL的35948448拍少6拍（0.00002%）。</p>
 <figure class="code term" data-lang="bash"><div class="code-bar"><button class="code-toggle" type="button" aria-expanded="true" aria-label="折叠代码" title="折叠代码"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="code-title">性能</span><span class="code-tools"><span class="code-lang">终端</span><button class="copy" type="button" aria-label="复制代码" title="复制代码">复制</button></span></div><pre><code><span class="line"><span class="prompt">$ </span><span style="color:var(--shiki-token-comment)"># 跑hello和coremark_short；日志build/sw/soc/coremark_short.rtl.log，[perf]是拍数和CPI，[topdown]是各类占比</span></span>
@@ -1078,8 +1078,8 @@ sim/verilator/
 <thead>
 <tr class="tcap"><th colspan="2">本节结果</th></tr>
 <tr>
-<th>类别</th>
-<th>结果</th>
+<th><strong>类别</strong></th>
+<th><strong>结果</strong></th>
 </tr>
 </thead>
 <tbody><tr>
@@ -1092,7 +1092,7 @@ sim/verilator/
 </tr>
 <tr>
 <td>模型校准</td>
-<td>qmodel计分区段35948442拍，仅比RTL少6拍，误差 0.00002%</td>
+<td>qmodel计分区段35948442拍，仅比RTL少6拍，误差0.00002%</td>
 </tr>
 <tr>
 <td>时序</td>

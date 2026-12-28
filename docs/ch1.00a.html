@@ -1,0 +1,914 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1.00a RISC-V指令集基础 · QIMING 教程</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230c0b0a'/%3E%3Ccircle cx='16' cy='12' r='4' fill='%23e07a2b'/%3E%3Cline x1='6' y1='20' x2='26' y2='20' stroke='%23f4f1ea' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
+<script>try{if(localStorage.getItem('qm-theme')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}</script>
+<link rel="stylesheet" href="docs.css?v=e402c331">
+</head>
+<body>
+
+<aside class="sidebar" id="sidebar">
+  <a class="brand" href="../index.html" aria-label="QIMING 首页">
+    <svg viewBox="0 0 38 22" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="19" cy="8.5" r="4" fill="#e07a2b"/>
+      <line x1="2" y1="16.5" x2="36" y2="16.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <span><b>QIMING</b><small>从零手搓 RISC-V SoC</small></span>
+  </a>
+  <div class="side-ver"><i></i>教程草稿 · 未发布</div>
+  <nav><details class="nav-group" data-g="00"><summary><span>00</span>环境与方法<i class="chev"></i></summary><a href="ch0.html"><em>0</em>开发环境</a></details><details class="nav-group" data-g="01" open><summary><span>01</span>CPU<i class="chev"></i></summary><a href="ch1.00.html"><em>1.0</em>CPU微架构基础</a><a href="ch1.00a.html" class="active"><em>1.00a</em>RISC-V指令集基础</a><ul class="ptree"><li class="p2 has" data-sec="编程模型"><div class="prow"><button class="ptog" type="button" aria-label="展开或收起"></button><a href="#编程模型" data-h="编程模型">编程模型</a></div><ul class="ptree3"><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#通用寄存器和pc" data-h="通用寄存器和pc">通用寄存器和PC</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#特权级" data-h="特权级">特权级</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#内存" data-h="内存">内存</a></div></li></ul></li><li class="p2" data-sec="指令格式"><div class="prow"><span class="ptog none"></span><a href="#指令格式" data-h="指令格式">指令格式</a></div></li><li class="p2 has" data-sec="常用指令"><div class="prow"><button class="ptog" type="button" aria-label="展开或收起"></button><a href="#常用指令" data-h="常用指令">常用指令</a></div><ul class="ptree3"><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#整数运算" data-h="整数运算">整数运算</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#load和store" data-h="load和store">load和store</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#控制流" data-h="控制流">控制流</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#系统指令" data-h="系统指令">系统指令</a></div></li></ul></li><li class="p2 has" data-sec="csr"><div class="prow"><button class="ptog" type="button" aria-label="展开或收起"></button><a href="#csr" data-h="csr">CSR</a></div><ul class="ptree3"><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#csr的地址和访问规则" data-h="csr的地址和访问规则">CSR的地址和访问规则</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#常用csr" data-h="常用csr">常用CSR</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#mstatus" data-h="mstatus">mstatus</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#mtvec、mepc、mcause和mtval" data-h="mtvec、mepc、mcause和mtval">mtvec、mepc、mcause和mtval</a></div></li></ul></li><li class="p2" data-sec="trap和返回"><div class="prow"><span class="ptog none"></span><a href="#trap和返回" data-h="trap和返回">trap和返回</a></div></li><li class="p2" data-sec="扩展和命名"><div class="prow"><span class="ptog none"></span><a href="#扩展和命名" data-h="扩展和命名">扩展和命名</a></div></li></ul><a href="ch1.00b.html"><em>1.00b</em>CPU微架构设计流程</a><a href="ch1.01.html"><em>1.01</em>最小可运行CPU</a><a href="ch1.02.html"><em>1.02</em>M模式CSR、异常、中断与性能计数器</a><span class="todo"><em>1.03</em>M 扩展：乘除法</span><a href="ch1.04.html"><em>1.04</em>分支预测</a><span class="todo"><em>1.05</em>S/U 特权级与 PMP</span><span class="todo"><em>1.06</em>Sv32 地址转换</span><span class="todo"><em>1.07</em>L1 Cache 与 AXI</span><span class="todo"><em>1.08</em>总线接口 BIU</span><span class="todo"><em>1.09</em>A 扩展：原子指令</span><span class="todo"><em>1.10</em>顺序双发射</span><span class="todo"><em>1.11</em>性能优化</span></details><details class="nav-group" data-g="02"><summary><span>02</span>SoC 集成与外设<i class="chev"></i></summary><span class="todo"><em>2.01</em>最小 SoC 与仿真平台</span><span class="todo"><em>2.02</em>地址映射与 AXI crossbar</span><span class="todo"><em>2.03</em>APB 总线、SYSCON 与 GPIO</span><span class="todo"><em>2.04</em>UART 串口</span><span class="todo"><em>2.05</em>中断：CLINT 与 PLIC</span><span class="todo"><em>2.06</em>跨时钟域与 DDR3</span><span class="todo"><em>2.07</em>SPI：QSPI Flash 与 SD 卡</span></details><details class="nav-group" data-g="03"><summary><span>03</span>Tiny-GPU<i class="chev"></i></summary><span class="todo"><em>3.01</em>SIMT 核与指令集</span><span class="todo"><em>3.02</em>GPU 访存</span><span class="todo"><em>3.03</em>GPU 接入 SoC</span></details><details class="nav-group" data-g="04"><summary><span>04</span>启动 Linux<i class="chev"></i></summary><span class="todo"><em>4.01</em>BootROM</span><span class="todo"><em>4.02</em>OpenSBI 与设备树</span><span class="todo"><em>4.03</em>内核与根文件系统</span><span class="todo"><em>4.04</em>RTL 仿真启动 Linux</span><span class="todo"><em>4.05</em>GPU 驱动与用户程序</span><span class="todo"><em>4.06</em>SD 卡驱动、关机与重启</span></details><details class="nav-group" data-g="05"><summary><span>05</span>固化启动<i class="chev"></i></summary><span class="todo"><em>5.01</em>JTAG 加载</span><span class="todo"><em>5.02</em>从 QSPI Flash 启动</span></details></nav>
+  <div class="side-foot">
+    <a href="../index.html">↗ 项目首页</a>
+    <a href="https://github.com/mingshun-zhou" target="_blank" rel="noreferrer">↗ GitHub</a>
+    <p>Qiming-SoC · Apache-2.0</p>
+  </div>
+</aside>
+
+<header class="topbar">
+  <div class="crumb"><button class="menu-btn" id="menuBtn" type="button" aria-label="收起目录" title="收起目录"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="8.5,4 4.5,8 8.5,12"/><polyline points="12.5,4 8.5,8 12.5,12"/></svg></button><a href="../index.html">QIMING 教程</a><i>/</i>CPU</div>
+  <div class="top-actions">
+    <a href="https://github.com/mingshun-zhou" target="_blank" rel="noreferrer">反馈与讨论</a>
+    <button type="button" id="themeBtn"><span class="theme-dot"></span>阅读外观</button>
+  </div>
+</header>
+
+<div class="shell">
+  <div class="page">
+    <main>
+      <div class="eyebrow">CHAPTER 01<i>/</i><b>1.00a</b></div>
+      <h1>1.00a RISC-V指令集基础</h1>
+      <div class="meta-row"><div><span>通用方法，本节没有代码标签</span><span><a href="../lab/" target="_blank" rel="noreferrer">打开流水线实验台 ↗</a></span></div></div>
+      <article class="prose">
+<p>1.00以RISC-V的整数指令为例讲了微架构的基本概念，没有展开指令集本身。从1.01起要写译码器、CSR和异常处理，后面还会用到特权级、PMP（physical memory protection，物理内存保护）和地址转换，这些内容都以RISC-V规范为准。RISC-V规范分两卷：非特权规范定义指令集和CSR指令，特权规范定义特权级、CSR和trap。本节把两卷里后面用到的部分放在一起介绍：编程模型、指令格式、常用指令、CSR和trap。本系列用的基础指令集是RV32I，即32位基础整数指令集。</p>
+<h2 id="编程模型"><a class="anchor" href="#编程模型">#</a>编程模型</h2>
+<h3 id="通用寄存器和pc"><a class="anchor" href="#通用寄存器和pc">#</a>通用寄存器和PC</h3>
+<p>RV32I有32个32位通用寄存器，编号x0到x31，另有一个独立的PC（程序计数器）存放当前指令的地址。x0恒为0，写入被忽略，读出的值总是0。运算指令的操作数来自寄存器或指令里的立即数；内存里的数据要先load到寄存器才能参与运算，运算结果也要先写回寄存器，再由store写回内存。只有load和store访问内存的架构叫<strong>load-store架构</strong>，RISC-V属于这一类。</p>
+<p>指令里的寄存器号占5位，可以表示0到31。汇编语言给每个寄存器起了ABI（application binary interface，应用二进制接口）名，例如x1叫ra、x2叫sp、x10到x17叫a0到a7。ABI名是软件调用约定的一部分，硬件只认编号。编译器和反汇编默认写ABI名，RTL和波形里只有编号。本系列正文两种写法都会出现。</p>
+<table>
+<thead>
+<tr class="tcap"><th colspan="3">RV32I的通用寄存器</th></tr>
+<tr>
+<th><strong>编号</strong></th>
+<th><strong>ABI名</strong></th>
+<th><strong>用途</strong></th>
+</tr>
+</thead>
+<tbody><tr>
+<td>x0</td>
+<td>zero</td>
+<td>恒为0</td>
+</tr>
+<tr>
+<td>x1</td>
+<td>ra</td>
+<td>返回地址</td>
+</tr>
+<tr>
+<td>x2</td>
+<td>sp</td>
+<td>栈指针</td>
+</tr>
+<tr>
+<td>x3</td>
+<td>gp</td>
+<td>全局指针</td>
+</tr>
+<tr>
+<td>x4</td>
+<td>tp</td>
+<td>线程指针</td>
+</tr>
+<tr>
+<td>x5~x7</td>
+<td>t0~t2</td>
+<td>临时寄存器</td>
+</tr>
+<tr>
+<td>x8</td>
+<td>s0/fp</td>
+<td>保存寄存器，也作帧指针</td>
+</tr>
+<tr>
+<td>x9</td>
+<td>s1</td>
+<td>保存寄存器</td>
+</tr>
+<tr>
+<td>x10~x17</td>
+<td>a0~a7</td>
+<td>函数参数和返回值</td>
+</tr>
+<tr>
+<td>x18~x27</td>
+<td>s2~s11</td>
+<td>保存寄存器</td>
+</tr>
+<tr>
+<td>x28~x31</td>
+<td>t3~t6</td>
+<td>临时寄存器</td>
+</tr>
+</tbody></table>
+<p>t开头的是临时寄存器，函数调用时可以随意改写，调用者需要保留就先保存；s开头的是保存寄存器，被调用者要用就先保存、返回前恢复。这个约定只约束编译器和函数，硬件不检查。</p>
+<h3 id="特权级"><a class="anchor" href="#特权级">#</a>特权级</h3>
+<p>RISC-V定义了三个特权级：机器模式<strong>M</strong>（machine mode）、监管模式<strong>S</strong>（supervisor mode）和用户模式<strong>U</strong>（user mode）。M最高，S其次，U最低。另有一个面向虚拟化的H模式，本系列不用。特权级决定当前能执行哪些指令、能访问哪些CSR、访存是否经过地址翻译。复位后从M模式开始执行。</p>
+<p>本系列ch1.01实现M和U两级，ch1.05加入S级和PMP，ch1.06加入Sv32地址翻译。PMP把物理地址空间划成16个区域，每个区域可以单独设读、写、执行权限，只有M模式能配置；S和U访问被PMP拒绝的地址时报告访问异常。Sv32是RISC-V的32位地址翻译方案，把虚拟地址按10位、10位、12位分成两段VPN和页内偏移，通过两级页表找到4KiB的物理页，也支持4MiB的大页。</p>
+<h3 id="内存"><a class="anchor" href="#内存">#</a>内存</h3>
+<p>内存按字节编址，RV32的地址是32位。多字节数据按小端存放：32位的0x1234_5678存在地址A，则A存0x78，A+1存0x56，A+2存0x34，A+3存0x12，低字节在低地址。访问宽度由load/store指令决定：字节是<em>lb</em>和<em>sb</em>，半字是<em>lh</em>和<em>sh</em>，字是<em>lw</em>和<em>sw</em>。<em>lb</em>和<em>lh</em>把读出的数符号扩展到32位，<em>lbu</em>和<em>lhu</em>零扩展。</p>
+<p>宽度为N的访问要求地址是N的倍数，即半字2字节对齐、字4字节对齐。不对齐的访问报地址不对齐异常（ch1.01）。32位指令也按4字节对齐存放，PC的最低两位恒为0。</p>
+<p>上面说的是物理地址。打开地址翻译后，取指和load/store发出的是虚拟地址，由MMU（memory management unit，存储管理单元）翻译成物理地址再访问内存（ch1.06）。页表格式和MMU的实现都在ch1.06展开。</p>
+<h2 id="指令格式"><a class="anchor" href="#指令格式">#</a>指令格式</h2>
+<p>RV32I的指令都是32位定长。低7位是操作码opcode，决定指令属于哪一类；其余位段按六种格式之一排列。格式里用到的字段有：rd（目的寄存器）、rs1和rs2（两个源寄存器）、funct3和funct7（在同一个opcode下区分具体操作）、imm（立即数）。</p>
+<figure class="code plain" data-lang="text"><div class="code-bar"><button class="code-toggle" type="button" aria-expanded="true" aria-label="折叠代码" title="折叠代码"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="code-title">六种指令格式</span><span class="code-tools"><span class="code-lang"></span><button class="copy" type="button" aria-label="复制代码" title="复制代码">复制</button></span></div><pre><code>每项是 字段名[位段]，从高位到低位
+R型  funct7[31:25] | rs2[24:20] | rs1[19:15] | funct3[14:12] | rd[11:7] | opcode[6:0]
+I型  imm[11:0][31:20] | rs1[19:15] | funct3[14:12] | rd[11:7] | opcode[6:0]
+S型  imm[11:5][31:25] | rs2[24:20] | rs1[19:15] | funct3[14:12] | imm[4:0][11:7] | opcode[6:0]
+B型  imm[12|10:5][31:25] | rs2[24:20] | rs1[19:15] | funct3[14:12] | imm[4:1|11][11:7] | opcode[6:0]
+U型  imm[31:12][31:12] | rd[11:7] | opcode[6:0]
+J型  imm[20|10:1|11|19:12][31:12] | rd[11:7] | opcode[6:0]</code></pre></figure>
+<p>六种格式里，opcode、rd、rs1、rs2、funct3的位置固定：opcode在[6:0]，rd在[11:7]，funct3在[14:12]，rs1在[19:15]，rs2在[24:20]。寄存器号的位置固定，剩下的位才能放立即数，所以立即数被拆成几段散落在指令字里。B型和J型立即数的最低位不存：分支和跳转的目标一定是2字节对齐的，bit0固定为0，拼接时补上。S型没有rd字段，把[11:7]让给立即数的低5位。U型把20位立即数放在高20位，低12位在运算时补0。</p>
+<p>译码器按格式把位段切出来，再把散落的立即数拼好、符号扩展。1.01的decoder切出opc、f3、f7，拼出5种立即数，就是按这张表来的。下面三条指令给出同一组字段在指令字里的位置：</p>
+<table>
+<thead>
+<tr class="tcap"><th colspan="8">三条指令的字段</th></tr>
+<tr>
+<th><strong>指令</strong></th>
+<th><strong>32位编码</strong></th>
+<th><strong>opcode</strong></th>
+<th><strong>funct3</strong></th>
+<th><strong>rd</strong></th>
+<th><strong>rs1</strong></th>
+<th><strong>rs2</strong></th>
+<th><strong>立即数</strong></th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>lw a0, 8(sp)</code></td>
+<td>0x00812503</td>
+<td>0000011</td>
+<td>010</td>
+<td>x10</td>
+<td>x2</td>
+<td>—</td>
+<td>8</td>
+</tr>
+<tr>
+<td><code>sw a0, 8(sp)</code></td>
+<td>0x00A12423</td>
+<td>0100011</td>
+<td>010</td>
+<td>—</td>
+<td>x2</td>
+<td>x10</td>
+<td>8</td>
+</tr>
+<tr>
+<td><code>addi a0, a0, 1</code></td>
+<td>0x00150513</td>
+<td>0010011</td>
+<td>000</td>
+<td>x10</td>
+<td>x10</td>
+<td>—</td>
+<td>1</td>
+</tr>
+</tbody></table>
+<p><em>lw</em>和<em>sw</em>的字段几乎一样，区别在opcode和立即数的位置；<em>addi</em>的立即数在[31:20]。<em>lw</em>和<em>addi</em>的rd都是x10（a0），rs1分别是x2（sp）和x10（a0）。译码器不看指令的语义，只看opcode、funct3、funct7和立即数，就能确定要做什么。</p>
+<h2 id="常用指令"><a class="anchor" href="#常用指令">#</a>常用指令</h2>
+<h3 id="整数运算"><a class="anchor" href="#整数运算">#</a>整数运算</h3>
+<p>整数运算指令分寄存器-寄存器型和立即数型两组。寄存器-寄存器型是R型，opcode为0110011，用funct3和funct7区分<em>add</em>、<em>sub</em>、<em>sll</em>、<em>slt</em>、<em>sltu</em>、<em>xor</em>、<em>srl</em>、<em>sra</em>、<em>or</em>、<em>and</em>。立即数型是I型，opcode为0010011，对应<em>addi</em>、<em>slti</em>、<em>sltiu</em>、<em>xori</em>、<em>ori</em>、<em>andi</em>、<em>slli</em>、<em>srli</em>、<em>srai</em>。<em>slt</em>和<em>sltu</em>把rs1和rs2分别按有符号数、无符号数比较，小于则写1；<em>sltiu</em>的立即数先符号扩展成32位，再按无符号数比较。移位指令的移位量只有低5位有效。</p>
+<p><em>lui</em>把20位立即数放到高20位、低12位补0，写进rd；<em>auipc</em>把同样放大的立即数加到PC上写进rd。两条指令配合<em>addi</em>可以构造任意32位常数或地址。</p>
+<h3 id="load和store"><a class="anchor" href="#load和store">#</a>load和store</h3>
+<p>load和store用基址加偏移的方式访问内存：地址是rs1的值加上符号扩展的立即数。load是I型，结果写进rd；store是S型，把rs2的值写进内存。宽度和符号扩展方式由funct3区分：</p>
+<table>
+<thead>
+<tr class="tcap"><th colspan="4">load和store指令</th></tr>
+<tr>
+<th><strong>指令</strong></th>
+<th><strong>宽度</strong></th>
+<th><strong>读出的数</strong></th>
+<th><strong>说明</strong></th>
+</tr>
+</thead>
+<tbody><tr>
+<td><em>lb</em></td>
+<td>1字节</td>
+<td>符号扩展到32位</td>
+<td>地址为rs1+imm，结果写rd</td>
+</tr>
+<tr>
+<td><em>lbu</em></td>
+<td>1字节</td>
+<td>零扩展到32位</td>
+<td>同上</td>
+</tr>
+<tr>
+<td><em>lh</em></td>
+<td>2字节</td>
+<td>符号扩展到32位</td>
+<td>同上</td>
+</tr>
+<tr>
+<td><em>lhu</em></td>
+<td>2字节</td>
+<td>零扩展到32位</td>
+<td>同上</td>
+</tr>
+<tr>
+<td><em>lw</em></td>
+<td>4字节</td>
+<td>不扩展</td>
+<td>同上</td>
+</tr>
+<tr>
+<td><em>sb</em></td>
+<td>1字节</td>
+<td>—</td>
+<td>把rs2的低1字节写入内存[rs1+imm]</td>
+</tr>
+<tr>
+<td><em>sh</em></td>
+<td>2字节</td>
+<td>—</td>
+<td>把rs2的低2字节写入内存[rs1+imm]</td>
+</tr>
+<tr>
+<td><em>sw</em></td>
+<td>4字节</td>
+<td>—</td>
+<td>把rs2写入内存[rs1+imm]</td>
+</tr>
+</tbody></table>
+<p>本系列只支持自然对齐的访问，不对齐时在EX报地址不对齐异常（ch1.01）。</p>
+<h3 id="控制流"><a class="anchor" href="#控制流">#</a>控制流</h3>
+<p>条件分支用B型格式，比较rs1和rs2，成立则跳到pc+立即数：<em>beq</em>、<em>bne</em>、<em>blt</em>、<em>bge</em>、<em>bltu</em>、<em>bgeu</em>。不成立时继续执行下一条指令。RISC-V的条件分支只比较两个寄存器，没有x86那样的标志寄存器。</p>
+<p>跳转有两条。<em>jal</em> rd, offset把pc+4写进rd，跳到pc+offset；<em>jalr</em> rd, rs1, imm把pc+4写进rd，跳到(rs1+imm)&amp;~1，最低位清零。rd写x0时丢弃返回地址。<em>jalr</em>用于间接跳转，函数返回、函数指针调用都靠它。汇编器提供伪指令：<em>j</em> offset展开为jal x0, offset，<em>ret</em>展开为jalr x0, 0(ra)，<em>call</em>、<em>la</em>等会展开成一条或两条指令。B型和J型立即数都是2字节对齐的偏移，B型范围±4KiB，J型范围±1MiB。RISC-V没有分支延迟槽，下一条指令取哪里只由分支结果决定。分支预测见ch1.04。</p>
+<h3 id="系统指令"><a class="anchor" href="#系统指令">#</a>系统指令</h3>
+<p>系统指令的opcode是1110011（SYSTEM）。funct3为000时是特权指令，按指令字的[31:7]区分：<em>ecall</em>主动陷入，原因码按当前特权级是8（U）、9（S）或11（M）；<em>ebreak</em>是断点，原因码3；<em>mret</em>和<em>sret</em>从trap返回；<em>wfi</em>等待中断；<em>sfence.vma</em>作废地址翻译缓存。funct3为001到011、101到111时是CSR指令，funct3=100保留。</p>
+<p>CSR指令用来读写CSR，6条指令的语义如下：</p>
+<table>
+<thead>
+<tr class="tcap"><th colspan="3">CSR指令</th></tr>
+<tr>
+<th><strong>指令</strong></th>
+<th><strong>读</strong></th>
+<th><strong>写</strong></th>
+</tr>
+</thead>
+<tbody><tr>
+<td><em>csrrw</em> rd, csr, rs1</td>
+<td>rd ← CSR旧值</td>
+<td>CSR ← rs1</td>
+</tr>
+<tr>
+<td><em>csrrs</em> rd, csr, rs1</td>
+<td>rd ← CSR旧值</td>
+<td>CSR ← CSR | rs1</td>
+</tr>
+<tr>
+<td><em>csrrc</em> rd, csr, rs1</td>
+<td>rd ← CSR旧值</td>
+<td>CSR ← CSR &amp; ~rs1</td>
+</tr>
+<tr>
+<td><em>csrrwi</em> rd, csr, zimm</td>
+<td>rd ← CSR旧值</td>
+<td>CSR ← zimm</td>
+</tr>
+<tr>
+<td><em>csrrsi</em> rd, csr, zimm</td>
+<td>rd ← CSR旧值</td>
+<td>CSR ← CSR | zimm</td>
+</tr>
+<tr>
+<td><em>csrrci</em> rd, csr, zimm</td>
+<td>rd ← CSR旧值</td>
+<td>CSR ← CSR &amp; ~zimm</td>
+</tr>
+</tbody></table>
+<p>立即数形式用5位无符号数zimm，放在rs1字段的位置。<em>csrrw</em>在rd为x0时不读CSR，避免触发读的副作用；<em>csrrs</em>和<em>csrrc</em>在rs1为x0时不写CSR。只读CSR的伪指令<em>csrr</em> rd, csr就是csrrs rd, csr, x0，写CSR的伪指令<em>csrw</em> csr, rs就是csrrw x0, csr, rs。当前特权级不够、向只读CSR写入、访问不存在的CSR，都报非法指令异常。本系列用到的CSR访问都走这几条指令，ch1.01的decoder把它们译成CSR_OP_RW、CSR_OP_RS、CSR_OP_RC三种操作。</p>
+<p><em>fence</em>和<em>fence.i</em>的opcode是0001111（MISC-MEM）。<em>fence</em>约束它前后的访存顺序；<em>fence.i</em>清空流水线里的取指和指令缓存，让后面取到修改过的新指令。本核是单发射、顺序访存，<em>fence</em>按nop处理；<em>fence.i</em>在ch1.01实现。ch1.07起有Zicbom扩展的<em>cbo.clean</em>、<em>cbo.flush</em>、<em>cbo.inval</em>：<em>cbo.clean</em>把脏Cache行写回内存，<em>cbo.flush</em>写回后作废，<em>cbo.inval</em>直接作废。</p>
+<h2 id="csr"><a class="anchor" href="#csr">#</a>CSR</h2>
+<h3 id="csr的地址和访问规则"><a class="anchor" href="#csr的地址和访问规则">#</a>CSR的地址和访问规则</h3>
+<p><strong>CSR</strong>（control and status register，控制和状态寄存器）是一组独立于通用寄存器的寄存器，用来配置特权级、记录异常现场、提供计数器等。RV32有12位CSR地址，最多4096个。地址的[11:10]表示读写权限：00、01、10为可读写，11为只读；[9:8]表示能访问它的最低特权级：00是U，01是S，10是H，11是M。例如<code>mstatus</code>的地址是0x300，[11:10]=00可读写，[9:8]=11只有M模式能访问；<code>cycle</code>的地址是0xC00，[11:10]=11只读，[9:8]=00用户态就能读。</p>
+<p>当前特权级低于CSR要求的最低特权级，或向只读CSR写入，或访问不存在的CSR，都报非法指令异常。本系列只实现各节用到的CSR，未列出的CSR按各节规则读出0、写入忽略或报非法指令。</p>
+<h3 id="常用csr"><a class="anchor" href="#常用csr">#</a>常用CSR</h3>
+<p>本系列用到的CSR按用途列在下面，地址用十六进制表示。S模式的CSR和PMP在ch1.05实现，<code>satp</code>在ch1.06实现。</p>
+<table>
+<thead>
+<tr class="tcap"><th colspan="4">本系列用到的CSR</th></tr>
+<tr>
+<th><strong>类别</strong></th>
+<th><strong>CSR（地址）</strong></th>
+<th><strong>用途</strong></th>
+<th><strong>章节</strong></th>
+</tr>
+</thead>
+<tbody><tr>
+<td>状态</td>
+<td><code>mstatus</code>（0x300）</td>
+<td>全局中断使能、trap前后保存的特权级</td>
+<td>ch1.01</td>
+</tr>
+<tr>
+<td></td>
+<td><code>misa</code>（0x301）</td>
+<td>支持的指令集扩展和特权级</td>
+<td>ch1.01</td>
+</tr>
+<tr>
+<td></td>
+<td><code>medeleg</code>（0x302）、<code>mideleg</code>（0x303）</td>
+<td>把异常、中断委托给S模式</td>
+<td>ch1.05</td>
+</tr>
+<tr>
+<td>中断</td>
+<td><code>mie</code>（0x304）、<code>mip</code>（0x344）</td>
+<td>中断使能、中断挂起</td>
+<td>ch1.02</td>
+</tr>
+<tr>
+<td></td>
+<td><code>mtvec</code>（0x305）</td>
+<td>trap入口地址和模式</td>
+<td>ch1.01</td>
+</tr>
+<tr>
+<td></td>
+<td><code>mcounteren</code>（0x306）</td>
+<td>U模式读计数器的允许位</td>
+<td>ch1.02</td>
+</tr>
+<tr>
+<td></td>
+<td><code>mcountinhibit</code>（0x320）</td>
+<td>计数器停止位</td>
+<td>ch1.02</td>
+</tr>
+<tr>
+<td>trap</td>
+<td><code>mscratch</code>（0x340）</td>
+<td>M模式的暂存寄存器</td>
+<td>ch1.01</td>
+</tr>
+<tr>
+<td></td>
+<td><code>mepc</code>（0x341）</td>
+<td>trap时的PC</td>
+<td>ch1.01</td>
+</tr>
+<tr>
+<td></td>
+<td><code>mcause</code>（0x342）</td>
+<td>trap原因</td>
+<td>ch1.01</td>
+</tr>
+<tr>
+<td></td>
+<td><code>mtval</code>（0x343）</td>
+<td>trap附加信息</td>
+<td>ch1.01</td>
+</tr>
+<tr>
+<td>计数器</td>
+<td><code>mcycle</code>/<code>mcycleh</code>（0xB00/0xB80）</td>
+<td>时钟周期计数，64位</td>
+<td>ch1.02</td>
+</tr>
+<tr>
+<td></td>
+<td><code>minstret</code>/<code>minstreth</code>（0xB02/0xB82）</td>
+<td>已提交指令数，64位</td>
+<td>ch1.02</td>
+</tr>
+<tr>
+<td></td>
+<td><code>mhpmcounter3</code><del><code>mhpmcounter9</code>（0xB03</del>0xB09）</td>
+<td>Top-Down七类槽位计数器</td>
+<td>ch1.02</td>
+</tr>
+<tr>
+<td>S模式</td>
+<td><code>sstatus</code>（0x100）、<code>sie</code>（0x104）、<code>stvec</code>（0x105）</td>
+<td>S模式的状态、中断使能和trap入口</td>
+<td>ch1.05</td>
+</tr>
+<tr>
+<td></td>
+<td><code>sscratch</code>（0x140）、<code>sepc</code>（0x141）、<code>scause</code>（0x142）、<code>stval</code>（0x143）、<code>sip</code>（0x144）</td>
+<td>S模式的trap现场和中断挂起</td>
+<td>ch1.05</td>
+</tr>
+<tr>
+<td></td>
+<td><code>satp</code>（0x180）</td>
+<td>页表基址和地址翻译使能</td>
+<td>ch1.06</td>
+</tr>
+<tr>
+<td>PMP</td>
+<td><code>pmpcfg0</code><del><code>pmpcfg3</code>（0x3A0</del>0x3A3）、<code>pmpaddr0</code><del><code>pmpaddr15</code>（0x3B0</del>0x3BF）</td>
+<td>物理内存保护区域配置</td>
+<td>ch1.05</td>
+</tr>
+<tr>
+<td>只读ID</td>
+<td><code>mvendorid</code>（0xF11）、<code>marchid</code>（0xF12）、<code>mimpid</code>（0xF13）、<code>mhartid</code>（0xF14）</td>
+<td>厂商、架构、实现和核号</td>
+<td>ch1.01</td>
+</tr>
+<tr>
+<td>用户计数器</td>
+<td><code>cycle</code>（0xC00）、<code>time</code>（0xC01）、<code>instret</code>（0xC02）</td>
+<td>用户态只读映射</td>
+<td>ch1.02</td>
+</tr>
+</tbody></table>
+<h3 id="mstatus"><a class="anchor" href="#mstatus">#</a>mstatus</h3>
+<p>mstatus保存全局中断使能、进入trap前的特权级和中断使能等状态。本系列用到的位如下：</p>
+<table>
+<thead>
+<tr class="tcap"><th colspan="3">mstatus的位</th></tr>
+<tr>
+<th><strong>位</strong></th>
+<th><strong>名称</strong></th>
+<th><strong>含义</strong></th>
+</tr>
+</thead>
+<tbody><tr>
+<td>3</td>
+<td>MIE</td>
+<td>M模式全局中断使能</td>
+</tr>
+<tr>
+<td>7</td>
+<td>MPIE</td>
+<td>进入trap时保存的MIE</td>
+</tr>
+<tr>
+<td>12:11</td>
+<td>MPP</td>
+<td>进入trap前的特权级</td>
+</tr>
+<tr>
+<td>1</td>
+<td>SIE</td>
+<td>S模式全局中断使能</td>
+</tr>
+<tr>
+<td>5</td>
+<td>SPIE</td>
+<td>进入S模式trap时保存的SIE</td>
+</tr>
+<tr>
+<td>8</td>
+<td>SPP</td>
+<td>进入S模式trap前的特权级</td>
+</tr>
+<tr>
+<td>17</td>
+<td>MPRV</td>
+<td>load/store按MPP指定的特权级检查权限</td>
+</tr>
+<tr>
+<td>18</td>
+<td>SUM</td>
+<td>允许S模式访问U模式页面</td>
+</tr>
+<tr>
+<td>19</td>
+<td>MXR</td>
+<td>允许从可执行页读数据</td>
+</tr>
+<tr>
+<td>20</td>
+<td>TVM</td>
+<td>禁止S模式访问satp</td>
+</tr>
+<tr>
+<td>21</td>
+<td>TW</td>
+<td>禁止低特权级执行wfi</td>
+</tr>
+<tr>
+<td>22</td>
+<td>TSR</td>
+<td>禁止S模式执行sret</td>
+</tr>
+</tbody></table>
+<h3 id="mtvec、mepc、mcause和mtval"><a class="anchor" href="#mtvec、mepc、mcause和mtval">#</a>mtvec、mepc、mcause和mtval</h3>
+<p>mtvec的[31:2]是trap入口地址BASE，[1:0]是MODE：0为直接模式，所有trap都跳到BASE；1为向量模式，同步异常跳到BASE，中断跳到BASE+4×原因码。ch1.01只实现直接模式，ch1.02加上向量模式。</p>
+<p>mepc保存trap时要返回的PC。同步异常保存出错的那条指令的PC，ecall和ebreak保存指令自身；中断保存被打断、尚未执行的那条指令的PC。mret把mepc写回PC。</p>
+<p>mcause的bit31是中断标志，0表示同步异常，1表示异步中断；[30:0]是原因码。mtval给出附加信息：非法指令异常时是那条指令的32位指令字，地址不对齐、访问错误或页错误时是出错的地址，其他异常写0。</p>
+<table>
+<thead>
+<tr class="tcap"><th colspan="3">mcause的原因码</th></tr>
+<tr>
+<th><strong>类型</strong></th>
+<th><strong>原因码</strong></th>
+<th><strong>含义</strong></th>
+</tr>
+</thead>
+<tbody><tr>
+<td>同步异常</td>
+<td>0</td>
+<td>取指地址不对齐</td>
+</tr>
+<tr>
+<td></td>
+<td>1</td>
+<td>取指访问错误</td>
+</tr>
+<tr>
+<td></td>
+<td>2</td>
+<td>非法指令</td>
+</tr>
+<tr>
+<td></td>
+<td>3</td>
+<td>断点（ebreak）</td>
+</tr>
+<tr>
+<td></td>
+<td>4</td>
+<td>load地址不对齐</td>
+</tr>
+<tr>
+<td></td>
+<td>5</td>
+<td>load访问错误</td>
+</tr>
+<tr>
+<td></td>
+<td>6</td>
+<td>store/AMO地址不对齐</td>
+</tr>
+<tr>
+<td></td>
+<td>7</td>
+<td>store/AMO访问错误</td>
+</tr>
+<tr>
+<td></td>
+<td>8</td>
+<td>U模式ecall</td>
+</tr>
+<tr>
+<td></td>
+<td>9</td>
+<td>S模式ecall</td>
+</tr>
+<tr>
+<td></td>
+<td>11</td>
+<td>M模式ecall</td>
+</tr>
+<tr>
+<td></td>
+<td>12</td>
+<td>取指页错误</td>
+</tr>
+<tr>
+<td></td>
+<td>13</td>
+<td>load页错误</td>
+</tr>
+<tr>
+<td></td>
+<td>15</td>
+<td>store/AMO页错误</td>
+</tr>
+<tr>
+<td>异步中断</td>
+<td>1</td>
+<td>S模式软件中断</td>
+</tr>
+<tr>
+<td></td>
+<td>3</td>
+<td>M模式软件中断</td>
+</tr>
+<tr>
+<td></td>
+<td>5</td>
+<td>S模式定时器中断</td>
+</tr>
+<tr>
+<td></td>
+<td>7</td>
+<td>M模式定时器中断</td>
+</tr>
+<tr>
+<td></td>
+<td>9</td>
+<td>S模式外部中断</td>
+</tr>
+<tr>
+<td></td>
+<td>11</td>
+<td>M模式外部中断</td>
+</tr>
+</tbody></table>
+<h2 id="trap和返回"><a class="anchor" href="#trap和返回">#</a>trap和返回</h2>
+<p><strong>trap</strong>包括同步异常和异步中断。同步异常由当前指令触发，例如非法指令、地址不对齐、ecall；异步中断来自核外的设备，与当前指令无关。发生trap时，硬件按下面的顺序保存现场并跳转：</p>
+<ol>
+<li><code>mepc</code> ← 要返回的PC：同步异常是出错指令的PC，中断是被打断指令的PC；</li>
+<li><code>mcause</code> ← 原因码，bit31按同步异常或中断置0或1；</li>
+<li><code>mtval</code> ← 附加信息；</li>
+<li><code>mstatus.MPIE</code> ← <code>mstatus.MIE</code>，<code>mstatus.MIE</code> ← 0，<code>mstatus.MPP</code> ← 当前特权级；</li>
+<li>特权级 ← M；</li>
+<li>PC ← <code>mtvec</code>，向量模式下中断取BASE+4×原因码。</li>
+</ol>
+<p>执行<em>mret</em>时，硬件做相反的动作：PC ← mepc，<code>mstatus.MIE</code> ← <code>mstatus.MPIE</code>，<code>mstatus.MPIE</code> ← 1，特权级 ← <code>mstatus.MPP</code>，<code>mstatus.MPP</code> ← U（最低支持的特权级）。<em>mret</em>只在M模式合法。</p>
+<p><code>medeleg</code>和<code>mideleg</code>里对应的位为1时，这个异常或中断交给S模式处理：PC跳到<code>stvec</code>，现场存进<code>sepc</code>、<code>scause</code>、<code>stval</code>和<code>sstatus</code>的SPIE、SPP。M模式的异常和中断不委托。ch1.05加入S模式时实现委托。</p>
+<h2 id="扩展和命名"><a class="anchor" href="#扩展和命名">#</a>扩展和命名</h2>
+<p>RISC-V把指令集拆成基础整数指令集和若干扩展。基础整数指令集I是必须的，其余按需组合，名字写在rv32或rv64后面，例如rv32im表示RV32I加M扩展。本系列用RV32，用到的扩展如下：</p>
+<table>
+<thead>
+<tr class="tcap"><th colspan="3">本系列用到的扩展</th></tr>
+<tr>
+<th><strong>扩展</strong></th>
+<th><strong>内容</strong></th>
+<th><strong>加入的章节</strong></th>
+</tr>
+</thead>
+<tbody><tr>
+<td>I</td>
+<td>32位基础整数指令集</td>
+<td>ch1.01</td>
+</tr>
+<tr>
+<td>M</td>
+<td>乘除法8条指令</td>
+<td>ch1.03</td>
+</tr>
+<tr>
+<td>A</td>
+<td>原子指令lr、sc和amo*</td>
+<td>ch1.09</td>
+</tr>
+<tr>
+<td>Zicsr</td>
+<td>CSR读写指令</td>
+<td>ch1.01</td>
+</tr>
+<tr>
+<td>Zifencei</td>
+<td>fence.i</td>
+<td>ch1.01</td>
+</tr>
+<tr>
+<td>Zicntr</td>
+<td>cycle、time、instret计数器</td>
+<td>ch1.02</td>
+</tr>
+<tr>
+<td>Zicbom</td>
+<td>cbo.clean、cbo.flush、cbo.inval</td>
+<td>ch1.07</td>
+</tr>
+</tbody></table>
+<p>C（压缩指令）和F、D（单、双精度浮点）扩展本系列不用，指令始终是32位。特权级和地址翻译不属于指令扩展，在ch1.01、ch1.05、ch1.06实现，见前文「特权级」。</p>
+
+      </article>
+      <nav class="pager"><a class="prev" href="ch1.00.html"><small>← 上一节</small><strong>1.0 CPU微架构基础</strong></a><a class="next" href="ch1.00b.html"><small>下一节 →</small><strong>1.00b CPU微架构设计流程</strong></a></nav>
+    </main>
+    <aside class="toc" aria-label="本页内容">
+      <div class="toc-h">本页内容</div>
+      <ul><li class="d2"><a href="#编程模型">编程模型</a></li><li class="d3"><a href="#通用寄存器和pc">通用寄存器和PC</a></li><li class="d3"><a href="#特权级">特权级</a></li><li class="d3"><a href="#内存">内存</a></li><li class="d2"><a href="#指令格式">指令格式</a></li><li class="d2"><a href="#常用指令">常用指令</a></li><li class="d3"><a href="#整数运算">整数运算</a></li><li class="d3"><a href="#load和store">load和store</a></li><li class="d3"><a href="#控制流">控制流</a></li><li class="d3"><a href="#系统指令">系统指令</a></li><li class="d2"><a href="#csr">CSR</a></li><li class="d3"><a href="#csr的地址和访问规则">CSR的地址和访问规则</a></li><li class="d3"><a href="#常用csr">常用CSR</a></li><li class="d3"><a href="#mstatus">mstatus</a></li><li class="d3"><a href="#mtvec、mepc、mcause和mtval">mtvec、mepc、mcause和mtval</a></li><li class="d2"><a href="#trap和返回">trap和返回</a></li><li class="d2"><a href="#扩展和命名">扩展和命名</a></li></ul>
+      <div class="toc-note">每节对应一个 Git 标签，<br>checkout 后即可复现本页输出。</div>
+    </aside>
+  </div>
+</div>
+
+<footer class="footer"><span>QIMING · 开源 RISC-V SoC 教程</span><span><a href="../index.html">项目首页</a> · Apache-2.0</span></footer>
+
+<script>
+// 实验台：卡片可展开到全屏；正文里的实验链接在当前页弹出全屏实验台，载入对应的实验。
+// Esc 或"收起"回到原来的阅读位置。实验台在 iframe 里按 Esc 时，会通过 postMessage 通知这里。
+(() => {
+  let cur = null;
+  const lock = on => { document.documentElement.classList.toggle('lab-lock', on); };
+  const collapse = () => {
+    if (!cur) return;
+    if (cur.classList.contains('lab-pop')) { ro && ro.unobserve(cur.querySelector('.lab-view')); cur.remove(); }
+    else { cur.classList.remove('lab-full'); cur.querySelector('.lab-exp').textContent = '展开'; fit(cur.querySelector('.lab-view')); }
+    cur = null; lock(false);
+  };
+  const expand = card => {
+    collapse();
+    card.classList.add('lab-full'); card.querySelector('.lab-exp').textContent = '收起';
+    cur = card; lock(true); fit(card.querySelector('.lab-view'));
+  };
+  // 缩放比只看外层尺寸，不依赖 iframe 里的内容。设计宽是 CSS 变量 --lab-w。
+  // 未展开：--lab-s = 卡片宽 / 设计宽；全屏：--lab-fs = min(1, 视口宽 / 设计宽)，窄屏也保持三栏
+  const fit = view => {
+    const card = view.closest('.lab-card');
+    const w = parseFloat(getComputedStyle(card).getPropertyValue('--lab-w')) || 1280;
+    if (!view.clientWidth) return;
+    if (card.classList.contains('lab-full')) card.style.setProperty('--lab-fs', Math.min(1, view.clientWidth / w).toFixed(4));
+    else card.style.setProperty('--lab-s', (view.clientWidth / w).toFixed(4));
+  };
+  const ro = 'ResizeObserver' in window ? new ResizeObserver(es => es.forEach(e => fit(e.target))) : null;
+  document.querySelectorAll('.lab-card .lab-view').forEach(v => { fit(v); ro && ro.observe(v); });
+  document.querySelectorAll('.lab-card .lab-exp').forEach(b => b.addEventListener('click', () => {
+    const card = b.closest('.lab-card');
+    card === cur ? collapse() : expand(card);
+  }));
+  document.querySelectorAll('.prose a[href^="../lab/"]:not(.lab-acts a)').forEach(a => {
+    a.classList.add('lab-link');
+    a.addEventListener('click', e => {
+      if (e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;   // 想开新标签页的照旧
+      e.preventDefault();
+      const href = a.getAttribute('href');
+      const src = href + (href.includes('?') ? '&' : '?') + 'embed=1';
+      const card = document.createElement('div');
+      card.className = 'lab-card lab-pop';
+      card.innerHTML = '<div class="lab-bar"><span class="lab-title"></span><span class="lab-acts">'
+        + '<button class="lab-exp" type="button">收起</button><a target="_blank" rel="noreferrer">新窗口 ↗</a></span></div><div class="lab-view"><iframe></iframe></div>';
+      card.querySelector('.lab-title').textContent = '实验：' + a.textContent.trim();
+      card.querySelector('.lab-acts a').href = href;
+      card.querySelector('.lab-exp').addEventListener('click', collapse);
+      card.querySelector('iframe').src = src;
+      document.body.append(card);
+      ro && ro.observe(card.querySelector('.lab-view'));
+      expand(card);
+    });
+  });
+  addEventListener('keydown', e => { if (e.key === 'Escape') collapse(); });
+  addEventListener('message', e => { if (e.data === 'qm-lab-close') collapse(); });
+})();
+(() => {
+  document.querySelectorAll('figure.code').forEach(fig => {
+    const toggle = fig.querySelector('.code-toggle');
+    if (toggle) toggle.addEventListener('click', () => {
+      const collapsed = fig.classList.toggle('collapsed');
+      toggle.setAttribute('aria-expanded', String(!collapsed));
+      toggle.setAttribute('aria-label', collapsed ? '展开代码' : '折叠代码');
+      toggle.title = collapsed ? '展开代码' : '折叠代码';
+    });
+    const copy = fig.querySelector('.copy');
+    if (copy) copy.addEventListener('click', () => {
+      const text = fig.querySelector('code').innerText.replace(/^\$ /gm, '');
+      let timer = 0;
+      const done = () => {
+        copy.classList.add('copied');
+        copy.textContent = '已复制';
+        copy.setAttribute('aria-label', '已复制');
+        copy.title = '已复制';
+        clearTimeout(timer);
+        timer = setTimeout(() => {
+          copy.classList.remove('copied');
+          copy.textContent = '复制';
+          copy.setAttribute('aria-label', '复制代码');
+          copy.title = '复制代码';
+        }, 1200);
+      };
+      if (navigator.clipboard) navigator.clipboard.writeText(text).then(done, () => {});
+    });
+  });
+})();
+// 滚动高亮：右栏目录和浮动面板里指向同一小节的条目一起亮起
+const links = [...document.querySelectorAll('.toc a')];
+const map = new Map(), all = [];
+const track = a => { const k = decodeURIComponent(a.getAttribute('href').slice(1)); all.push(a); if (!map.has(k)) map.set(k, []); map.get(k).push(a); };
+links.forEach(track);
+let onMark = null;
+const mark = id => { all.forEach(a => a.classList.remove('on')); (map.get(id) || []).forEach(a => a.classList.add('on')); if (onMark) onMark(id); };
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) mark(e.target.id); }), { rootMargin: '-80px 0px -70% 0px' });
+document.querySelectorAll('.prose h2[id], .prose h3[id], .prose h4[id]').forEach(h => io.observe(h));
+document.getElementById('themeBtn').addEventListener('click', () => {
+  const d = document.documentElement, dark = d.dataset.theme !== 'dark';
+  if (dark) d.dataset.theme = 'dark'; else delete d.dataset.theme;
+  try { localStorage.setItem('qm-theme', dark ? 'dark' : 'light'); } catch (e) {}
+});
+// 左栏章节分组：展开/收起状态记在浏览器里；当前章节总是展开
+(() => {
+  let st = {}; try { st = JSON.parse(localStorage.getItem('qm-nav') || '{}'); } catch (e) {}
+  document.querySelectorAll('.nav-group').forEach(d => {
+    const g = d.dataset.g, cur = !!d.querySelector('a.active');
+    if (!cur && g in st) d.open = st[g];
+    d.addEventListener('toggle', () => { st[g] = d.open; try { localStorage.setItem('qm-nav', JSON.stringify(st)); } catch (e) {} });
+  });
+})();
+// 左栏本页标题树：点箭头展开或收起；滚动时高亮当前小节，并自动展开它所在的上层标题
+(() => {
+  const tree = document.querySelector('.ptree'); if (!tree) return;
+  tree.querySelectorAll('.ptog:not(.none)').forEach(b => b.addEventListener('click', e => { e.preventDefault(); b.closest('li').classList.toggle('open'); }));
+  const links = [...tree.querySelectorAll('a[data-h]')];
+  const byId = new Map(links.map(a => [a.dataset.h, a]));
+  const mark = id => {
+    const a = byId.get(id); if (!a) return;
+    links.forEach(x => x.classList.toggle('on', x === a));
+    for (let li = a.closest('li'); li; li = li.parentElement.closest('li')) {
+      if (li.classList.contains('has')) li.classList.add('open');
+    }
+  };
+  const hs = [...document.querySelectorAll('.prose h2[id], .prose h3[id], .prose h4[id]')];
+  const io2 = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) mark(e.target.id); }), { rootMargin: '-80px 0px -70% 0px' });
+  hs.forEach(h => io2.observe(h));
+})();
+// 目录栏开关：宽屏收起/展开整栏并记住状态；窄屏作为抽屉弹出
+(() => {
+  const btn = document.getElementById('menuBtn'), side = document.getElementById('sidebar');
+  const narrow = () => matchMedia('(max-width:900px)').matches;
+  try { if (localStorage.getItem('qm-side') === 'off') document.body.classList.add('side-off'); } catch (e) {}
+  const label = () => {
+    const shown = narrow() ? side.classList.contains('open') : !document.body.classList.contains('side-off');
+    const t = shown ? '收起目录' : '展开目录';
+    btn.title = t; btn.setAttribute('aria-label', t);
+  };
+  btn.addEventListener('click', () => {
+    if (narrow()) {
+      document.body.classList.toggle('drawer-open', side.classList.toggle('open'));
+    } else {
+      const off = document.body.classList.toggle('side-off');
+      try { localStorage.setItem('qm-side', off ? 'off' : 'on'); } catch (e) {}
+    }
+    label();
+  });
+  // 窄屏抽屉打开时：点抽屉外面或按 Esc 收起
+  document.addEventListener('click', e => {
+    if (!narrow() || !side.classList.contains('open')) return;
+    if (side.contains(e.target) || btn.contains(e.target)) return;
+    side.classList.remove('open');
+    document.body.classList.remove('drawer-open');
+    label();
+  });
+  addEventListener('keydown', e => {
+    if (e.key === 'Escape' && narrow() && side.classList.contains('open')) {
+      side.classList.remove('open');
+      document.body.classList.remove('drawer-open');
+      label();
+    }
+  });
+  addEventListener('resize', label);
+  label();
+})();
+// 层次（本页大纲）：按钮放在左上角目录开关旁边，只在左栏收起时出现；点开后占住左侧一栏并一直显示，
+// 展开目录树时收起。列表从右栏 .toc 克隆，接上同一套滚动高亮
+(() => {
+  const src = document.querySelector('.toc ul');
+  const menuBtn = document.getElementById('menuBtn');
+  if (!src || !src.querySelector('a') || !menuBtn) return;
+  const btn = document.createElement('button');
+  btn.type = 'button'; btn.id = 'outlineBtn'; btn.className = 'outline-fab';
+  btn.title = '本页内容'; btn.setAttribute('aria-label', '本页内容'); btn.setAttribute('aria-expanded', 'false'); btn.setAttribute('aria-controls', 'outlinePanel');
+  btn.innerHTML = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><circle cx="3" cy="4" r=".9" fill="currentColor" stroke="none"/><line x1="5.5" y1="4" x2="13.5" y2="4"/><circle cx="5" cy="8" r=".9" fill="currentColor" stroke="none"/><line x1="7.5" y1="8" x2="13.5" y2="8"/><circle cx="7" cy="12" r=".9" fill="currentColor" stroke="none"/><line x1="9.5" y1="12" x2="13.5" y2="12"/></svg>';
+  const panel = document.createElement('nav');
+  panel.id = 'outlinePanel'; panel.className = 'outline-panel'; panel.hidden = true; panel.setAttribute('aria-label', '本页内容');
+  const head = document.createElement('div'); head.className = 'outline-h'; head.textContent = '本页内容';
+  panel.append(head, src.cloneNode(true));
+  menuBtn.after(btn);
+  document.body.append(panel);
+  const links = [...panel.querySelectorAll('a')];
+  links.forEach(track);
+  // 让当前小节的条目留在面板可见范围内（只滚动面板，不动页面）
+  const reveal = () => {
+    const on = panel.querySelector('a.on'); if (!on) return;
+    const top = on.offsetTop, bot = top + on.offsetHeight;
+    if (top < panel.scrollTop + 4) panel.scrollTop = Math.max(0, top - 4);
+    else if (bot > panel.scrollTop + panel.clientHeight - 4) panel.scrollTop = bot - panel.clientHeight + 4;
+  };
+  const set = open => {
+    panel.hidden = !open;
+    document.body.classList.toggle('outline-open', open);
+    btn.classList.toggle('on', open); btn.setAttribute('aria-expanded', String(open));
+    if (!open) return;
+    const cur = document.querySelector('.toc a.on');
+    if (cur) { const h = cur.getAttribute('href'); links.forEach(a => a.classList.toggle('on', a.getAttribute('href') === h)); }
+    else if (!panel.querySelector('a.on')) links[0].classList.add('on'); // 还没滚到任何小节：先亮第一项
+    reveal();
+  };
+  onMark = () => { if (!panel.hidden) reveal(); };
+  // 按钮常显：点一下，左边就是本页大纲。目录树开着时先收起目录树再显示大纲；再点一次收起大纲。
+  btn.addEventListener('click', () => {
+    if (!panel.hidden) { set(false); return; }
+    const side = document.getElementById('sidebar');
+    const drawerOpen = matchMedia('(max-width:900px)').matches && side.classList.contains('open');
+    if (drawerOpen || !document.body.classList.contains('side-off')) menuBtn.click();
+    set(true);
+  });
+  // 展开目录树时收起层次面板；点面板里的条目只跳转，不收起
+  menuBtn.addEventListener('click', () => set(false));
+})();
+// 阅读进度条：页面顶部一条细线，按滚动进度变长
+(() => {
+  const bar = document.createElement('div'); bar.className = 'progress'; bar.setAttribute('aria-hidden', 'true');
+  document.body.append(bar);
+  const upd = () => {
+    const max = document.documentElement.scrollHeight - innerHeight;
+    bar.style.width = (max > 0 ? Math.min(1, Math.max(0, scrollY / max)) : 0) * 100 + '%';
+  };
+  addEventListener('scroll', upd, { passive: true });
+  addEventListener('resize', upd);
+  upd();
+})();
+</script>
+</body>
+</html>
