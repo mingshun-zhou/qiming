@@ -113,7 +113,7 @@
 <li><strong>正在MEM2的指令I2</strong>：当作尚未执行，<code>mepc</code>保存I2的PC，I2本身不提交，等中断处理完执行<em>mret</em>后再从I2重新执行。正因为I2尚未执行，即使它自身带着同步异常，也先响应中断，等返回重新执行时再触发它自己的异常。</li>
 <li><strong>更年轻的指令I3~I7（在MEM1/EX/ID/IF2/IF1）</strong>：下一拍全部作废，<span class="st-if">IF1</span>按<code>trap_vec</code>重定向至中断入口。</li>
 </ul>
-<figure class="fig"><img src="img/ch1.02/irq-timing.jpg" alt="图2：中断响应时的流水线时空图"><figcaption>图2：中断响应时的流水线时空图</figcaption></figure>
+<figure class="fig"><img src="img/ch1.02/irq-timing.svg" alt="图2：中断响应时的流水线时空图"><figcaption>图2：中断响应时的流水线时空图</figcaption></figure>
 <p>在<span class="st-mem">MEM2</span>采纳中断时，需要区分MMIO和TCM两类访存指令：</p>
 <ul>
 <li><strong>MMIO访问不可中断</strong>：如果上图中的I2是load/store(MMIO)，它在t7拍刚进入<span class="st-mem">MEM2</span>就已经向外设发出了请求，即使只是读操作也可能带有副作用（例如清除状态位或弹出串口FIFO），因此不能中途作废。I2照常等待应答并进入<span class="st-wb">WB</span>提交，中断推迟到下一条指令I3进入<span class="st-mem">MEM2</span>时再响应。</li>
