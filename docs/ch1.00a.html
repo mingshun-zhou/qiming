@@ -6,7 +6,7 @@
 <title>1.00a RISC-V指令集基础 · QIMING 教程</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230c0b0a'/%3E%3Ccircle cx='16' cy='12' r='4' fill='%23e07a2b'/%3E%3Cline x1='6' y1='20' x2='26' y2='20' stroke='%23f4f1ea' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
 <script>try{if(localStorage.getItem('qm-theme')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}</script>
-<link rel="stylesheet" href="docs.css?v=99c5d431">
+<link rel="stylesheet" href="docs.css?v=db4638a9">
 </head>
 <body>
 
@@ -42,11 +42,11 @@
       <h1>1.00a RISC-V指令集基础</h1>
       <div class="meta-row"><div><span>通用方法，本节没有代码标签</span><span><a href="../lab/" target="_blank" rel="noreferrer">打开流水线实验台 ↗</a></span></div></div>
       <article class="prose">
-<p>1.00以RISC-V的整数指令为例讲了微架构的基本概念，没有展开指令集本身。从1.01起要写译码器、<span class="term" tabindex="0" role="button" data-t="CSR">CSR</span>和异常处理，后面还会用到<span class="term" tabindex="0" role="button" data-t="特权级">特权级</span>、<span class="term" tabindex="0" role="button" data-t="PMP">PMP</span>（physical memory protection，物理内存保护）和地址转换，这些内容都以RISC-V规范为准。RISC-V规范分两卷：非特权规范定义指令集和<span class="term" tabindex="0" role="button" data-t="CSR指令">CSR指令</span>，特权规范定义<span class="term" tabindex="0" role="button" data-t="特权级">特权级</span>、<span class="term" tabindex="0" role="button" data-t="CSR">CSR</span>和<span class="term" tabindex="0" role="button" data-t="trap">trap</span>。本节把两卷里后面用到的部分放在一起介绍：编程模型、指令格式、常用指令、<span class="term" tabindex="0" role="button" data-t="CSR">CSR</span>和<span class="term" tabindex="0" role="button" data-t="trap">trap</span>。本系列用的基础指令集是<span class="term" tabindex="0" role="button" data-t="RV32I">RV32I</span>，即32位基础整数指令集。</p>
+<p>1.00以RISC-V的整数指令为例讲了微架构的基本概念，没有展开指令集本身。从1.01起要写译码器、<span class="term" tabindex="0" role="button" data-t="CSR">CSR</span>和异常处理，后面还会用到<span class="term" tabindex="0" role="button" data-t="特权级">特权级</span>、<span class="term" tabindex="0" role="button" data-t="PMP">PMP</span>（physical memory protection，物理内存保护）和地址转换，这些内容都以RISC-V规范为准。RISC-V规范分两卷：非特权规范定义指令集和<span class="term" tabindex="0" role="button" data-t="CSR指令">CSR指令</span>，特权规范定义特权级、CSR和<span class="term" tabindex="0" role="button" data-t="trap">trap</span>。本节把两卷里后面用到的部分放在一起介绍：编程模型、指令格式、常用指令、CSR和trap。本系列用的基础指令集是<span class="term" tabindex="0" role="button" data-t="RV32I">RV32I</span>，即32位基础整数指令集。</p>
 <h2 id="编程模型"><a class="anchor" href="#编程模型">#</a>编程模型</h2>
 <h3 id="通用寄存器和pc"><a class="anchor" href="#通用寄存器和pc">#</a>通用寄存器和PC</h3>
-<p><span class="term" tabindex="0" role="button" data-t="RV32I">RV32I</span>有32个32位通用寄存器，编号<span class="term" tabindex="0" role="button" data-t="x0">x0</span>到x31，另有一个独立的PC（程序计数器）存放当前指令的地址。<span class="term" tabindex="0" role="button" data-t="x0">x0</span>恒为0，写入被忽略，读出的值总是0。运算指令的操作数来自寄存器或指令里的<span class="term" tabindex="0" role="button" data-t="立即数">立即数</span>；内存里的数据要先load到寄存器才能参与运算，运算结果也要先写回寄存器，再由store写回内存。只有load和store访问内存的架构叫<strong>load-store架构</strong>，RISC-V属于这一类。</p>
-<p>指令里的寄存器号占5位，可以表示0到31。汇编语言给每个寄存器起了ABI（application binary interface，应用二进制接口）名，例如x1叫ra、x2叫sp、x10到x17叫a0到a7。<span class="term" tabindex="0" role="button" data-t="ABI名">ABI名</span>是软件调用约定的一部分，硬件只认编号。编译器和反汇编默认写<span class="term" tabindex="0" role="button" data-t="ABI名">ABI名</span>，RTL和波形里只有编号。本系列正文两种写法都会出现。</p>
+<p><span class="term" tabindex="0" role="button" data-t="RV32I">RV32I</span>有32个32位通用寄存器，编号<span class="term" tabindex="0" role="button" data-t="x0">x0</span>到x31，另有一个独立的PC（程序计数器）存放当前指令的地址。x0恒为0，写入被忽略，读出的值总是0。运算指令的操作数来自寄存器或指令里的<span class="term" tabindex="0" role="button" data-t="立即数">立即数</span>；内存里的数据要先load到寄存器才能参与运算，运算结果也要先写回寄存器，再由store写回内存。只有load和store访问内存的架构叫<strong>load-store架构</strong>，RISC-V属于这一类。</p>
+<p>指令里的寄存器号占5位，可以表示0到31。汇编语言给每个寄存器起了ABI（application binary interface，应用二进制接口）名，例如x1叫ra、x2叫sp、x10到x17叫a0到a7。<span class="term" tabindex="0" role="button" data-t="ABI名">ABI名</span>是软件调用约定的一部分，硬件只认编号。编译器和反汇编默认写ABI名，RTL和波形里只有编号。本系列正文两种写法都会出现。</p>
 <table>
 <thead>
 <tr class="tcap"><th colspan="3">RV32I的通用寄存器</th></tr>
@@ -114,14 +114,14 @@
 </tbody></table>
 <p>t开头的是临时寄存器，函数调用时可以随意改写，调用者需要保留就先保存；s开头的是保存寄存器，被调用者要用就先保存、返回前恢复。这个约定只约束编译器和函数，硬件不检查。</p>
 <h3 id="特权级"><a class="anchor" href="#特权级">#</a>特权级</h3>
-<p>RISC-V定义了三个<span class="term" tabindex="0" role="button" data-t="特权级">特权级</span>：机器模式<strong>M</strong>（machine mode）、监管模式<strong>S</strong>（supervisor mode）和用户模式<strong>U</strong>（user mode）。M最高，S其次，U最低。另有一个面向虚拟化的H模式，本系列不用。<span class="term" tabindex="0" role="button" data-t="特权级">特权级</span>决定当前能执行哪些指令、能访问哪些<span class="term" tabindex="0" role="button" data-t="CSR">CSR</span>、访存是否经过地址翻译。复位后从M模式开始执行。</p>
-<p>本系列ch1.01实现M和U两级，ch1.05加入S级和<span class="term" tabindex="0" role="button" data-t="PMP">PMP</span>，ch1.06加入<span class="term" tabindex="0" role="button" data-t="Sv32">Sv32</span>地址翻译。<span class="term" tabindex="0" role="button" data-t="PMP">PMP</span>把物理地址空间划成16个区域，每个区域可以单独设读、写、执行权限，只有M模式能配置；S和U访问被<span class="term" tabindex="0" role="button" data-t="PMP">PMP</span>拒绝的地址时报告访问异常。<span class="term" tabindex="0" role="button" data-t="Sv32">Sv32</span>是RISC-V的32位地址翻译方案，把虚拟地址按10位、10位、12位分成两段VPN和页内偏移，通过两级页表找到4KiB的物理页，也支持4MiB的大页。</p>
+<p>RISC-V定义了三个<span class="term" tabindex="0" role="button" data-t="特权级">特权级</span>：机器模式<strong>M</strong>（machine mode）、监管模式<strong>S</strong>（supervisor mode）和用户模式<strong>U</strong>（user mode）。M最高，S其次，U最低。另有一个面向虚拟化的H模式，本系列不用。特权级决定当前能执行哪些指令、能访问哪些<span class="term" tabindex="0" role="button" data-t="CSR">CSR</span>、访存是否经过地址翻译。复位后从M模式开始执行。</p>
+<p>本系列ch1.01实现M和U两级，ch1.05加入S级和<span class="term" tabindex="0" role="button" data-t="PMP">PMP</span>，ch1.06加入<span class="term" tabindex="0" role="button" data-t="Sv32">Sv32</span>地址翻译。PMP把物理地址空间划成16个区域，每个区域可以单独设读、写、执行权限，只有M模式能配置；S和U访问被PMP拒绝的地址时报告访问异常。Sv32是RISC-V的32位地址翻译方案，把虚拟地址按10位、10位、12位分成两段VPN和页内偏移，通过两级页表找到4KiB的物理页，也支持4MiB的大页。</p>
 <h3 id="内存"><a class="anchor" href="#内存">#</a>内存</h3>
 <p>内存按字节编址，RV32的地址是32位。多字节数据按<span class="term" tabindex="0" role="button" data-t="小端">小端</span>存放：32位的0x1234_5678存在地址A，则A存0x78，A+1存0x56，A+2存0x34，A+3存0x12，低字节在低地址。访问宽度由load/store指令决定：字节是<em>lb</em>和<em>sb</em>，半字是<em>lh</em>和<em>sh</em>，字是<em>lw</em>和<em>sw</em>。<em>lb</em>和<em>lh</em>把读出的数符号扩展到32位，<em>lbu</em>和<em>lhu</em>零扩展。</p>
 <p>宽度为N的访问要求地址是N的倍数，即半字2字节对齐、字4字节对齐。不对齐的访问报地址不对齐异常（ch1.01）。32位指令也按4字节对齐存放，PC的最低两位恒为0。</p>
 <p>上面说的是物理地址。打开地址翻译后，取指和load/store发出的是虚拟地址，由MMU（memory management unit，存储管理单元）翻译成物理地址再访问内存（ch1.06）。页表格式和MMU的实现都在ch1.06展开。</p>
 <h2 id="指令格式"><a class="anchor" href="#指令格式">#</a>指令格式</h2>
-<p><span class="term" tabindex="0" role="button" data-t="RV32I">RV32I</span>的指令都是32位定长。低7位是操作码<span class="term" tabindex="0" role="button" data-t="opcode">opcode</span>，决定指令属于哪一类；其余位段按六种格式之一排列。格式里用到的字段有：rd（目的寄存器）、rs1和rs2（两个源寄存器）、<span class="term" tabindex="0" role="button" data-t="funct3">funct3</span>和<span class="term" tabindex="0" role="button" data-t="funct7">funct7</span>（在同一个<span class="term" tabindex="0" role="button" data-t="opcode">opcode</span>下区分具体操作）、imm（<span class="term" tabindex="0" role="button" data-t="立即数">立即数</span>）。</p>
+<p><span class="term" tabindex="0" role="button" data-t="RV32I">RV32I</span>的指令都是32位定长。低7位是操作码<span class="term" tabindex="0" role="button" data-t="opcode">opcode</span>，决定指令属于哪一类；其余位段按六种格式之一排列。格式里用到的字段有：rd（目的寄存器）、rs1和rs2（两个源寄存器）、<span class="term" tabindex="0" role="button" data-t="funct3">funct3</span>和<span class="term" tabindex="0" role="button" data-t="funct7">funct7</span>（在同一个opcode下区分具体操作）、imm（<span class="term" tabindex="0" role="button" data-t="立即数">立即数</span>）。</p>
 <figure class="code plain" data-lang="text"><div class="code-bar"><button class="code-toggle" type="button" aria-expanded="true" aria-label="折叠代码" title="折叠代码"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="code-title">六种指令格式</span><span class="code-tools"><span class="code-lang"></span><button class="copy" type="button" aria-label="复制代码" title="复制代码">复制</button></span></div><pre><code>每项是 字段名[位段]，从高位到低位
 R型  funct7[31:25] | rs2[24:20] | rs1[19:15] | funct3[14:12] | rd[11:7] | opcode[6:0]
 I型  imm[11:0][31:20] | rs1[19:15] | funct3[14:12] | rd[11:7] | opcode[6:0]
@@ -129,8 +129,8 @@ S型  imm[11:5][31:25] | rs2[24:20] | rs1[19:15] | funct3[14:12] | imm[4:0][11:7
 B型  imm[12|10:5][31:25] | rs2[24:20] | rs1[19:15] | funct3[14:12] | imm[4:1|11][11:7] | opcode[6:0]
 U型  imm[31:12][31:12] | rd[11:7] | opcode[6:0]
 J型  imm[20|10:1|11|19:12][31:12] | rd[11:7] | opcode[6:0]</code></pre></figure>
-<p>六种格式里，<span class="term" tabindex="0" role="button" data-t="opcode">opcode</span>、rd、rs1、rs2、<span class="term" tabindex="0" role="button" data-t="funct3">funct3</span>的位置固定：<span class="term" tabindex="0" role="button" data-t="opcode">opcode</span>在[6:0]，rd在[11:7]，<span class="term" tabindex="0" role="button" data-t="funct3">funct3</span>在[14:12]，rs1在[19:15]，rs2在[24:20]。寄存器号的位置固定，剩下的位才能放<span class="term" tabindex="0" role="button" data-t="立即数">立即数</span>，所以<span class="term" tabindex="0" role="button" data-t="立即数">立即数</span>被拆成几段散落在指令字里。B型和J型<span class="term" tabindex="0" role="button" data-t="立即数">立即数</span>的最低位不存：分支和跳转的目标一定是2字节对齐的，bit0固定为0，拼接时补上。S型没有rd字段，把[11:7]让给<span class="term" tabindex="0" role="button" data-t="立即数">立即数</span>的低5位。U型把20位<span class="term" tabindex="0" role="button" data-t="立即数">立即数</span>放在高20位，低12位在运算时补0。</p>
-<p>译码器按格式把位段切出来，再把散落的<span class="term" tabindex="0" role="button" data-t="立即数">立即数</span>拼好、符号扩展。1.01的decoder切出opc、f3、f7，拼出5种<span class="term" tabindex="0" role="button" data-t="立即数">立即数</span>，就是按这张表来的。下面三条指令给出同一组字段在指令字里的位置：</p>
+<p>六种格式里，<span class="term" tabindex="0" role="button" data-t="opcode">opcode</span>、rd、rs1、rs2、<span class="term" tabindex="0" role="button" data-t="funct3">funct3</span>的位置固定：opcode在[6:0]，rd在[11:7]，funct3在[14:12]，rs1在[19:15]，rs2在[24:20]。寄存器号的位置固定，剩下的位才能放<span class="term" tabindex="0" role="button" data-t="立即数">立即数</span>，所以立即数被拆成几段散落在指令字里。B型和J型立即数的最低位不存：分支和跳转的目标一定是2字节对齐的，bit0固定为0，拼接时补上。S型没有rd字段，把[11:7]让给立即数的低5位。U型把20位立即数放在高20位，低12位在运算时补0。</p>
+<p>译码器按格式把位段切出来，再把散落的<span class="term" tabindex="0" role="button" data-t="立即数">立即数</span>拼好、符号扩展。1.01的decoder切出opc、f3、f7，拼出5种立即数，就是按这张表来的。下面三条指令给出同一组字段在指令字里的位置：</p>
 <table>
 <thead>
 <tr class="tcap"><th colspan="8">三条指令的字段</th></tr>
@@ -176,11 +176,11 @@ J型  imm[20|10:1|11|19:12][31:12] | rd[11:7] | opcode[6:0]</code></pre></figure
 <td>1</td>
 </tr>
 </tbody></table>
-<p><em>lw</em>和<em>sw</em>的字段几乎一样，区别在<span class="term" tabindex="0" role="button" data-t="opcode">opcode</span>和<span class="term" tabindex="0" role="button" data-t="立即数">立即数</span>的位置；<em>addi</em>的<span class="term" tabindex="0" role="button" data-t="立即数">立即数</span>在[31:20]。<em>lw</em>和<em>addi</em>的rd都是x10（a0），rs1分别是x2（sp）和x10（a0）。译码器不看指令的语义，只看<span class="term" tabindex="0" role="button" data-t="opcode">opcode</span>、<span class="term" tabindex="0" role="button" data-t="funct3">funct3</span>、<span class="term" tabindex="0" role="button" data-t="funct7">funct7</span>和<span class="term" tabindex="0" role="button" data-t="立即数">立即数</span>，就能确定要做什么。</p>
+<p><em>lw</em>和<em>sw</em>的字段几乎一样，区别在<span class="term" tabindex="0" role="button" data-t="opcode">opcode</span>和<span class="term" tabindex="0" role="button" data-t="立即数">立即数</span>的位置；<em>addi</em>的立即数在[31:20]。<em>lw</em>和<em>addi</em>的rd都是x10（a0），rs1分别是x2（sp）和x10（a0）。译码器不看指令的语义，只看opcode、<span class="term" tabindex="0" role="button" data-t="funct3">funct3</span>、<span class="term" tabindex="0" role="button" data-t="funct7">funct7</span>和立即数，就能确定要做什么。</p>
 <h2 id="常用指令"><a class="anchor" href="#常用指令">#</a>常用指令</h2>
 <h3 id="整数运算"><a class="anchor" href="#整数运算">#</a>整数运算</h3>
-<p>整数运算指令分寄存器-寄存器型和<span class="term" tabindex="0" role="button" data-t="立即数">立即数</span>型两组。寄存器-寄存器型是R型，<span class="term" tabindex="0" role="button" data-t="opcode">opcode</span>为0110011，用<span class="term" tabindex="0" role="button" data-t="funct3">funct3</span>和<span class="term" tabindex="0" role="button" data-t="funct7">funct7</span>区分<em>add</em>、<em>sub</em>、<em>sll</em>、<em>slt</em>、<em>sltu</em>、<em>xor</em>、<em>srl</em>、<em>sra</em>、<em>or</em>、<em>and</em>。<span class="term" tabindex="0" role="button" data-t="立即数">立即数</span>型是I型，<span class="term" tabindex="0" role="button" data-t="opcode">opcode</span>为0010011，对应<em>addi</em>、<em>slti</em>、<em>sltiu</em>、<em>xori</em>、<em>ori</em>、<em>andi</em>、<em>slli</em>、<em>srli</em>、<em>srai</em>。<em>slt</em>和<em>sltu</em>把rs1和rs2分别按有符号数、无符号数比较，小于则写1；<em>sltiu</em>的<span class="term" tabindex="0" role="button" data-t="立即数">立即数</span>先符号扩展成32位，再按无符号数比较。移位指令的移位量只有低5位有效。</p>
-<p><em>lui</em>把20位<span class="term" tabindex="0" role="button" data-t="立即数">立即数</span>放到高20位、低12位补0，写进rd；<em>auipc</em>把同样放大的<span class="term" tabindex="0" role="button" data-t="立即数">立即数</span>加到PC上写进rd。两条指令配合<em>addi</em>可以构造任意32位常数或地址。</p>
+<p>整数运算指令分寄存器-寄存器型和<span class="term" tabindex="0" role="button" data-t="立即数">立即数</span>型两组。寄存器-寄存器型是R型，<span class="term" tabindex="0" role="button" data-t="opcode">opcode</span>为0110011，用<span class="term" tabindex="0" role="button" data-t="funct3">funct3</span>和<span class="term" tabindex="0" role="button" data-t="funct7">funct7</span>区分<em>add</em>、<em>sub</em>、<em>sll</em>、<em>slt</em>、<em>sltu</em>、<em>xor</em>、<em>srl</em>、<em>sra</em>、<em>or</em>、<em>and</em>。立即数型是I型，opcode为0010011，对应<em>addi</em>、<em>slti</em>、<em>sltiu</em>、<em>xori</em>、<em>ori</em>、<em>andi</em>、<em>slli</em>、<em>srli</em>、<em>srai</em>。<em>slt</em>和<em>sltu</em>把rs1和rs2分别按有符号数、无符号数比较，小于则写1；<em>sltiu</em>的立即数先符号扩展成32位，再按无符号数比较。移位指令的移位量只有低5位有效。</p>
+<p><em>lui</em>把20位<span class="term" tabindex="0" role="button" data-t="立即数">立即数</span>放到高20位、低12位补0，写进rd；<em>auipc</em>把同样放大的立即数加到PC上写进rd。两条指令配合<em>addi</em>可以构造任意32位常数或地址。</p>
 <h3 id="load和store"><a class="anchor" href="#load和store">#</a>load和store</h3>
 <p>load和store用基址加偏移的方式访问内存：地址是rs1的值加上符号扩展的<span class="term" tabindex="0" role="button" data-t="立即数">立即数</span>。load是I型，结果写进rd；store是S型，把rs2的值写进内存。宽度和符号扩展方式由<span class="term" tabindex="0" role="button" data-t="funct3">funct3</span>区分：</p>
 <table>
@@ -245,9 +245,9 @@ J型  imm[20|10:1|11|19:12][31:12] | rd[11:7] | opcode[6:0]</code></pre></figure
 <p>本系列只支持自然对齐的访问，不对齐时在EX报地址不对齐异常（ch1.01）。</p>
 <h3 id="控制流"><a class="anchor" href="#控制流">#</a>控制流</h3>
 <p>条件分支用B型格式，比较rs1和rs2，成立则跳到pc+<span class="term" tabindex="0" role="button" data-t="立即数">立即数</span>：<em>beq</em>、<em>bne</em>、<em>blt</em>、<em>bge</em>、<em>bltu</em>、<em>bgeu</em>。不成立时继续执行下一条指令。RISC-V的条件分支只比较两个寄存器，没有x86那样的标志寄存器。</p>
-<p>跳转有两条。<em>jal</em> rd, offset把pc+4写进rd，跳到pc+offset；<em>jalr</em> rd, rs1, imm把pc+4写进rd，跳到(rs1+imm)&amp;~1，最低位清零。rd写<span class="term" tabindex="0" role="button" data-t="x0">x0</span>时丢弃返回地址。<em>jalr</em>用于间接跳转，函数返回、函数指针调用都靠它。汇编器提供伪指令：<em>j</em> offset展开为jal <span class="term" tabindex="0" role="button" data-t="x0">x0</span>, offset，<em>ret</em>展开为jalr <span class="term" tabindex="0" role="button" data-t="x0">x0</span>, 0(ra)，<em>call</em>、<em>la</em>等会展开成一条或两条指令。B型和J型<span class="term" tabindex="0" role="button" data-t="立即数">立即数</span>都是2字节对齐的偏移，B型范围±4KiB，J型范围±1MiB。RISC-V没有分支延迟槽，下一条指令取哪里只由分支结果决定。分支预测见ch1.04。</p>
+<p>跳转有两条。<em>jal</em> rd, offset把pc+4写进rd，跳到pc+offset；<em>jalr</em> rd, rs1, imm把pc+4写进rd，跳到(rs1+imm)&amp;~1，最低位清零。rd写<span class="term" tabindex="0" role="button" data-t="x0">x0</span>时丢弃返回地址。<em>jalr</em>用于间接跳转，函数返回、函数指针调用都靠它。汇编器提供伪指令：<em>j</em> offset展开为jal x0, offset，<em>ret</em>展开为jalr x0, 0(ra)，<em>call</em>、<em>la</em>等会展开成一条或两条指令。B型和J型<span class="term" tabindex="0" role="button" data-t="立即数">立即数</span>都是2字节对齐的偏移，B型范围±4KiB，J型范围±1MiB。RISC-V没有分支延迟槽，下一条指令取哪里只由分支结果决定。分支预测见ch1.04。</p>
 <h3 id="系统指令"><a class="anchor" href="#系统指令">#</a>系统指令</h3>
-<p>系统指令的<span class="term" tabindex="0" role="button" data-t="opcode">opcode</span>是1110011（SYSTEM）。<span class="term" tabindex="0" role="button" data-t="funct3">funct3</span>为000时是特权指令，按指令字的[31:7]区分：<em>ecall</em>主动陷入，原因码按当前<span class="term" tabindex="0" role="button" data-t="特权级">特权级</span>是8（U）、9（S）或11（M）；<em>ebreak</em>是断点，原因码3；<em>mret</em>和<em>sret</em>从<span class="term" tabindex="0" role="button" data-t="trap">trap</span>返回；<em>wfi</em>等待中断；<em>sfence.vma</em>作废地址翻译缓存。<span class="term" tabindex="0" role="button" data-t="funct3">funct3</span>为001到011、101到111时是<span class="term" tabindex="0" role="button" data-t="CSR指令">CSR指令</span>，<span class="term" tabindex="0" role="button" data-t="funct3">funct3</span>=100保留。</p>
+<p>系统指令的<span class="term" tabindex="0" role="button" data-t="opcode">opcode</span>是1110011（SYSTEM）。<span class="term" tabindex="0" role="button" data-t="funct3">funct3</span>为000时是特权指令，按指令字的[31:7]区分：<em>ecall</em>主动陷入，原因码按当前<span class="term" tabindex="0" role="button" data-t="特权级">特权级</span>是8（U）、9（S）或11（M）；<em>ebreak</em>是断点，原因码3；<em>mret</em>和<em>sret</em>从<span class="term" tabindex="0" role="button" data-t="trap">trap</span>返回；<em>wfi</em>等待中断；<em>sfence.vma</em>作废地址翻译缓存。funct3为001到011、101到111时是<span class="term" tabindex="0" role="button" data-t="CSR指令">CSR指令</span>，funct3=100保留。</p>
 <p><span class="term" tabindex="0" role="button" data-t="CSR指令">CSR指令</span>用来读写<span class="term" tabindex="0" role="button" data-t="CSR">CSR</span>，6条指令的语义如下：</p>
 <table>
 <thead>
@@ -266,12 +266,12 @@ J型  imm[20|10:1|11|19:12][31:12] | rd[11:7] | opcode[6:0]</code></pre></figure
 <tr>
 <td><em>csrrs</em> rd, csr, rs1</td>
 <td>rd ← <span class="term" tabindex="0" role="button" data-t="CSR">CSR</span>旧值</td>
-<td><span class="term" tabindex="0" role="button" data-t="CSR">CSR</span> ← <span class="term" tabindex="0" role="button" data-t="CSR">CSR</span> | rs1</td>
+<td><span class="term" tabindex="0" role="button" data-t="CSR">CSR</span> ← CSR | rs1</td>
 </tr>
 <tr>
 <td><em>csrrc</em> rd, csr, rs1</td>
 <td>rd ← <span class="term" tabindex="0" role="button" data-t="CSR">CSR</span>旧值</td>
-<td><span class="term" tabindex="0" role="button" data-t="CSR">CSR</span> ← <span class="term" tabindex="0" role="button" data-t="CSR">CSR</span> &amp; ~rs1</td>
+<td><span class="term" tabindex="0" role="button" data-t="CSR">CSR</span> ← CSR &amp; ~rs1</td>
 </tr>
 <tr>
 <td><em>csrrwi</em> rd, csr, zimm</td>
@@ -281,22 +281,22 @@ J型  imm[20|10:1|11|19:12][31:12] | rd[11:7] | opcode[6:0]</code></pre></figure
 <tr>
 <td><em>csrrsi</em> rd, csr, zimm</td>
 <td>rd ← <span class="term" tabindex="0" role="button" data-t="CSR">CSR</span>旧值</td>
-<td><span class="term" tabindex="0" role="button" data-t="CSR">CSR</span> ← <span class="term" tabindex="0" role="button" data-t="CSR">CSR</span> | zimm</td>
+<td><span class="term" tabindex="0" role="button" data-t="CSR">CSR</span> ← CSR | zimm</td>
 </tr>
 <tr>
 <td><em>csrrci</em> rd, csr, zimm</td>
 <td>rd ← <span class="term" tabindex="0" role="button" data-t="CSR">CSR</span>旧值</td>
-<td><span class="term" tabindex="0" role="button" data-t="CSR">CSR</span> ← <span class="term" tabindex="0" role="button" data-t="CSR">CSR</span> &amp; ~zimm</td>
+<td><span class="term" tabindex="0" role="button" data-t="CSR">CSR</span> ← CSR &amp; ~zimm</td>
 </tr>
 </tbody></table>
-<p><span class="term" tabindex="0" role="button" data-t="立即数">立即数</span>形式用5位无符号数zimm，放在rs1字段的位置。<em>csrrw</em>在rd为<span class="term" tabindex="0" role="button" data-t="x0">x0</span>时不读<span class="term" tabindex="0" role="button" data-t="CSR">CSR</span>，避免触发读的副作用；<em>csrrs</em>和<em>csrrc</em>在rs1为<span class="term" tabindex="0" role="button" data-t="x0">x0</span>时不写<span class="term" tabindex="0" role="button" data-t="CSR">CSR</span>。只读<span class="term" tabindex="0" role="button" data-t="CSR">CSR</span>的伪指令<em>csrr</em> rd, csr就是csrrs rd, csr, <span class="term" tabindex="0" role="button" data-t="x0">x0</span>，写<span class="term" tabindex="0" role="button" data-t="CSR">CSR</span>的伪指令<em>csrw</em> csr, rs就是csrrw <span class="term" tabindex="0" role="button" data-t="x0">x0</span>, csr, rs。当前<span class="term" tabindex="0" role="button" data-t="特权级">特权级</span>不够、向只读<span class="term" tabindex="0" role="button" data-t="CSR">CSR</span>写入、访问不存在的<span class="term" tabindex="0" role="button" data-t="CSR">CSR</span>，都报非法指令异常。本系列用到的<span class="term" tabindex="0" role="button" data-t="CSR">CSR</span>访问都走这几条指令，ch1.01的decoder把它们译成CSR_OP_RW、CSR_OP_RS、CSR_OP_RC三种操作。</p>
+<p><span class="term" tabindex="0" role="button" data-t="立即数">立即数</span>形式用5位无符号数zimm，放在rs1字段的位置。<em>csrrw</em>在rd为<span class="term" tabindex="0" role="button" data-t="x0">x0</span>时不读<span class="term" tabindex="0" role="button" data-t="CSR">CSR</span>，避免触发读的副作用；<em>csrrs</em>和<em>csrrc</em>在rs1为x0时不写CSR。只读CSR的伪指令<em>csrr</em> rd, csr就是csrrs rd, csr, x0，写CSR的伪指令<em>csrw</em> csr, rs就是csrrw x0, csr, rs。当前<span class="term" tabindex="0" role="button" data-t="特权级">特权级</span>不够、向只读CSR写入、访问不存在的CSR，都报非法指令异常。本系列用到的CSR访问都走这几条指令，ch1.01的decoder把它们译成CSR_OP_RW、CSR_OP_RS、CSR_OP_RC三种操作。</p>
 <p><em>fence</em>和<em>fence.i</em>的<span class="term" tabindex="0" role="button" data-t="opcode">opcode</span>是0001111（MISC-MEM）。<em>fence</em>约束它前后的访存顺序；<em>fence.i</em>清空<span class="term" tabindex="0" role="button" data-t="流水线">流水线</span>里的取指和指令缓存，让后面取到修改过的新指令。本核是单<span class="term" tabindex="0" role="button" data-t="发射">发射</span>、顺序访存，<em>fence</em>按nop处理；<em>fence.i</em>在ch1.01实现。ch1.07起有<span class="term" tabindex="0" role="button" data-t="Zicbom">Zicbom</span>扩展的<em>cbo.clean</em>、<em>cbo.flush</em>、<em>cbo.inval</em>：<em>cbo.clean</em>把脏Cache行写回内存，<em>cbo.flush</em>写回后作废，<em>cbo.inval</em>直接作废。</p>
 <h2 id="csr"><a class="anchor" href="#csr">#</a>CSR</h2>
 <h3 id="csr的地址和访问规则"><a class="anchor" href="#csr的地址和访问规则">#</a>CSR的地址和访问规则</h3>
-<p><strong><span class="term" tabindex="0" role="button" data-t="CSR">CSR</span></strong>（control and status register，控制和状态寄存器）是一组独立于通用寄存器的寄存器，用来配置<span class="term" tabindex="0" role="button" data-t="特权级">特权级</span>、记录异常现场、提供计数器等。RV32有12位<span class="term" tabindex="0" role="button" data-t="CSR">CSR</span>地址，最多4096个。地址的[11:10]表示读写权限：00、01、10为可读写，11为只读；[9:8]表示能访问它的最低<span class="term" tabindex="0" role="button" data-t="特权级">特权级</span>：00是U，01是S，10是H，11是M。例如<code><span class="term" tabindex="0" role="button" data-t="mstatus">mstatus</span></code>的地址是0x300，[11:10]=00可读写，[9:8]=11只有M模式能访问；<code>cycle</code>的地址是0xC00，[11:10]=11只读，[9:8]=00用户态就能读。</p>
-<p>当前<span class="term" tabindex="0" role="button" data-t="特权级">特权级</span>低于<span class="term" tabindex="0" role="button" data-t="CSR">CSR</span>要求的最低<span class="term" tabindex="0" role="button" data-t="特权级">特权级</span>，或向只读<span class="term" tabindex="0" role="button" data-t="CSR">CSR</span>写入，或访问不存在的<span class="term" tabindex="0" role="button" data-t="CSR">CSR</span>，都报非法指令异常。本系列只实现各节用到的<span class="term" tabindex="0" role="button" data-t="CSR">CSR</span>，未列出的<span class="term" tabindex="0" role="button" data-t="CSR">CSR</span>按各节规则读出0、写入忽略或报非法指令。</p>
+<p><strong><span class="term" tabindex="0" role="button" data-t="CSR">CSR</span></strong>（control and status register，控制和状态寄存器）是一组独立于通用寄存器的寄存器，用来配置<span class="term" tabindex="0" role="button" data-t="特权级">特权级</span>、记录异常现场、提供计数器等。RV32有12位CSR地址，最多4096个。地址的[11:10]表示读写权限：00、01、10为可读写，11为只读；[9:8]表示能访问它的最低特权级：00是U，01是S，10是H，11是M。例如<code><span class="term" tabindex="0" role="button" data-t="mstatus">mstatus</span></code>的地址是0x300，[11:10]=00可读写，[9:8]=11只有M模式能访问；<code>cycle</code>的地址是0xC00，[11:10]=11只读，[9:8]=00用户态就能读。</p>
+<p>当前<span class="term" tabindex="0" role="button" data-t="特权级">特权级</span>低于<span class="term" tabindex="0" role="button" data-t="CSR">CSR</span>要求的最低特权级，或向只读CSR写入，或访问不存在的CSR，都报非法指令异常。本系列只实现各节用到的CSR，未列出的CSR按各节规则读出0、写入忽略或报非法指令。</p>
 <h3 id="常用csr"><a class="anchor" href="#常用csr">#</a>常用CSR</h3>
-<p>本系列用到的<span class="term" tabindex="0" role="button" data-t="CSR">CSR</span>按用途列在下面，地址用十六进制表示。S模式的<span class="term" tabindex="0" role="button" data-t="CSR">CSR</span>和<span class="term" tabindex="0" role="button" data-t="PMP">PMP</span>在ch1.05实现，<code>satp</code>在ch1.06实现。</p>
+<p>本系列用到的<span class="term" tabindex="0" role="button" data-t="CSR">CSR</span>按用途列在下面，地址用十六进制表示。S模式的CSR和<span class="term" tabindex="0" role="button" data-t="PMP">PMP</span>在ch1.05实现，<code>satp</code>在ch1.06实现。</p>
 <table>
 <thead>
 <tr class="tcap"><th colspan="4">本系列用到的CSR</th></tr>
@@ -501,8 +501,8 @@ J型  imm[20|10:1|11|19:12][31:12] | rd[11:7] | opcode[6:0]</code></pre></figure
 </tr>
 </tbody></table>
 <h3 id="mtvec、mepc、mcause和mtval"><a class="anchor" href="#mtvec、mepc、mcause和mtval">#</a>mtvec、mepc、mcause和mtval</h3>
-<p><span class="term" tabindex="0" role="button" data-t="mtvec">mtvec</span>的[31:2]是<span class="term" tabindex="0" role="button" data-t="trap">trap</span>入口地址BASE，[1:0]是MODE：0为直接模式，所有<span class="term" tabindex="0" role="button" data-t="trap">trap</span>都跳到BASE；1为<span class="term" tabindex="0" role="button" data-t="向量模式">向量模式</span>，<span class="term" tabindex="0" role="button" data-t="同步异常">同步异常</span>跳到BASE，中断跳到BASE+4×原因码。ch1.01只实现直接模式，ch1.02加上<span class="term" tabindex="0" role="button" data-t="向量模式">向量模式</span>。</p>
-<p><span class="term" tabindex="0" role="button" data-t="mepc">mepc</span>保存<span class="term" tabindex="0" role="button" data-t="trap">trap</span>时要返回的PC。<span class="term" tabindex="0" role="button" data-t="同步异常">同步异常</span>保存出错的那条指令的PC，ecall和ebreak保存指令自身；中断保存被打断、尚未执行的那条指令的PC。mret把<span class="term" tabindex="0" role="button" data-t="mepc">mepc</span>写回PC。</p>
+<p><span class="term" tabindex="0" role="button" data-t="mtvec">mtvec</span>的[31:2]是<span class="term" tabindex="0" role="button" data-t="trap">trap</span>入口地址BASE，[1:0]是MODE：0为直接模式，所有trap都跳到BASE；1为<span class="term" tabindex="0" role="button" data-t="向量模式">向量模式</span>，<span class="term" tabindex="0" role="button" data-t="同步异常">同步异常</span>跳到BASE，中断跳到BASE+4×原因码。ch1.01只实现直接模式，ch1.02加上向量模式。</p>
+<p><span class="term" tabindex="0" role="button" data-t="mepc">mepc</span>保存<span class="term" tabindex="0" role="button" data-t="trap">trap</span>时要返回的PC。<span class="term" tabindex="0" role="button" data-t="同步异常">同步异常</span>保存出错的那条指令的PC，ecall和ebreak保存指令自身；中断保存被打断、尚未执行的那条指令的PC。mret把mepc写回PC。</p>
 <p><span class="term" tabindex="0" role="button" data-t="mcause">mcause</span>的bit31是中断标志，0表示<span class="term" tabindex="0" role="button" data-t="同步异常">同步异常</span>，1表示<span class="term" tabindex="0" role="button" data-t="异步中断">异步中断</span>；[30:0]是原因码。<span class="term" tabindex="0" role="button" data-t="mtval">mtval</span>给出附加信息：非法指令异常时是那条指令的32位指令字，地址不对齐、访问错误或页错误时是出错的地址，其他异常写0。</p>
 <table>
 <thead>
@@ -615,16 +615,16 @@ J型  imm[20|10:1|11|19:12][31:12] | rd[11:7] | opcode[6:0]</code></pre></figure
 </tr>
 </tbody></table>
 <h2 id="trap和返回"><a class="anchor" href="#trap和返回">#</a>trap和返回</h2>
-<p><strong><span class="term" tabindex="0" role="button" data-t="trap">trap</span></strong>包括<span class="term" tabindex="0" role="button" data-t="同步异常">同步异常</span>和<span class="term" tabindex="0" role="button" data-t="异步中断">异步中断</span>。<span class="term" tabindex="0" role="button" data-t="同步异常">同步异常</span>由当前指令触发，例如非法指令、地址不对齐、ecall；<span class="term" tabindex="0" role="button" data-t="异步中断">异步中断</span>来自核外的设备，与当前指令无关。发生<span class="term" tabindex="0" role="button" data-t="trap">trap</span>时，硬件按下面的顺序保存现场并跳转：</p>
+<p><strong><span class="term" tabindex="0" role="button" data-t="trap">trap</span></strong>包括<span class="term" tabindex="0" role="button" data-t="同步异常">同步异常</span>和<span class="term" tabindex="0" role="button" data-t="异步中断">异步中断</span>。同步异常由当前指令触发，例如非法指令、地址不对齐、ecall；异步中断来自核外的设备，与当前指令无关。发生trap时，硬件按下面的顺序保存现场并跳转：</p>
 <ol>
 <li><code><span class="term" tabindex="0" role="button" data-t="mepc">mepc</span></code> ← 要返回的PC：<span class="term" tabindex="0" role="button" data-t="同步异常">同步异常</span>是出错指令的PC，中断是被打断指令的PC；</li>
 <li><code><span class="term" tabindex="0" role="button" data-t="mcause">mcause</span></code> ← 原因码，bit31按<span class="term" tabindex="0" role="button" data-t="同步异常">同步异常</span>或中断置0或1；</li>
 <li><code><span class="term" tabindex="0" role="button" data-t="mtval">mtval</span></code> ← 附加信息；</li>
-<li><code><span class="term" tabindex="0" role="button" data-t="mstatus">mstatus</span>.MPIE</code> ← <code><span class="term" tabindex="0" role="button" data-t="mstatus">mstatus</span>.MIE</code>，<code><span class="term" tabindex="0" role="button" data-t="mstatus">mstatus</span>.MIE</code> ← 0，<code><span class="term" tabindex="0" role="button" data-t="mstatus">mstatus</span>.MPP</code> ← 当前<span class="term" tabindex="0" role="button" data-t="特权级">特权级</span>；</li>
+<li><code><span class="term" tabindex="0" role="button" data-t="mstatus">mstatus</span>.MPIE</code> ← <code>mstatus.MIE</code>，<code>mstatus.MIE</code> ← 0，<code>mstatus.MPP</code> ← 当前<span class="term" tabindex="0" role="button" data-t="特权级">特权级</span>；</li>
 <li><span class="term" tabindex="0" role="button" data-t="特权级">特权级</span> ← M；</li>
 <li>PC ← <code><span class="term" tabindex="0" role="button" data-t="mtvec">mtvec</span></code>，<span class="term" tabindex="0" role="button" data-t="向量模式">向量模式</span>下中断取BASE+4×原因码。</li>
 </ol>
-<p>执行<em>mret</em>时，硬件做相反的动作：PC ← <span class="term" tabindex="0" role="button" data-t="mepc">mepc</span>，<code><span class="term" tabindex="0" role="button" data-t="mstatus">mstatus</span>.MIE</code> ← <code><span class="term" tabindex="0" role="button" data-t="mstatus">mstatus</span>.MPIE</code>，<code><span class="term" tabindex="0" role="button" data-t="mstatus">mstatus</span>.MPIE</code> ← 1，<span class="term" tabindex="0" role="button" data-t="特权级">特权级</span> ← <code><span class="term" tabindex="0" role="button" data-t="mstatus">mstatus</span>.MPP</code>，<code><span class="term" tabindex="0" role="button" data-t="mstatus">mstatus</span>.MPP</code> ← U（最低支持的<span class="term" tabindex="0" role="button" data-t="特权级">特权级</span>）。<em>mret</em>只在M模式合法。</p>
+<p>执行<em>mret</em>时，硬件做相反的动作：PC ← <span class="term" tabindex="0" role="button" data-t="mepc">mepc</span>，<code><span class="term" tabindex="0" role="button" data-t="mstatus">mstatus</span>.MIE</code> ← <code>mstatus.MPIE</code>，<code>mstatus.MPIE</code> ← 1，<span class="term" tabindex="0" role="button" data-t="特权级">特权级</span> ← <code>mstatus.MPP</code>，<code>mstatus.MPP</code> ← U（最低支持的特权级）。<em>mret</em>只在M模式合法。</p>
 <p><code>medeleg</code>和<code>mideleg</code>里对应的位为1时，这个异常或中断交给S模式处理：PC跳到<code>stvec</code>，现场存进<code>sepc</code>、<code>scause</code>、<code>stval</code>和<code>sstatus</code>的SPIE、SPP。M模式的异常和中断不委托。ch1.05加入S模式时实现委托。</p>
 <h2 id="扩展和命名"><a class="anchor" href="#扩展和命名">#</a>扩展和命名</h2>
 <p>RISC-V把指令集拆成基础整数指令集和若干扩展。基础整数指令集I是必须的，其余按需组合，名字写在rv32或rv64后面，例如rv32im表示<span class="term" tabindex="0" role="button" data-t="RV32I">RV32I</span>加M扩展。本系列用RV32，用到的扩展如下：</p>
@@ -673,7 +673,7 @@ J型  imm[20|10:1|11|19:12][31:12] | rd[11:7] | opcode[6:0]</code></pre></figure
 <td>ch1.07</td>
 </tr>
 </tbody></table>
-<p>C（压缩指令）和F、D（单、双精度浮点）扩展本系列不用，指令始终是32位。<span class="term" tabindex="0" role="button" data-t="特权级">特权级</span>和地址翻译不属于指令扩展，在ch1.01、ch1.05、ch1.06实现，见前文「<span class="term" tabindex="0" role="button" data-t="特权级">特权级</span>」。</p>
+<p>C（压缩指令）和F、D（单、双精度浮点）扩展本系列不用，指令始终是32位。<span class="term" tabindex="0" role="button" data-t="特权级">特权级</span>和地址翻译不属于指令扩展，在ch1.01、ch1.05、ch1.06实现，见前文「特权级」。</p>
 
       </article>
       <nav class="pager"><a class="prev" href="ch1.00.html"><small>← 上一节</small><strong>1.0 CPU微架构基础</strong></a><a class="next" href="ch1.00b.html"><small>下一节 →</small><strong>1.00b CPU微架构设计流程</strong></a></nav>

@@ -6,7 +6,7 @@
 <title>0 开始之前 · QIMING 教程</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230c0b0a'/%3E%3Ccircle cx='16' cy='12' r='4' fill='%23e07a2b'/%3E%3Cline x1='6' y1='20' x2='26' y2='20' stroke='%23f4f1ea' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
 <script>try{if(localStorage.getItem('qm-theme')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}</script>
-<link rel="stylesheet" href="docs.css?v=99c5d431">
+<link rel="stylesheet" href="docs.css?v=db4638a9">
 </head>
 <body>
 
@@ -86,7 +86,7 @@
 <p>本仓库的仿真、编译和回归在Docker镜像<code>riscv-dev</code>中执行。主机上运行<code>make</code>，Makefile经<code>./dev.sh</code>调用容器内的命令。</p>
 <h3 id="前置条件"><a class="anchor" href="#前置条件">#</a>前置条件</h3>
 <p>主机上需要Docker、Git（含子模块支持）和GNU Make。Windows上使用WSL2，仓库放在WSL的文件系统（如<code>/home/...</code>），不要放在<code>/mnt/c</code>下：<span class="term" tabindex="0" role="button" data-t="Verilator">Verilator</span>编译和仿真在9P挂载上会慢很多。</p>
-<p><span class="term" tabindex="0" role="button" data-t="Vivado">Vivado</span>和开发板不在镜像内，只有时序检查和上板相关的命令需要，见后面「<span class="term" tabindex="0" role="button" data-t="Vivado">Vivado</span>与开发板」。</p>
+<p><span class="term" tabindex="0" role="button" data-t="Vivado">Vivado</span>和开发板不在镜像内，只有时序检查和上板相关的命令需要，见后面「Vivado与开发板」。</p>
 <h3 id="获取代码"><a class="anchor" href="#获取代码">#</a>获取代码</h3>
 <p>克隆仓库并初始化子模块：</p>
 <figure class="code term" data-lang="bash"><div class="code-bar"><button class="code-toggle" type="button" aria-expanded="true" aria-label="折叠代码" title="折叠代码"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="code-tools"><span class="code-lang">终端</span><button class="copy" type="button" aria-label="复制代码" title="复制代码">复制</button></span></div><pre><code><span class="line"><span class="prompt">$ </span><span style="color:var(--shiki-token-function)">git</span><span style="color:var(--shiki-token-string)"> clone</span><span style="color:var(--shiki-token-keyword)"> &#x3C;</span><span style="color:var(--shiki-token-string)">仓库地</span><span style="color:var(--shiki-foreground)">址</span><span style="color:var(--shiki-token-keyword)">></span><span style="color:var(--shiki-token-string)"> qiming-soc2</span></span>
@@ -139,8 +139,8 @@
 <p><code>TRACE_MISMATCH</code>和<code>FAIL</code>都为0即通过。预期失败和本节不适用的用例不计入失败：ch1.01的<code>rv32ui-p-ma_data</code>是预期失败用例（ch1.01、ch1.02的清单为<code>sw/tests/waivers.md</code>，ch1.03起为<code>sw/tests/xfail.md</code>），<code>rv32mi</code>的<code>pmpaddr</code>、<code>zicntr</code>、<code>instret_overflow</code>在该节尚未实现。各节的预期结果见该节正文的「验证结果」表。</p>
 <p><code>make ci</code>依次运行lint、单元测试、平台自检、回归、<span class="term" tabindex="0" role="button" data-t="定向测试">定向测试</span>和裸机程序，并打印汇总。</p>
 <h3 id="vivado-与开发板"><a class="anchor" href="#vivado-与开发板">#</a>Vivado 与开发板</h3>
-<p><span class="term" tabindex="0" role="button" data-t="Vivado">Vivado</span>不在镜像内，时序检查和上板相关的命令需要本机安装<span class="term" tabindex="0" role="button" data-t="Vivado">Vivado</span> 2025.2.1。开发板为正点原子达芬奇Pro（XC7A100T），ch2.06起用到。</p>
-<p>板级综合、实现和下载的脚本在<code>hw/fpga/scripts/</code>下，<span class="term" tabindex="0" role="button" data-t="Vivado">Vivado</span>调用路径、Windows构建目录和开发板串口写在脚本开头的变量里，与本机不同时修改。整台机器同一时刻只允许一个<span class="term" tabindex="0" role="button" data-t="Vivado">Vivado</span>，脚本启动前会检查。</p>
+<p><span class="term" tabindex="0" role="button" data-t="Vivado">Vivado</span>不在镜像内，时序检查和上板相关的命令需要本机安装Vivado 2025.2.1。开发板为正点原子达芬奇Pro（XC7A100T），ch2.06起用到。</p>
+<p>板级综合、实现和下载的脚本在<code>hw/fpga/scripts/</code>下，<span class="term" tabindex="0" role="button" data-t="Vivado">Vivado</span>调用路径、Windows构建目录和开发板串口写在脚本开头的变量里，与本机不同时修改。整台机器同一时刻只允许一个Vivado，脚本启动前会检查。</p>
 <h3 id="参考"><a class="anchor" href="#参考">#</a>参考</h3>
 <ul>
 <li><code>README.md</code>：仓库结构、仿真平台与全部make目标</li>
