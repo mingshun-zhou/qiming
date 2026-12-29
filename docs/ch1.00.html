@@ -6,7 +6,7 @@
 <title>1.0 CPU微架构基础 · QIMING 教程</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230c0b0a'/%3E%3Ccircle cx='16' cy='12' r='4' fill='%23e07a2b'/%3E%3Cline x1='6' y1='20' x2='26' y2='20' stroke='%23f4f1ea' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
 <script>try{if(localStorage.getItem('qm-theme')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}</script>
-<link rel="stylesheet" href="docs.css?v=e402c331">
+<link rel="stylesheet" href="docs.css?v=99c5d431">
 </head>
 <body>
 
@@ -19,7 +19,7 @@
     <span><b>QIMING</b><small>从零手搓 RISC-V SoC</small></span>
   </a>
   <div class="side-ver"><i></i>教程草稿 · 未发布</div>
-  <nav><details class="nav-group" data-g="00"><summary><span>00</span>环境与方法<i class="chev"></i></summary><a href="ch0.html"><em>0</em>开发环境</a></details><details class="nav-group" data-g="01" open><summary><span>01</span>CPU<i class="chev"></i></summary><a href="ch1.00.html" class="active"><em>1.0</em>CPU微架构基础</a><ul class="ptree"><li class="p2" data-sec="流水线实验台"><div class="prow"><span class="ptog none"></span><a href="#流水线实验台" data-h="流水线实验台">流水线实验台</a></div></li><li class="p2 has" data-sec="单周期cpu"><div class="prow"><button class="ptog" type="button" aria-label="展开或收起"></button><a href="#单周期cpu" data-h="单周期cpu">单周期CPU</a></div><ul class="ptree3"><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#指令执行与数据通路" data-h="指令执行与数据通路">指令执行与数据通路</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#单周期cpu的局限" data-h="单周期cpu的局限">单周期CPU的局限</a></div></li></ul></li><li class="p2 has" data-sec="流水线"><div class="prow"><button class="ptog" type="button" aria-label="展开或收起"></button><a href="#流水线" data-h="流水线">流水线</a></div><ul class="ptree3"><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#基本原理" data-h="基本原理">基本原理</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#加速比" data-h="加速比">加速比</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#理想流水线" data-h="理想流水线">理想流水线</a></div></li></ul></li><li class="p2 has" data-sec="流水线冒险"><div class="prow"><button class="ptog" type="button" aria-label="展开或收起"></button><a href="#流水线冒险" data-h="流水线冒险">流水线冒险</a></div><ul class="ptree3"><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#数据冒险" data-h="数据冒险">数据冒险</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#控制冒险" data-h="控制冒险">控制冒险</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#结构冒险" data-h="结构冒险">结构冒险</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#长延迟指令" data-h="长延迟指令">长延迟指令</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#冒险损失与cpi" data-h="冒险损失与cpi">冒险损失与CPI</a></div></li></ul></li><li class="p2 has" data-sec="流水线优化"><div class="prow"><button class="ptog" type="button" aria-label="展开或收起"></button><a href="#流水线优化" data-h="流水线优化">流水线优化：加深</a></div><ul class="ptree3"><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#加深流水线的动机" data-h="加深流水线的动机">加深流水线的动机</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#时钟周期的组成" data-h="时钟周期的组成">时钟周期的组成</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#加深流水线的代价" data-h="加深流水线的代价">加深流水线的代价</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#级数的权衡" data-h="级数的权衡">级数的权衡</a></div></li></ul></li><li class="p2 has" data-sec="流水线优化-1"><div class="prow"><button class="ptog" type="button" aria-label="展开或收起"></button><a href="#流水线优化-1" data-h="流水线优化-1">流水线优化：加宽</a></div><ul class="ptree3"><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#双发射" data-h="双发射">双发射</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#实际ipc的限制" data-h="实际ipc的限制">实际IPC的限制</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#加宽对fmax的影响" data-h="加宽对fmax的影响">加宽对Fmax的影响</a></div></li></ul></li><li class="p2 has" data-sec="流水线优化-2"><div class="prow"><button class="ptog" type="button" aria-label="展开或收起"></button><a href="#流水线优化-2" data-h="流水线优化-2">流水线优化：乱序执行</a></div><ul class="ptree3"><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#顺序流水线的局限" data-h="顺序流水线的局限">顺序流水线的局限</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#乱序执行的原理" data-h="乱序执行的原理">乱序执行的原理</a></div></li></ul></li><li class="p2 has" data-sec="top-down瓶颈分析"><div class="prow"><button class="ptog" type="button" aria-label="展开或收起"></button><a href="#top-down瓶颈分析" data-h="top-down瓶颈分析">Top-Down瓶颈分析</a></div><ul class="ptree3"><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#top-down是什么" data-h="top-down是什么">Top-Down是什么</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#一级与二级分类" data-h="一级与二级分类">一级与二级分类</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#槽位统计的硬件基础" data-h="槽位统计的硬件基础">槽位统计的硬件基础</a></div></li></ul></li></ul><a href="ch1.00a.html"><em>1.00a</em>RISC-V指令集基础</a><a href="ch1.00b.html"><em>1.00b</em>CPU微架构设计流程</a><a href="ch1.01.html"><em>1.01</em>最小可运行CPU</a><a href="ch1.02.html"><em>1.02</em>M模式CSR、异常、中断与性能计数器</a><span class="todo"><em>1.03</em>M 扩展：乘除法</span><a href="ch1.04.html"><em>1.04</em>分支预测</a><span class="todo"><em>1.05</em>S/U 特权级与 PMP</span><span class="todo"><em>1.06</em>Sv32 地址转换</span><span class="todo"><em>1.07</em>L1 Cache 与 AXI</span><span class="todo"><em>1.08</em>总线接口 BIU</span><span class="todo"><em>1.09</em>A 扩展：原子指令</span><span class="todo"><em>1.10</em>顺序双发射</span><span class="todo"><em>1.11</em>性能优化</span></details><details class="nav-group" data-g="02"><summary><span>02</span>SoC 集成与外设<i class="chev"></i></summary><span class="todo"><em>2.01</em>最小 SoC 与仿真平台</span><span class="todo"><em>2.02</em>地址映射与 AXI crossbar</span><span class="todo"><em>2.03</em>APB 总线、SYSCON 与 GPIO</span><span class="todo"><em>2.04</em>UART 串口</span><span class="todo"><em>2.05</em>中断：CLINT 与 PLIC</span><span class="todo"><em>2.06</em>跨时钟域与 DDR3</span><span class="todo"><em>2.07</em>SPI：QSPI Flash 与 SD 卡</span></details><details class="nav-group" data-g="03"><summary><span>03</span>Tiny-GPU<i class="chev"></i></summary><span class="todo"><em>3.01</em>SIMT 核与指令集</span><span class="todo"><em>3.02</em>GPU 访存</span><span class="todo"><em>3.03</em>GPU 接入 SoC</span></details><details class="nav-group" data-g="04"><summary><span>04</span>启动 Linux<i class="chev"></i></summary><span class="todo"><em>4.01</em>BootROM</span><span class="todo"><em>4.02</em>OpenSBI 与设备树</span><span class="todo"><em>4.03</em>内核与根文件系统</span><span class="todo"><em>4.04</em>RTL 仿真启动 Linux</span><span class="todo"><em>4.05</em>GPU 驱动与用户程序</span><span class="todo"><em>4.06</em>SD 卡驱动、关机与重启</span></details><details class="nav-group" data-g="05"><summary><span>05</span>固化启动<i class="chev"></i></summary><span class="todo"><em>5.01</em>JTAG 加载</span><span class="todo"><em>5.02</em>从 QSPI Flash 启动</span></details></nav>
+  <nav><details class="nav-group" data-g="00"><summary><span>00</span>环境与方法<i class="chev"></i></summary><a href="ch0.html"><em>0</em>开发环境</a></details><details class="nav-group" data-g="01" open><summary><span>01</span>CPU<i class="chev"></i></summary><a href="ch1.00.html" class="active"><em>1.0</em>CPU微架构基础</a><ul class="ptree"><li class="p2" data-sec="流水线实验台"><div class="prow"><span class="ptog none"></span><a href="#流水线实验台" data-h="流水线实验台">流水线实验台</a></div></li><li class="p2 has" data-sec="单周期cpu"><div class="prow"><button class="ptog" type="button" aria-label="展开或收起"></button><a href="#单周期cpu" data-h="单周期cpu">单周期CPU</a></div><ul class="ptree3"><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#指令执行与数据通路" data-h="指令执行与数据通路">指令执行与数据通路</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#单周期cpu的局限" data-h="单周期cpu的局限">单周期CPU的局限</a></div></li></ul></li><li class="p2 has" data-sec="流水线"><div class="prow"><button class="ptog" type="button" aria-label="展开或收起"></button><a href="#流水线" data-h="流水线">流水线</a></div><ul class="ptree3"><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#基本原理" data-h="基本原理">基本原理</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#加速比" data-h="加速比">加速比</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#理想流水线" data-h="理想流水线">理想流水线</a></div></li></ul></li><li class="p2 has" data-sec="流水线冒险"><div class="prow"><button class="ptog" type="button" aria-label="展开或收起"></button><a href="#流水线冒险" data-h="流水线冒险">流水线冒险</a></div><ul class="ptree3"><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#数据冒险" data-h="数据冒险">数据冒险</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#控制冒险" data-h="控制冒险">控制冒险</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#结构冒险" data-h="结构冒险">结构冒险</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#长延迟指令" data-h="长延迟指令">长延迟指令</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#冒险损失与cpi" data-h="冒险损失与cpi">冒险损失与CPI</a></div></li></ul></li><li class="p2 has" data-sec="流水线优化"><div class="prow"><button class="ptog" type="button" aria-label="展开或收起"></button><a href="#流水线优化" data-h="流水线优化">流水线优化：加深</a></div><ul class="ptree3"><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#加深流水线的动机" data-h="加深流水线的动机">加深流水线的动机</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#时钟周期的组成" data-h="时钟周期的组成">时钟周期的组成</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#加深流水线的代价" data-h="加深流水线的代价">加深流水线的代价</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#级数的权衡" data-h="级数的权衡">级数的权衡</a></div></li></ul></li><li class="p2 has" data-sec="流水线优化-1"><div class="prow"><button class="ptog" type="button" aria-label="展开或收起"></button><a href="#流水线优化-1" data-h="流水线优化-1">流水线优化：加宽</a></div><ul class="ptree3"><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#双发射" data-h="双发射">双发射</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#实际ipc的限制" data-h="实际ipc的限制">实际IPC的限制</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#加宽对fmax的影响" data-h="加宽对fmax的影响">加宽对Fmax的影响</a></div></li></ul></li><li class="p2 has" data-sec="流水线优化-2"><div class="prow"><button class="ptog" type="button" aria-label="展开或收起"></button><a href="#流水线优化-2" data-h="流水线优化-2">流水线优化：乱序执行</a></div><ul class="ptree3"><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#顺序流水线的局限" data-h="顺序流水线的局限">顺序流水线的局限</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#乱序执行的原理" data-h="乱序执行的原理">乱序执行的原理</a></div></li></ul></li><li class="p2 has" data-sec="top-down瓶颈分析"><div class="prow"><button class="ptog" type="button" aria-label="展开或收起"></button><a href="#top-down瓶颈分析" data-h="top-down瓶颈分析">Top-Down瓶颈分析</a></div><ul class="ptree3"><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#top-down是什么" data-h="top-down是什么">Top-Down是什么</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#一级与二级分类" data-h="一级与二级分类">一级与二级分类</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#槽位统计的硬件基础" data-h="槽位统计的硬件基础">槽位统计的硬件基础</a></div></li></ul></li></ul><a href="ch1.00a.html"><em>1.00a</em>RISC-V指令集基础</a><a href="ch1.00b.html"><em>1.00b</em>CPU微架构设计流程</a><a href="ch1.01.html"><em>1.01</em>最小可运行CPU</a><a href="ch1.02.html"><em>1.02</em>M模式CSR、中断与性能计数器</a><span class="todo"><em>1.03</em>M 扩展：乘除法</span><a href="ch1.04.html"><em>1.04</em>分支预测</a><span class="todo"><em>1.05</em>S/U 特权级与 PMP</span><span class="todo"><em>1.06</em>Sv32 地址转换</span><span class="todo"><em>1.07</em>L1 Cache 与 AXI</span><span class="todo"><em>1.08</em>总线接口 BIU</span><span class="todo"><em>1.09</em>A 扩展：原子指令</span><span class="todo"><em>1.10</em>顺序双发射</span><span class="todo"><em>1.11</em>性能优化</span></details><details class="nav-group" data-g="02"><summary><span>02</span>SoC 集成与外设<i class="chev"></i></summary><span class="todo"><em>2.01</em>最小 SoC 与仿真平台</span><span class="todo"><em>2.02</em>地址映射与 AXI crossbar</span><span class="todo"><em>2.03</em>APB 总线、SYSCON 与 GPIO</span><span class="todo"><em>2.04</em>UART 串口</span><span class="todo"><em>2.05</em>中断：CLINT 与 PLIC</span><span class="todo"><em>2.06</em>跨时钟域与 DDR3</span><span class="todo"><em>2.07</em>SPI：QSPI Flash 与 SD 卡</span></details><details class="nav-group" data-g="03"><summary><span>03</span>Tiny-GPU<i class="chev"></i></summary><span class="todo"><em>3.01</em>SIMT 核与指令集</span><span class="todo"><em>3.02</em>GPU 访存</span><span class="todo"><em>3.03</em>GPU 接入 SoC</span></details><details class="nav-group" data-g="04"><summary><span>04</span>启动 Linux<i class="chev"></i></summary><span class="todo"><em>4.01</em>BootROM</span><span class="todo"><em>4.02</em>OpenSBI 与设备树</span><span class="todo"><em>4.03</em>内核与根文件系统</span><span class="todo"><em>4.04</em>RTL 仿真启动 Linux</span><span class="todo"><em>4.05</em>GPU 驱动与用户程序</span><span class="todo"><em>4.06</em>SD 卡驱动、关机与重启</span></details><details class="nav-group" data-g="05"><summary><span>05</span>固化启动<i class="chev"></i></summary><span class="todo"><em>5.01</em>JTAG 加载</span><span class="todo"><em>5.02</em>从 QSPI Flash 启动</span></details></nav>
   <div class="side-foot">
     <a href="../index.html">↗ 项目首页</a>
     <a href="https://github.com/mingshun-zhou" target="_blank" rel="noreferrer">↗ GitHub</a>
@@ -42,9 +42,9 @@
       <h1>1.0 CPU微架构基础</h1>
       <div class="meta-row"><div><span>通用方法，本节没有代码标签</span><span><a href="../lab/" target="_blank" rel="noreferrer">打开流水线实验台 ↗</a></span></div></div>
       <article class="prose">
-<p>本节介绍CPU微架构中的基本概念，内容从单周期CPU开始，依次讨论经典五级流水线、流水线冒险及其处理方法，再介绍加深、加宽、乱序执行等设计方法，最后说明Top-Down流水线性能分析方法。本节主要讨论基本原理，不涉及具体实现细节。</p>
+<p>本节介绍CPU微架构中的基本概念，内容从单周期CPU开始，依次讨论经典五级<span class="term" tabindex="0" role="button" data-en="pipeline" data-def="把一条指令的执行拆成多个阶段，多条指令重叠在不同阶段同时执行。单发射流水线每拍最多完成一条指令。">流水线</span>、流水线冒险及其处理方法，再介绍加深、加宽、乱序执行等设计方法，最后说明<span class="term" tabindex="0" role="button" data-en="Top-Down analysis" data-def="一种性能分析方法：按发射槽位把每一拍归类成retiring、bad_speculation、frontend_bound和backend_bound等类别，再逐层细分停顿原因，最后画出CPI栈图。">Top-Down</span>流水线性能分析方法。本节主要讨论基本原理，不涉及具体实现细节。</p>
 <h2 id="流水线实验台"><a class="anchor" href="#流水线实验台">#</a>流水线实验台</h2>
-<p>流水线实验台是一个五级顺序流水线可视化模型，文中大部分时空图都出自它。可以选择程序、调整微架构配置，逐拍观察每条指令在流水线里的位置和Top-Down统计等。点右上角的&quot;展开&quot;可以全屏使用，按Esc收起。正文里每个实验都附有链接，点开会在当前页面弹出实验台，载入同一段程序和同一组配置。</p>
+<p><span class="term" tabindex="0" role="button" data-en="pipeline lab" data-def="网站上的五级流水线可视化模型，可以选程序、调微架构配置，逐拍观察每条指令在流水线里的位置和Top-Down统计。正文的时空图大多出自它。">流水线实验台</span>是一个五级顺序流水线可视化模型，文中大部分时空图都出自它。可以选择程序、调整微架构配置，逐拍观察每条指令在流水线里的位置和Top-Down统计等。点右上角的&quot;展开&quot;可以全屏使用，按Esc收起。正文里每个实验都附有链接，点开会在当前页面弹出实验台，载入同一段程序和同一组配置。</p>
 <div class="lab-card"><div class="lab-bar"><span class="lab-title">流水线与 Top-Down 分析实验台</span><span class="lab-acts"><button class="lab-exp" type="button">展开</button><a href="../lab/?case=raw" target="_blank" rel="noreferrer">新窗口 ↗</a></span></div><div class="lab-view"><iframe src="../lab/?embed=1&case=raw" loading="lazy" title="流水线与 Top-Down 分析实验台"></iframe></div></div>
 <hr>
 <h2 id="单周期cpu"><a class="anchor" href="#单周期cpu">#</a>单周期CPU</h2>
@@ -58,22 +58,22 @@
 <li><strong>写回</strong>（<span class="st-wb">WB</span>，write back）：把ALU的结果或者load读到的数据，写进寄存器堆的目的寄存器rd。</li>
 </ol>
 <p>并不是每条指令都要做完这五步。例如<em>add</em>不访问数据存储器，<em>store</em>不写回寄存器堆。但<em>load</em>指令五步全都要做，它占用的时间最长。</p>
-<p>把完成这五步所需的部件，例如PC、指令存储器、译码器、寄存器堆、ALU、数据存储器，按数据流动的方向连起来，就得到了CPU的<strong>数据通路</strong>（datapath）。下图是一个简化的数据通路，红线是<em>load</em>指令经过的路径：</p>
+<p>把完成这五步所需的部件，例如PC、指令存储器、译码器、寄存器堆、ALU、数据存储器，按数据流动的方向连起来，就得到了CPU的<strong><span class="term" tabindex="0" role="button" data-en="datapath" data-def="完成一条指令各步所需的部件按数据流动方向连起来，包括PC、指令存储器、译码器、寄存器堆、ALU、数据存储器等。">数据通路</span></strong>（datapath）。下图是一个简化的数据通路，红线是<em>load</em>指令经过的路径：</p>
 <figure class="fig"><img src="img/ch1.00/datapath-single.svg" alt="图1：单周期CPU的数据通路"><figcaption>图1：单周期CPU的数据通路</figcaption></figure>
-<p>如果一条指令在一个时钟周期内走完图中的全部路径，时钟上升沿到来时，PC、寄存器堆和数据存储器同时更新成这条指令执行完以后的状态，这样的CPU就叫<strong>单周期CPU</strong>（single-cycle CPU）。本文把一个时钟周期简称为一拍。单周期CPU每拍完成一条指令，所以每条指令平均花的拍数为1，也就是<strong>CPI</strong>=1。</p>
+<p>如果一条指令在一个时钟周期内走完图中的全部路径，时钟上升沿到来时，PC、寄存器堆和数据存储器同时更新成这条指令执行完以后的状态，这样的CPU就叫<strong>单周期CPU</strong>（single-cycle CPU）。本文把一个时钟周期简称为一拍。单周期CPU每拍完成一条指令，所以每条指令平均花的拍数为1，也就是<strong><span class="term" tabindex="0" role="button" data-en="cycles per instruction" data-def="每条指令平均花的拍数。CPI=1表示每拍完成一条指令，越小性能越好。">CPI</span></strong>=1。</p>
 <h3 id="单周期cpu的局限"><a class="anchor" href="#单周期cpu的局限">#</a>单周期CPU的局限</h3>
 <p>单周期CPU每拍完成一条指令，CPI=1，但它仍然存在明显的缺陷：</p>
 <p>首先，时钟周期必须足够长，以保证最慢的指令能在一拍内走完全部路径。以<em>load</em>指令为例，它经过的路径是：</p>
 <figure class="code plain" data-lang="text"><div class="code-bar"><button class="code-toggle" type="button" aria-expanded="true" aria-label="折叠代码" title="折叠代码"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="code-tools"><span class="code-lang"></span><button class="copy" type="button" aria-label="复制代码" title="复制代码">复制</button></span></div><pre><code>PC → 指令存储器 → 寄存器堆 → ALU → 数据存储器 → 写回选择 → 寄存器堆写口</code></pre></figure>
 <p>这条路径从PC开始，到寄存器堆的写口结束，是图1中最长的一条路径。信号走完它需要一定的时间。如果时钟周期比这段时间短，寄存器堆就可能在数据还没有稳定时提前锁存，得到错误的值。</p>
-<p>电路里最长的那条<strong>reg2reg</strong>路径，叫<strong>关键路径</strong>（critical path）。时钟周期不能比关键路径的延迟更短。由于<em>load</em>的路径最长，单周期CPU的时钟周期必须迁就<em>load</em>，即<strong>最高频率受限于关键路径</strong>。</p>
+<p>电路里最长的那条<strong>reg2reg</strong>路径，叫<strong><span class="term" tabindex="0" role="button" data-en="critical path" data-def="电路里最长的reg2reg路径。时钟周期不能短于关键路径的延迟，所以最高频率由它决定。">关键路径</span></strong>（critical path）。时钟周期不能比关键路径的延迟更短。由于<em>load</em>的路径最长，单周期CPU的时钟周期必须迁就<em>load</em>，即<strong>最高频率受限于关键路径</strong>。</p>
 <p>其次，单周期CPU一拍只处理一条指令。指令必须依次经过取指、译码、执行、访存和写回，后一阶段要等前一阶段的结果，不能让不同指令同时占用不同阶段。例如，当前指令处于访存阶段，正在使用读取数据存储器时，取指部件，译码器，运算器等都处于空闲状态，即使这些部件当前没有被这条指令使用，也不能用于处理其他指令。因此<strong>器件的利用率不高</strong>。</p>
 <p>此外，不同指令实际需要的路径也不同。<em>add</em>不访问数据存储器，<em>store</em>不写回寄存器堆，但它们仍然要占用和<em>load</em>一样长的时钟周期。短指令完成所需的工作以后，剩余时间不能用来提前处理下一条指令，因此<strong>周期内的时间利用率也不高</strong>。</p>
 <p>从性能指标看，CPU的吞吐率可以写成：</p>
 <figure class="code plain" data-lang="text"><div class="code-bar"><button class="code-toggle" type="button" aria-expanded="true" aria-label="折叠代码" title="折叠代码"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="code-tools"><span class="code-lang"></span><button class="copy" type="button" aria-label="复制代码" title="复制代码">复制</button></span></div><pre><code>IPS = IPC × Fmax</code></pre></figure>
 <ul>
-<li><strong>IPC</strong>（instructions per cycle）：平均每拍完成的指令数，等于CPI的倒数；</li>
-<li><strong>Fmax</strong>：时钟能达到的最高频率；</li>
+<li><strong><span class="term" tabindex="0" role="button" data-en="instructions per cycle" data-def="平均每拍完成的指令数，等于CPI的倒数。吞吐率IPS=IPC×Fmax。">IPC</span></strong>（instructions per cycle）：平均每拍完成的指令数，等于CPI的倒数；</li>
+<li><strong><span class="term" tabindex="0" role="button" data-en="maximum frequency" data-def="最高工作频率，由关键路径的延迟决定。100MHz时钟周期10ns，时序余量越大，能达到的Fmax越高。">Fmax</span></strong>：时钟能达到的最高频率；</li>
 <li><strong>IPS</strong>（instructions per second）：每秒完成的指令数，也就是吞吐率。</li>
 </ul>
 <p>单周期CPU的IPC固定为1，所以只能靠提高Fmax来提高吞吐率，但Fmax受到最长关键路径限制。而关键路径虽然可以通过优化组合逻辑缩短一些，比如换更快的加法器、减少选择器的级数，但缩短的幅度始终有限</p>
@@ -84,9 +84,9 @@
 <p>以经典的五级流水线为例：</p>
 <figure class="fig"><img src="img/ch1.00/pipe-normal.svg" alt="图2：五级流水线执行五条指令的时空图"><figcaption>图2：五级流水线执行五条指令的时空图</figcaption></figure>
 <p>C5这一拍，五条指令分别处在五个不同的流水级。同一拍内，不同指令占用不同的流水级，各级的硬件同时在工作。这种横轴为时间、纵轴为指令的图叫流水线<strong>时空图</strong>，这是分析流水线的经典工具。</p>
-<p>为了让各级互不干扰地并行工作，要在相邻两级之间插入寄存器，寄存上一级的结果，供下一级在下一拍使用。这组寄存器叫<strong>级间寄存器</strong>（pipeline register），用它两侧的级命名，如<strong>[IF/ID]</strong>、<strong>[ID/EX]</strong>。下图里橙色的竖条就是这些级间寄存器。</p>
+<p>为了让各级互不干扰地并行工作，要在相邻两级之间插入寄存器，寄存上一级的结果，供下一级在下一拍使用。这组寄存器叫<strong><span class="term" tabindex="0" role="button" data-en="pipeline register" data-def="相邻两个流水级之间保存中间结果的寄存器，例如 [ID/EX]、[EX/MEM]。字段来自上一级的输出，下一级只看寄存器就能开始。">级间寄存器</span></strong>（pipeline register），用它两侧的级命名，如<strong>[IF/ID]</strong>、<strong>[ID/EX]</strong>。下图里橙色的竖条就是这些级间寄存器。</p>
 <figure class="fig"><img src="img/ch1.00/datapath-pipe.svg" alt="图3：五级流水线的数据通路"><figcaption>图3：五级流水线的数据通路</figcaption></figure>
-<p>除时间并行之外，处理器里还有两种并行方式。<strong>空间并行是增加硬件资源，让多个任务同时处理，典型实现是多核和SIMD。时空并行</strong>同时利用时间和空间上的并行，典型实现是超标量流水线。后面&quot;加宽&quot;讲的双发射，就是在流水线的基础上再加空间并行。</p>
+<p>除时间并行之外，处理器里还有两种并行方式。<strong>空间并行是增加硬件资源，让多个任务同时处理，典型实现是多核和SIMD。时空并行</strong>同时利用时间和空间上的并行，典型实现是超标量流水线。后面&quot;加宽&quot;讲的双<span class="term" tabindex="0" role="button" data-en="issue" data-def="把指令从ID级送进EX级。发射的指令下一拍在EX执行；本拍没发射就在EX放一个气泡。">发射</span>，就是在流水线的基础上再加空间并行。</p>
 <h3 id="加速比"><a class="anchor" href="#加速比">#</a>加速比</h3>
 <p>设单周期CPU的时钟周期为T，切成五级后每拍约为T/5。执行n条指令：</p>
 <ul>
@@ -111,18 +111,18 @@
 <li>下一条该从哪里取，前面的分支指令还没决定</li>
 <li>两条指令在同一拍要用同一个部件</li>
 </ul>
-<p>这些让流水线没法每拍都顺利前进一步的情况，统称为<strong>冒险</strong>（hazard，也叫冲突）。冒险可分为三类：数据冒险、控制冒险和结构冒险。此外，执行时间超过一拍的指令也会让流水线停顿，例如访存。下面将逐一介绍这些冒险和对应的解决办法。</p>
+<p>这些让流水线没法每拍都顺利前进一步的情况，统称为<strong>冒险</strong>（hazard，也叫冲突）。冒险可分为三类：<span class="term" tabindex="0" role="button" data-en="data hazard" data-def="后一条指令要用前一条指令尚未写回的结果，叫数据冒险。顺序流水线里只有写后读（RAW）一种，靠前递或冻结解决。">数据冒险</span>、<span class="term" tabindex="0" role="button" data-en="control hazard" data-def="分支和跳转改变PC，但取指方向要到后面某级才能确定，已取入的指令可能作废，这叫控制冒险。靠分支预测和冲刷处理。">控制冒险</span>和<span class="term" tabindex="0" role="button" data-en="structural hazard" data-def="两条指令在同一拍争用同一硬件资源，例如同一拍都要访问同一个存储器口。">结构冒险</span>。此外，执行时间超过一拍的指令也会让流水线停顿，例如访存。下面将逐一介绍这些冒险和对应的解决办法。</p>
 <h3 id="数据冒险"><a class="anchor" href="#数据冒险">#</a>数据冒险</h3>
 <p>先看一段只有三条指令的程序，后面的指令要用到前面指令的结果：</p>
 <figure class="code" data-lang="asm"><div class="code-bar"><button class="code-toggle" type="button" aria-expanded="true" aria-label="折叠代码" title="折叠代码"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="code-tools"><span class="code-lang">RISC-V</span><button class="copy" type="button" aria-label="复制代码" title="复制代码">复制</button></span></div><pre><code><span class="line"><span style="color:var(--shiki-token-function)">addi</span><span style="color:var(--shiki-foreground)"> x1, x0, </span><span style="color:var(--shiki-token-constant)">1</span><span style="color:var(--shiki-token-comment)">      # I1：x1 = 1</span></span>
 <span class="line"><span style="color:var(--shiki-token-function)">addi</span><span style="color:var(--shiki-foreground)"> x2, x1, </span><span style="color:var(--shiki-token-constant)">1</span><span style="color:var(--shiki-token-comment)">      # I2：要读 x1</span></span>
 <span class="line"><span style="color:var(--shiki-token-function)">add</span><span style="color:var(--shiki-foreground)">  x3, x2, x1     </span><span style="color:var(--shiki-token-comment)"># I3：要读 x2 和 x1</span></span></code></pre></figure>
 <p>I2在第二拍<span class="st-id">ID</span>就要读寄存器堆里的x1，但I1在第5拍<span class="st-wb">WB</span>才把x1新结果更新写回寄存器堆，所以I2指令在第二拍读到的x1得到的是旧值。即: 在流水线里，I2到达<span class="st-id">ID</span>的时候，I1才刚进入<span class="st-ex">EX</span>，还要再过两拍I1到<span class="st-wb">WB</span>级才将结果写回x1。</p>
-<p>后一条指令要读前一条指令写的寄存器，但前一条还没有把结果写回，这种情况叫<strong>数据冒险</strong>（data hazard）。因为是&quot;先写后读&quot;的顺序关系被流水线打乱了，这种相关也叫<strong>写后读相关</strong>（RAW，read after write）。</p>
-<p><strong>方法一：冻结，让后一条指令留在原地</strong>。 最直接的办法是让I2指令冻结在<span class="st-id">ID</span>级，不往下走，直到I1把x1写回寄存器堆，再读寄存器。这种做法叫<strong>冻结</strong>（stall）。冻结期间，<span class="st-id">ID</span>级的指令保持不动，它后面的取指也只能跟着冻结；而<span class="st-ex">EX</span>级在这几拍里没有指令可做，空转的这几拍叫<strong>气泡</strong>（bubble）。</p>
+<p>后一条指令要读前一条指令写的寄存器，但前一条还没有把结果写回，这种情况叫<strong>数据冒险</strong>（data hazard）。因为是&quot;先<span class="term" tabindex="0" role="button" data-en="RAW, read after write" data-def="后一条指令读前一条指令要写的目的寄存器，必须等前一条的结果可用。前递和load-use冻结都用来处理它。">写后读</span>&quot;的顺序关系被流水线打乱了，这种相关也叫<strong>写后读相关</strong>（RAW，read after write）。</p>
+<p><strong>方法一：<span class="term" tabindex="0" role="button" data-en="stall" data-def="流水线某级在这一拍停住不动，保持原有指令和流水级寄存器，后面的级注入气泡。冻结由load-use、MMIO等待应答、除法迭代等引起。">冻结</span>，让后一条指令留在原地</strong>。 最直接的办法是让I2指令冻结在<span class="st-id">ID</span>级，不往下走，直到I1把x1写回寄存器堆，再读寄存器。这种做法叫<strong>冻结</strong>（stall）。冻结期间，<span class="st-id">ID</span>级的指令保持不动，它后面的取指也只能跟着冻结；而<span class="st-ex">EX</span>级在这几拍里没有指令可做，空转的这几拍叫<strong><span class="term" tabindex="0" role="button" data-en="bubble" data-def="流水线某一级在某一拍没有有效指令可做，用有效位为0表示。气泡不改变状态，只占一拍。">气泡</span></strong>（bubble）。</p>
 <figure class="fig"><img src="img/ch1.00/raw-stall.svg" alt="图4：数据冒险的冻结解法"><figcaption>图4：数据冒险的冻结解法</figcaption></figure>
 <p>图中红色虚线框表示指令冻结在原级。I2在第3拍进入<span class="st-id">ID</span>，发现x1还没写回，在<span class="st-id">ID</span>冻结了第3、4两拍；第5拍时I1正在写回，本设计的寄存器堆允许同一拍先写后读，因此I2在这一拍能读到新值，第6拍进入<span class="st-ex">EX</span>。I3依赖I2，进入<span class="st-id">ID</span>后同样要冻结2拍；在这之前，它还因为<span class="st-id">ID</span>被I2占着，在<span class="st-if">IF</span>多冻结了2拍。在流水线实验台上打开 <a href="../lab/?case=raw&fwdMem=0&fwdWb=0">这个实验（关掉两路前递）</a>，五条串行相关的指令一共用了18拍，CPI是3.6，接近理想值的四倍。<strong>冻结一定能解决数据冒险，但冻结期间流水线停顿，导致CPI上升，代价很大</strong>。</p>
-<p><strong>方法二：前递，也叫旁路转发</strong>。 不等指令在<span class="st-wb">WB</span>写回，而是直接把运算的结果从级间寄存器通过旁路转发到需要的地方。再看具体的时序: I2进入<span class="st-ex">EX</span>的那一拍，I1算好的x1已经存在<strong>[EX/MEM]</strong>里，只是还没有写进寄存器堆。</p>
+<p><strong>方法二：<span class="term" tabindex="0" role="button" data-en="bypass, forwarding" data-def="把尚未写回寄存器堆的结果直接从流水线寄存器送给后面的指令，不等写回就读到新值，减少冻结拍数。">前递</span>，也叫旁路转发</strong>。 不等指令在<span class="st-wb">WB</span>写回，而是直接把运算的结果从级间寄存器通过旁路转发到需要的地方。再看具体的时序: I2进入<span class="st-ex">EX</span>的那一拍，I1算好的x1已经存在<strong>[EX/MEM]</strong>里，只是还没有写进寄存器堆。</p>
 <p>既然结果已经算出来了，就没有必要冻结到它写回。可以在ALU的两个输入端前面各加一个多路选择器，让ALU的操作数除了来自<span class="st-id">ID</span>级读出的寄存器值，还可以直接取自级间寄存器里的结果。这种做法叫<strong>前递</strong>（forwarding，也叫旁路，bypass）。按数据取自哪一级（哪组级间寄存器），前递可以分成两路：</p>
 <ul>
 <li><strong>MEM→EX前递</strong>：当前指令进入<span class="st-ex">EX</span>级时，它需要的数据正处在<span class="st-mem">MEM</span>级（寄存在<strong>[EX/MEM]</strong>里），直接从<strong>[EX/MEM]</strong>送进ALU。例如流水线没有停顿时，上一条运算指令的结果就会走这一路。</li>
@@ -163,7 +163,7 @@
 <td>13拍</td>
 </tr>
 </tbody></table>
-<p>第三行说明load的结果只能走<span class="st-wb">WB</span>→<span class="st-ex">EX</span>这一路：只打开<span class="st-mem">MEM</span>→<span class="st-ex">EX</span>前递时，I2仍然要在<span class="st-id">ID</span>冻结2拍。这种load后面紧跟着使用load结果的情况，叫<strong>load-use冒险</strong>，后一条要多冻结的拍数叫<strong>load-use延迟</strong>。</p>
+<p>第三行说明load的结果只能走<span class="st-wb">WB</span>→<span class="st-ex">EX</span>这一路：只打开<span class="st-mem">MEM</span>→<span class="st-ex">EX</span>前递时，I2仍然要在<span class="st-id">ID</span>冻结2拍。这种load后面紧跟着使用load结果的情况，叫<strong>load-use冒险</strong>，后一条要多冻结的拍数叫<strong><span class="term" tabindex="0" role="button" data-en="load-use latency" data-def="紧跟在load后面、要用load结果的指令要多等的拍数。QM2的load结果在MEM2末尾才可用，load-use延迟为2拍。">load-use延迟</span></strong>。</p>
 <figure class="fig"><img src="img/ch1.00/loaduse.svg" alt="图7：load-use冒险"><figcaption>图7：load-use冒险</figcaption></figure>
 <p>前面的时空图都是纵轴为指令。换一种画法，纵轴为流水级，可以更清楚地看到气泡是怎样产生、又怎样往后流动的：</p>
 <figure class="fig"><img src="img/ch1.00/loaduse-stage.svg" alt="图8：同一段程序，纵轴改为流水级"><figcaption>图8：同一段程序，纵轴改为流水级</figcaption></figure>
@@ -177,7 +177,7 @@
 <span class="line"><span style="color:var(--shiki-token-function)">addi</span><span style="color:var(--shiki-foreground)"> x3, x0, </span><span style="color:var(--shiki-token-constant)">9</span><span style="color:var(--shiki-token-comment)">      # 不该执行</span></span>
 <span class="line"><span style="color:var(--shiki-token-function)">L</span><span style="color:var(--shiki-foreground)">: </span><span style="color:var(--shiki-token-function)">addi</span><span style="color:var(--shiki-foreground)"> x4, x0, </span><span style="color:var(--shiki-token-constant)">2</span></span>
 <span class="line"><span style="color:var(--shiki-token-function)">addi</span><span style="color:var(--shiki-foreground)"> x5, x4, </span><span style="color:var(--shiki-token-constant)">1</span></span></code></pre></figure>
-<p>如果分支实际跳转了，这两条已经进入流水线的指令就不应该执行，它们所在的路径叫<strong>错误路径</strong>。此时必须把它们作废，然后从跳转目标重新取指，作废错误路径上的指令叫<strong>冲刷</strong>（flush）。下一条指令的地址要等前面的分支指令执行以后才能确定，由此产生的问题叫<strong>控制冒险</strong>（control hazard）。</p>
+<p>如果分支实际跳转了，这两条已经进入流水线的指令就不应该执行，它们所在的路径叫<strong><span class="term" tabindex="0" role="button" data-en="wrong path" data-def="分支预测错或trap等冲刷后，已经进入流水线但不该执行的那些指令所在的路径。错误路径上的指令会被冲刷掉，不提交。">错误路径</span></strong>。此时必须把它们作废，然后从跳转目标重新取指，作废错误路径上的指令叫<strong><span class="term" tabindex="0" role="button" data-en="flush" data-def="把错误路径上的指令作废。发生分支纠正、trap、mret或fence.i时，冲刷比它们年轻的指令，下一拍从新的PC重新取指。">冲刷</span></strong>（flush）。下一条指令的地址要等前面的分支指令执行以后才能确定，由此产生的问题叫<strong>控制冒险</strong>（control hazard）。</p>
 <figure class="fig"><img src="img/ch1.00/branch-ex.svg" alt="图9：控制冒险"><figcaption>图9：控制冒险</figcaption></figure>
 <p>从图中可以数出，因为冲刷，流水线浪费了2拍。在流水线实验台上打开 <a href="../lab/?case=branch">这个实验</a>，六条指令里只有四条提交，一共用了11拍。减少这部分损失有两个方向：</p>
 <ol>
@@ -221,7 +221,7 @@
 <li><strong>建立时间</strong>：数据必须在时钟沿到来之前提前一小段时间稳定下来，寄存器才能正确锁存。</li>
 </ul>
 <figure class="fig"><img src="img/ch1.00/clock-budget.svg" alt="图12：一拍的时间分配（示意）"><figcaption>图12：一拍的时间分配（示意）</figcaption></figure>
-<p>时钟周期减去一条路径实际需要的时间，剩下的部分叫这条路径的<strong>时序余量</strong>（slack）。所有路径中余量最小的那条，决定了整颗CPU能不能在这个频率下工作：最差的余量大于等于0，这个频率可以工作；小于0，就会有路径来不及，电路在这个频率下会出错。综合工具Vivado在完成布局布线以后，会在时序报告里给出这个最差余量，报告里叫WNS（worst negative slack）。</p>
+<p>时钟周期减去一条路径实际需要的时间，剩下的部分叫这条路径的<strong><span class="term" tabindex="0" role="button" data-en="slack" data-def="时钟周期减去路径延迟后剩下的时间。余量为正表示能满足时序，数值越大频率余量越大；Vivado报告里用WNS表示最差路径的余量。">时序余量</span></strong>（slack）。所有路径中余量最小的那条，决定了整颗CPU能不能在这个频率下工作：最差的余量大于等于0，这个频率可以工作；小于0，就会有路径来不及，电路在这个频率下会出错。综合工具<span class="term" tabindex="0" role="button" data-en="synthesis and implementation tool" data-def="Xilinx的综合与实现工具。综合把RTL翻译成LUT、触发器、BRAM等组成的网表，实现做布局布线并给出路径延迟，用来得到时序余量、最差路径和资源用量。">Vivado</span>在完成布局布线以后，会在时序报告里给出这个最差余量，报告里叫WNS（worst negative slack）。</p>
 <p><strong>时序余量是一把悬在头顶的刀</strong>。 每给CPU加一项功能，都可能让某一条路径变长，余量就少一点。功能一节一节地累加，余量一节一节地减少，到某一节突然变成负数，这一节的功能就放不进这一拍了，要么拆到两拍里做，要么降低频率。所以本教程从1.01开始，每一节都会报告时序余量，用它回答&quot;这项功能能不能放进这一拍&quot;。</p>
 <h3 id="加深流水线的代价"><a class="anchor" href="#加深流水线的代价">#</a>加深流水线的代价</h3>
 <p>把流水线切得更深，Fmax会上升，但同时有三个代价：</p>
@@ -289,7 +289,7 @@
 <p>Top-Down把CPU简化成前端和后端两部分。<strong>前端</strong>的输入是指令：它从内存/缓存里取出指令，经过译码，翻译成后端可以直接执行的<strong>微操作（uop）。后端</strong>的输入是微操作：它执行这些微操作，完成运算、访存和写回，最后按程序顺序提交。</p>
 <p>如下图，左边是经典的五级流水线，前端是取指和译码两级，后端是执行、访存和写回三级，前后端之间每拍只有一个处理机会，让前端传递微操作给后端执行。右边是现代乱序CPU，前端在取指和译码之外多了分支预测，后端在执行和访存之外多了调度和提交，前后端之间每拍的处理机会从1个变成4个。</p>
 <figure class="fig"><img src="img/ch1.00/topdown-fe-be.svg" alt="图18：经典五级流水线和现代乱序CPU的前端与后端"><figcaption>图18：经典五级流水线和现代乱序CPU的前端与后端</figcaption></figure>
-<p>前后端之间每拍的一次处理机会，叫做一个<strong>发射槽位</strong>（slot）。单发射流水线每拍有1个发射槽位，双发射每拍有2个，四发射每拍有4个；N拍下来，四发射一共提供4N个发射槽位。</p>
+<p>前后端之间每拍的一次处理机会，叫做一个<strong><span class="term" tabindex="0" role="button" data-en="issue slot" data-def="Top-Down统计的单位：每拍每条发射通道一个槽位，单发射每拍1个，双发射每拍2个。每个槽位按这一拍发出了有效指令还是为什么空着归类。">发射槽位</span></strong>（slot）。单发射流水线每拍有1个发射槽位，双发射每拍有2个，四发射每拍有4个；N拍下来，四发射一共提供4N个发射槽位。</p>
 <p>按槽位统计，可以把单发射里的&quot;周期浪费&quot;推广成多发射里的&quot;处理能力浪费&quot;。下面这张图里，两种流水线都跑了4拍，浪费掉的处理能力一样多，都是25%，区别只是它表现形式不同：单发射浪费的是整整一拍，四发射没有哪一拍被完全浪费，浪费的是分散在各拍里的4个槽位。</p>
 <figure class="fig"><img src="img/ch1.00/slot-waste.svg" alt="图19：单发射和多发射的浪费对比"><figcaption>图19：单发射和多发射的浪费对比</figcaption></figure>
 <p>一个槽位空着，原因只有两种：要么前端没准备好微操作，要么前端准备好了，后端接收不了。假设一个四发射的CPU某一拍只送了2个微操作进后端，剩下2个槽位空着。如果前端这一拍只准备好了2个，空槽位就算前端瓶颈；如果前端准备好了4个，后端只接收了2个，空槽位就算后端瓶颈。</p>
@@ -639,6 +639,50 @@ document.getElementById('themeBtn').addEventListener('click', () => {
   addEventListener('scroll', upd, { passive: true });
   addEventListener('resize', upd);
   upd();
+})();
+// 术语提示：点击正文里带虚线下划线的词条，弹出完整解释；再点一次、点空白或按 Esc 关闭
+(() => {
+  const pop = document.createElement('div');
+  pop.className = 'term-pop'; pop.hidden = true; pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-label', '术语解释');
+  pop.innerHTML = '<div class="term-pop-head"><b class="term-pop-name"></b><span class="term-pop-en"></span></div><p class="term-pop-def"></p>';
+  document.body.append(pop);
+  let cur = null;
+  const close = () => {
+    if (!cur) return;
+    pop.hidden = true; cur.setAttribute('aria-expanded', 'false'); cur = null;
+  };
+  const place = () => {
+    if (!cur) return;
+    const r = cur.getBoundingClientRect();
+    if (r.bottom < 0 || r.top > innerHeight) { close(); return; }
+    const pw = pop.offsetWidth, ph = pop.offsetHeight;
+    const x = Math.min(Math.max(8, r.left + r.width / 2 - pw / 2), innerWidth - pw - 8);
+    let y = r.bottom + 8;
+    if (y + ph > innerHeight - 8) y = Math.max(8, r.top - ph - 8);
+    pop.style.left = x + 'px'; pop.style.top = y + 'px';
+  };
+  const open = el => {
+    cur = el;
+    pop.querySelector('.term-pop-name').textContent = el.textContent;
+    const en = el.dataset.en || '';
+    const enEl = pop.querySelector('.term-pop-en');
+    enEl.textContent = en; enEl.hidden = !en;
+    pop.querySelector('.term-pop-def').textContent = el.dataset.def || '';
+    pop.hidden = false; el.setAttribute('aria-expanded', 'true');
+    place();
+  };
+  document.addEventListener('click', e => {
+    const t = e.target.closest && e.target.closest('.term');
+    if (t) { e.preventDefault(); t === cur ? close() : open(t); return; }
+    if (cur && !pop.contains(e.target)) close();
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { close(); return; }
+    const t = e.target.closest && e.target.closest('.term');
+    if (t && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); t === cur ? close() : open(t); }
+  });
+  addEventListener('scroll', place, { passive: true });
+  addEventListener('resize', place);
 })();
 </script>
 </body>

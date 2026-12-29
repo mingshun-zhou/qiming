@@ -6,7 +6,7 @@
 <title>1.04 分支预测 · QIMING 教程</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230c0b0a'/%3E%3Ccircle cx='16' cy='12' r='4' fill='%23e07a2b'/%3E%3Cline x1='6' y1='20' x2='26' y2='20' stroke='%23f4f1ea' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
 <script>try{if(localStorage.getItem('qm-theme')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}</script>
-<link rel="stylesheet" href="docs.css?v=e402c331">
+<link rel="stylesheet" href="docs.css?v=99c5d431">
 </head>
 <body>
 
@@ -19,7 +19,7 @@
     <span><b>QIMING</b><small>从零手搓 RISC-V SoC</small></span>
   </a>
   <div class="side-ver"><i></i>教程草稿 · 未发布</div>
-  <nav><details class="nav-group" data-g="00"><summary><span>00</span>环境与方法<i class="chev"></i></summary><a href="ch0.html"><em>0</em>开发环境</a></details><details class="nav-group" data-g="01" open><summary><span>01</span>CPU<i class="chev"></i></summary><a href="ch1.00.html"><em>1.0</em>CPU微架构基础</a><a href="ch1.00a.html"><em>1.00a</em>RISC-V指令集基础</a><a href="ch1.00b.html"><em>1.00b</em>CPU微架构设计流程</a><a href="ch1.01.html"><em>1.01</em>最小可运行CPU</a><a href="ch1.02.html"><em>1.02</em>M模式CSR、异常、中断与性能计数器</a><span class="todo"><em>1.03</em>M 扩展：乘除法</span><a href="ch1.04.html" class="active"><em>1.04</em>分支预测</a><ul class="ptree"><li class="p2 has" data-sec="为什么需要分支预测"><div class="prow"><button class="ptog" type="button" aria-label="展开或收起"></button><a href="#为什么需要分支预测" data-h="为什么需要分支预测">为什么需要分支预测</a></div><ul class="ptree3"><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#控制冒险" data-h="控制冒险">控制冒险</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#七级流水线上的损失" data-h="七级流水线上的损失">七级流水线上的损失</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#ch1.03的实测" data-h="ch1.03的实测">ch1.03的实测</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#完美分支预测的收益" data-h="完美分支预测的收益">完美分支预测的收益</a></div></li></ul></li><li class="p2 has" data-sec="分支预测方案"><div class="prow"><button class="ptog" type="button" aria-label="展开或收起"></button><a href="#分支预测方案" data-h="分支预测方案">分支预测方案</a></div><ul class="ptree3"><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#静态预测" data-h="静态预测">静态预测</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#动态预测" data-h="动态预测">动态预测</a></div></li></ul></li><li class="p2 has" data-sec="预测器的选择"><div class="prow"><button class="ptog" type="button" aria-label="展开或收起"></button><a href="#预测器的选择" data-h="预测器的选择">预测器的选择</a></div><ul class="ptree3"><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#评估工具与指标" data-h="评估工具与指标">评估工具与指标</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#预测器类型" data-h="预测器类型">预测器类型</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#表的规模" data-h="表的规模">表的规模</a></div></li></ul></li><li class="p2 has" data-sec="流水线中的预测器"><div class="prow"><button class="ptog" type="button" aria-label="展开或收起"></button><a href="#流水线中的预测器" data-h="流水线中的预测器">流水线中的预测器</a></div><ul class="ptree3"><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#预测时机" data-h="预测时机">预测时机</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#取指宽度" data-h="取指宽度">取指宽度</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#id级回退" data-h="id级回退">ID级回退</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#表的更新" data-h="表的更新">表的更新</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#最终配置" data-h="最终配置">最终配置</a></div></li></ul></li><li class="p2 has" data-sec="rtl实现"><div class="prow"><button class="ptog" type="button" aria-label="展开或收起"></button><a href="#rtl实现" data-h="rtl实现">RTL实现</a></div><ul class="ptree3"><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#取指加宽" data-h="取指加宽">取指加宽</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#预测器bpu" data-h="预测器bpu">预测器bpu</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#id级回退与ex核对" data-h="id级回退与ex核对">ID级回退与EX核对</a></div></li></ul></li><li class="p2 has" data-sec="时序收敛"><div class="prow"><button class="ptog" type="button" aria-label="展开或收起"></button><a href="#时序收敛" data-h="时序收敛">时序收敛</a></div><ul class="ptree3"><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#串行化的并行判断" data-h="串行化的并行判断">串行化的并行判断</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#大扇出使能上的控制位与记账逻辑" data-h="大扇出使能上的控制位与记账逻辑">大扇出使能上的控制位与记账逻辑</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#lutram推断" data-h="lutram推断">LUTRAM推断</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#未采用的方案" data-h="未采用的方案">未采用的方案</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#btb相联度" data-h="btb相联度">BTB相联度</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#遗留路径" data-h="遗留路径">遗留路径</a></div></li></ul></li><li class="p2" data-sec="本节结果"><div class="prow"><span class="ptog none"></span><a href="#本节结果" data-h="本节结果">本节结果</a></div></li></ul><span class="todo"><em>1.05</em>S/U 特权级与 PMP</span><span class="todo"><em>1.06</em>Sv32 地址转换</span><span class="todo"><em>1.07</em>L1 Cache 与 AXI</span><span class="todo"><em>1.08</em>总线接口 BIU</span><span class="todo"><em>1.09</em>A 扩展：原子指令</span><span class="todo"><em>1.10</em>顺序双发射</span><span class="todo"><em>1.11</em>性能优化</span></details><details class="nav-group" data-g="02"><summary><span>02</span>SoC 集成与外设<i class="chev"></i></summary><span class="todo"><em>2.01</em>最小 SoC 与仿真平台</span><span class="todo"><em>2.02</em>地址映射与 AXI crossbar</span><span class="todo"><em>2.03</em>APB 总线、SYSCON 与 GPIO</span><span class="todo"><em>2.04</em>UART 串口</span><span class="todo"><em>2.05</em>中断：CLINT 与 PLIC</span><span class="todo"><em>2.06</em>跨时钟域与 DDR3</span><span class="todo"><em>2.07</em>SPI：QSPI Flash 与 SD 卡</span></details><details class="nav-group" data-g="03"><summary><span>03</span>Tiny-GPU<i class="chev"></i></summary><span class="todo"><em>3.01</em>SIMT 核与指令集</span><span class="todo"><em>3.02</em>GPU 访存</span><span class="todo"><em>3.03</em>GPU 接入 SoC</span></details><details class="nav-group" data-g="04"><summary><span>04</span>启动 Linux<i class="chev"></i></summary><span class="todo"><em>4.01</em>BootROM</span><span class="todo"><em>4.02</em>OpenSBI 与设备树</span><span class="todo"><em>4.03</em>内核与根文件系统</span><span class="todo"><em>4.04</em>RTL 仿真启动 Linux</span><span class="todo"><em>4.05</em>GPU 驱动与用户程序</span><span class="todo"><em>4.06</em>SD 卡驱动、关机与重启</span></details><details class="nav-group" data-g="05"><summary><span>05</span>固化启动<i class="chev"></i></summary><span class="todo"><em>5.01</em>JTAG 加载</span><span class="todo"><em>5.02</em>从 QSPI Flash 启动</span></details></nav>
+  <nav><details class="nav-group" data-g="00"><summary><span>00</span>环境与方法<i class="chev"></i></summary><a href="ch0.html"><em>0</em>开发环境</a></details><details class="nav-group" data-g="01" open><summary><span>01</span>CPU<i class="chev"></i></summary><a href="ch1.00.html"><em>1.0</em>CPU微架构基础</a><a href="ch1.00a.html"><em>1.00a</em>RISC-V指令集基础</a><a href="ch1.00b.html"><em>1.00b</em>CPU微架构设计流程</a><a href="ch1.01.html"><em>1.01</em>最小可运行CPU</a><a href="ch1.02.html"><em>1.02</em>M模式CSR、中断与性能计数器</a><span class="todo"><em>1.03</em>M 扩展：乘除法</span><a href="ch1.04.html" class="active"><em>1.04</em>分支预测</a><ul class="ptree"><li class="p2 has" data-sec="为什么需要分支预测"><div class="prow"><button class="ptog" type="button" aria-label="展开或收起"></button><a href="#为什么需要分支预测" data-h="为什么需要分支预测">为什么需要分支预测</a></div><ul class="ptree3"><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#控制冒险" data-h="控制冒险">控制冒险</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#七级流水线上的损失" data-h="七级流水线上的损失">七级流水线上的损失</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#ch1.03的实测" data-h="ch1.03的实测">ch1.03的实测</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#完美分支预测的收益" data-h="完美分支预测的收益">完美分支预测的收益</a></div></li></ul></li><li class="p2 has" data-sec="分支预测方案"><div class="prow"><button class="ptog" type="button" aria-label="展开或收起"></button><a href="#分支预测方案" data-h="分支预测方案">分支预测方案</a></div><ul class="ptree3"><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#静态预测" data-h="静态预测">静态预测</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#动态预测" data-h="动态预测">动态预测</a></div></li></ul></li><li class="p2 has" data-sec="预测器的选择"><div class="prow"><button class="ptog" type="button" aria-label="展开或收起"></button><a href="#预测器的选择" data-h="预测器的选择">预测器的选择</a></div><ul class="ptree3"><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#评估工具与指标" data-h="评估工具与指标">评估工具与指标</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#预测器类型" data-h="预测器类型">预测器类型</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#表的规模" data-h="表的规模">表的规模</a></div></li></ul></li><li class="p2 has" data-sec="流水线中的预测器"><div class="prow"><button class="ptog" type="button" aria-label="展开或收起"></button><a href="#流水线中的预测器" data-h="流水线中的预测器">流水线中的预测器</a></div><ul class="ptree3"><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#预测时机" data-h="预测时机">预测时机</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#取指宽度" data-h="取指宽度">取指宽度</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#id级回退" data-h="id级回退">ID级回退</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#表的更新" data-h="表的更新">表的更新</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#最终配置" data-h="最终配置">最终配置</a></div></li></ul></li><li class="p2 has" data-sec="rtl实现"><div class="prow"><button class="ptog" type="button" aria-label="展开或收起"></button><a href="#rtl实现" data-h="rtl实现">RTL实现</a></div><ul class="ptree3"><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#取指加宽" data-h="取指加宽">取指加宽</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#预测器bpu" data-h="预测器bpu">预测器bpu</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#id级回退与ex核对" data-h="id级回退与ex核对">ID级回退与EX核对</a></div></li></ul></li><li class="p2 has" data-sec="时序收敛"><div class="prow"><button class="ptog" type="button" aria-label="展开或收起"></button><a href="#时序收敛" data-h="时序收敛">时序收敛</a></div><ul class="ptree3"><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#串行化的并行判断" data-h="串行化的并行判断">串行化的并行判断</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#大扇出使能上的控制位与记账逻辑" data-h="大扇出使能上的控制位与记账逻辑">大扇出使能上的控制位与记账逻辑</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#lutram推断" data-h="lutram推断">LUTRAM推断</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#未采用的方案" data-h="未采用的方案">未采用的方案</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#btb相联度" data-h="btb相联度">BTB相联度</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#遗留路径" data-h="遗留路径">遗留路径</a></div></li></ul></li><li class="p2" data-sec="本节结果"><div class="prow"><span class="ptog none"></span><a href="#本节结果" data-h="本节结果">本节结果</a></div></li></ul><span class="todo"><em>1.05</em>S/U 特权级与 PMP</span><span class="todo"><em>1.06</em>Sv32 地址转换</span><span class="todo"><em>1.07</em>L1 Cache 与 AXI</span><span class="todo"><em>1.08</em>总线接口 BIU</span><span class="todo"><em>1.09</em>A 扩展：原子指令</span><span class="todo"><em>1.10</em>顺序双发射</span><span class="todo"><em>1.11</em>性能优化</span></details><details class="nav-group" data-g="02"><summary><span>02</span>SoC 集成与外设<i class="chev"></i></summary><span class="todo"><em>2.01</em>最小 SoC 与仿真平台</span><span class="todo"><em>2.02</em>地址映射与 AXI crossbar</span><span class="todo"><em>2.03</em>APB 总线、SYSCON 与 GPIO</span><span class="todo"><em>2.04</em>UART 串口</span><span class="todo"><em>2.05</em>中断：CLINT 与 PLIC</span><span class="todo"><em>2.06</em>跨时钟域与 DDR3</span><span class="todo"><em>2.07</em>SPI：QSPI Flash 与 SD 卡</span></details><details class="nav-group" data-g="03"><summary><span>03</span>Tiny-GPU<i class="chev"></i></summary><span class="todo"><em>3.01</em>SIMT 核与指令集</span><span class="todo"><em>3.02</em>GPU 访存</span><span class="todo"><em>3.03</em>GPU 接入 SoC</span></details><details class="nav-group" data-g="04"><summary><span>04</span>启动 Linux<i class="chev"></i></summary><span class="todo"><em>4.01</em>BootROM</span><span class="todo"><em>4.02</em>OpenSBI 与设备树</span><span class="todo"><em>4.03</em>内核与根文件系统</span><span class="todo"><em>4.04</em>RTL 仿真启动 Linux</span><span class="todo"><em>4.05</em>GPU 驱动与用户程序</span><span class="todo"><em>4.06</em>SD 卡驱动、关机与重启</span></details><details class="nav-group" data-g="05"><summary><span>05</span>固化启动<i class="chev"></i></summary><span class="todo"><em>5.01</em>JTAG 加载</span><span class="todo"><em>5.02</em>从 QSPI Flash 启动</span></details></nav>
   <div class="side-foot">
     <a href="../index.html">↗ 项目首页</a>
     <a href="https://github.com/mingshun-zhou" target="_blank" rel="noreferrer">↗ GitHub</a>
@@ -44,7 +44,7 @@
       <article class="prose">
 <h2 id="为什么需要分支预测"><a class="anchor" href="#为什么需要分支预测">#</a>为什么需要分支预测</h2>
 <h3 id="控制冒险"><a class="anchor" href="#控制冒险">#</a>控制冒险</h3>
-<p>取指级每一拍都要给出下一拍的取指地址<code>next_pc</code>。对普通指令，<code>next_pc</code>就是<code>pc+4</code>，取指级自己就能算出来。对改变控制流的指令，下一条从哪里取，取决于两个问题：跳不跳，跳到哪。RISC-V的控制流指令分三类，这两个问题的答案在流水线里出来的时间不同：</p>
+<p>取指级每一拍都要给出下一拍的取指地址<code>next_pc</code>。对普通指令，<code>next_pc</code>就是<code>pc+4</code>，取指级自己就能算出来。对改变控制流的指令，下一条从哪里取，取决于两个问题：跳不跳，跳到哪。RISC-V的控制流指令分三类，这两个问题的答案在<span class="term" tabindex="0" role="button" data-en="pipeline" data-def="把一条指令的执行拆成多个阶段，多条指令重叠在不同阶段同时执行。单发射流水线每拍最多完成一条指令。">流水线</span>里出来的时间不同：</p>
 <table>
 <thead>
 <tr>
@@ -73,17 +73,17 @@
 <td><code>rs1+imm</code>，要读寄存器，在EX确定</td>
 </tr>
 </tbody></table>
-<p>三类指令有一个共同点：取指级取到它们的时候，还不知道它们是控制流指令，更不知道跳不跳、跳到哪。最早的<code>jal</code>也要到ID译码以后才知道目标。<strong>控制冒险本质上是取指级必须立刻决定<code>next_pc</code>，而决定<code>next_pc</code>所需的信息要到后面的流水级才算出来。</strong></p>
-<p>在这之前，取指级只能按<code>pc+4</code>顺序往下取。如果这条指令最后真的跳了，顺序取进来的那几条都在错误路径上，要冲刷掉，再从目标重新取指。</p>
+<p>三类指令有一个共同点：取指级取到它们的时候，还不知道它们是控制流指令，更不知道跳不跳、跳到哪。最早的<code>jal</code>也要到ID译码以后才知道目标。<strong><span class="term" tabindex="0" role="button" data-en="control hazard" data-def="分支和跳转改变PC，但取指方向要到后面某级才能确定，已取入的指令可能作废，这叫控制冒险。靠分支预测和冲刷处理。">控制冒险</span>本质上是取指级必须立刻决定<code>next_pc</code>，而决定<code>next_pc</code>所需的信息要到后面的流水级才算出来。</strong></p>
+<p>在这之前，取指级只能按<code>pc+4</code>顺序往下取。如果这条指令最后真的跳了，顺序取进来的那几条都在<span class="term" tabindex="0" role="button" data-en="wrong path" data-def="分支预测错或trap等冲刷后，已经进入流水线但不该执行的那些指令所在的路径。错误路径上的指令会被冲刷掉，不提交。">错误路径</span>上，要<span class="term" tabindex="0" role="button" data-en="flush" data-def="把错误路径上的指令作废。发生分支纠正、trap、mret或fence.i时，冲刷比它们年轻的指令，下一拍从新的PC重新取指。">冲刷</span>掉，再从目标重新取指。</p>
 <h3 id="七级流水线上的损失"><a class="anchor" href="#七级流水线上的损失">#</a>七级流水线上的损失</h3>
-<p><a href="ch1.00.html">1.00「控制冒险」</a>在流水线实验台的五级流水线上看过这件事：</p>
+<p><a href="ch1.00.html">1.00「控制冒险」</a>在<span class="term" tabindex="0" role="button" data-en="pipeline lab" data-def="网站上的五级流水线可视化模型，可以选程序、调微架构配置，逐拍观察每条指令在流水线里的位置和Top-Down统计。正文的时空图大多出自它。">流水线实验台</span>的五级流水线上看过这件事：</p>
 <figure class="fig"><img src="img/ch1.00/branch-ex.svg" alt="图1：控制冒险(同1.00图9)。beq在第4拍的EX级确定跳转，此时I3、I4已经进入流水线，被冲刷(斜线格子)，第5拍从跳转目标L重新取指"><figcaption>图1：控制冒险(同1.00图9)。beq在第4拍的EX级确定跳转，此时I3、I4已经进入流水线，被冲刷(斜线格子)，第5拍从跳转目标L重新取指</figcaption></figure>
 <p>五级流水线在EX确定分支，EX前面有IF、ID两级，所以错误路径上有两条指令，每次跳转丢2拍。在流水线实验台上打开 <a href="../lab/?case=branch">这个实验</a>，六条指令里只有四条提交，一共11拍；把「分支预测」改成「理想」，<a href="../lab/?case=branch&bp=ideal">同一段程序</a> 只用9拍。</p>
-<p>QM2是七级流水线：IF1、IF2、ID、EX、MEM1、MEM2、WB。条件分支跳不跳同样在EX确定，但EX前面有IF1、IF2、ID三级，错误路径上有三条指令，<strong>每次跳转丢3拍</strong>。EX确定以后，纠正请求先寄存进<code>ex_redirect_q</code>，下一拍才冲刷前端、让IF1从目标取指。<code>ex_redirect_q</code>要驱动前端每一级的冲刷和IF1的PC选择，扇出有几百，不能再串在EX的比较逻辑后面。</p>
+<p><span class="term" tabindex="0" role="button" data-en="启明2" data-def="本项目正在设计的RISC-V CPU，代码在qiming-soc2仓库。教程里的RTL、数字和时序都以QM2为准。">QM2</span>是七级流水线：IF1、IF2、ID、EX、MEM1、MEM2、WB。条件分支跳不跳同样在EX确定，但EX前面有IF1、IF2、ID三级，错误路径上有三条指令，<strong>每次跳转丢3拍</strong>。EX确定以后，纠正请求先寄存进<code>ex_redirect_q</code>，下一拍才冲刷前端、让IF1从目标取指。<code>ex_redirect_q</code>要驱动前端每一级的冲刷和IF1的PC选择，扇出有几百，不能再串在EX的比较逻辑后面。</p>
 <p><code>jal</code>的目标在ID就能算出，可以在ID改道，丢2拍；但ch1.03没有这条路径，三类指令一律在EX纠正，都丢3拍。</p>
 <p>一般地，设控制流指令在第k级确定<code>next_pc</code>，取指在第1级，每次跳转就要丢k-1拍。流水线越深，k越大，损失越大。</p>
 <h3 id="ch1.03的实测"><a class="anchor" href="#ch1.03的实测">#</a>ch1.03的实测</h3>
-<p>放到真实程序上，损失有多大，可以从ch1.02加的Top-Down计数器直接读出来。ch1.03没有分支预测，CoreMark计时区段的CPI是1.469，拆开是：</p>
+<p>放到真实程序上，损失有多大，可以从ch1.02加的<span class="term" tabindex="0" role="button" data-en="Top-Down analysis" data-def="一种性能分析方法：按发射槽位把每一拍归类成retiring、bad_speculation、frontend_bound和backend_bound等类别，再逐层细分停顿原因，最后画出CPI栈图。">Top-Down</span>计数器直接读出来。ch1.03没有分支预测，<span class="term" tabindex="0" role="button" data-en="CoreMark" data-def="嵌入式CPU基准程序，本项目的主要性能指标，只统计它的计分区段。分数常写成CoreMark/MHz，乘以Fmax得到绝对分数。">CoreMark</span>计时区段的<span class="term" tabindex="0" role="button" data-en="cycles per instruction" data-def="每条指令平均花的拍数。CPI=1表示每拍完成一条指令，越小性能越好。">CPI</span>是1.469，拆开是：</p>
 <table>
 <thead>
 <tr>
@@ -110,13 +110,13 @@
 </tbody></table>
 <p>0.300除以3等于0.1，即平均每10条指令就有1条控制流指令真的跳了。这一项占CPI的20%，是ch1.03最大的一项损失。</p>
 <h3 id="完美分支预测的收益"><a class="anchor" href="#完美分支预测的收益">#</a>完美分支预测的收益</h3>
-<p>如果取指级能提前知道每条控制流指令跳不跳、跳到哪，这0.300拍就能全部省掉。在性能模型qmodel里把分支预测器换成完美模型：每条都猜对，猜跳也不丢拍。qmodel用Spike执行指令，按七级流水线的拍位逐拍推算拍数，跑一次CoreMark约1秒。</p>
+<p>如果取指级能提前知道每条控制流指令跳不跳、跳到哪，这0.300拍就能全部省掉。在性能模型<span class="term" tabindex="0" role="button" data-en="performance model" data-def="本项目用C++ 写的性能模拟器，工作在微架构级，拍数是周期近似的。它调用Spike的库执行指令，按配置文件里的流水线规则推算每条指令在哪一拍发射。">qmodel</span>里把分支预测器换成完美模型：每条都猜对，猜跳也不丢拍。qmodel用<span class="term" tabindex="0" role="button" data-en="RISC-V ISA simulator" data-def="RISC-V官方的功能模拟器，工作在ISA级，逐条执行指令，没有流水线。本项目用它当绝对正确参考模型，其他平台的执行结果都要和它对比。">Spike</span>执行指令，按七级流水线的拍位逐拍推算拍数，跑一次CoreMark约1秒。</p>
 <table>
 <thead>
 <tr>
 <th>配置</th>
 <th>CPI</th>
-<th>CoreMark/MHz</th>
+<th><span class="term" tabindex="0" role="button" data-en="CoreMark per MHz" data-def="每兆赫兹时钟频率能跑的CoreMark分数，在量纲上相当于每个时钟周期完成的工作量。乘以Fmax得到绝对分数。">CoreMark/MHz</span></th>
 </tr>
 </thead>
 <tbody><tr>
@@ -142,7 +142,7 @@
 </ul>
 <h3 id="动态预测"><a class="anchor" href="#动态预测">#</a>动态预测</h3>
 <p>在运行时记住每条分支过去的表现，按历史猜，这叫<strong>动态预测</strong>。它分成三个部件，各回答一个问题。</p>
-<p><strong>是不是跳转、跳到哪</strong>: 用一张按PC查的小表，每项记住「这个地址上有一条跳过的跳转，类型是什么，上次跳到哪」。这叫<strong>分支目标缓冲BTB</strong>(Branch Target Buffer)。取指时查到了，不用译码就知道这是跳转和它的目标。BTB只有几十项，不能存完整的PC，只存一段PC作为标签。别的地址可能碰巧标签相同，被误当成跳转，这叫<strong>别名</strong>(aliasing)。</p>
+<p><strong>是不是跳转、跳到哪</strong>: 用一张按PC查的小表，每项记住「这个地址上有一条跳过的跳转，类型是什么，上次跳到哪」。这叫<strong>分支目标缓冲<span class="term" tabindex="0" role="button" data-en="branch target buffer" data-def="分支目标缓冲。缓存分支和跳转指令的目标地址及类型，取指时按PC查表直接给出预测目标。">BTB</span></strong>(Branch Target Buffer)。取指时查到了，不用译码就知道这是跳转和它的目标。BTB只有几十项，不能存完整的PC，只存一段PC作为标签。别的地址可能碰巧标签相同，被误当成跳转，这叫<strong>别名</strong>(aliasing)。</p>
 <p><strong>跳不跳</strong>: 最简单的是记住上次跳没跳，下次照做。看一个循环：</p>
 <figure class="code" data-lang="asm"><div class="code-bar"><button class="code-toggle" type="button" aria-expanded="true" aria-label="折叠代码" title="折叠代码"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="code-tools"><span class="code-lang">RISC-V</span><button class="copy" type="button" aria-label="复制代码" title="复制代码">复制</button></span></div><pre><code><span class="line"><span style="color:var(--shiki-token-function)">loop</span><span style="color:var(--shiki-foreground)">:</span></span>
 <span class="line"><span style="color:var(--shiki-token-function)">    addi</span><span style="color:var(--shiki-foreground)"> a0, a0, </span><span style="color:var(--shiki-token-constant)">4</span></span>
@@ -152,18 +152,18 @@
 <p>循环的最后一次<code>bnez</code>不跳，记成不跳；下次再进这个循环，第一次<code>bnez</code>又猜不跳。一个循环每走一遍，在出口和下次入口各错一次。改成2位计数器，跳一次加1、不跳一次减1，到3和0就不再变，计数器≥2猜跳。循环最后一次不跳，计数器从3降到2，下次进来仍然猜跳，每走一遍只错一次。这叫<strong>2位饱和计数器</strong>。计数器放在哪里、用什么作索引，有几种做法：</p>
 <ul>
 <li><strong>计数器放在BTB表项里</strong>: 只有BTB命中的分支才有计数器；</li>
-<li><strong>bimodal</strong>: 单独一张按PC索引的计数器表，叫<strong>方向表</strong>(BHT)。BTB没命中的分支也能查到计数器；</li>
+<li><strong>bimodal</strong>: 单独一张按PC索引的计数器表，叫<strong>方向表</strong>(<span class="term" tabindex="0" role="button" data-en="branch history table" data-def="分支历史表，文中也叫方向表。每项是一个饱和计数器，记录分支方向，预测分支是否跳转。">BHT</span>)。BTB没命中的分支也能查到计数器；</li>
 <li><strong>gshare</strong>: 用PC和最近几条分支的跳与不跳异或作索引，同一条分支在不同上下文里用不同的计数器，能学到分支之间的关联；</li>
 <li><strong>tournament、TAGE</strong>等: 同时用几种预测器再选一个，或者用多段长度不同的历史。它们猜得更准，存储也要几万位以上，本项目没有考虑。</li>
 </ul>
-<p><strong><code>ret</code>跳到哪</strong>: 函数<code>f</code>从两个地方被调用，<code>ret</code>第一次回到调用点A的下一条，第二次回到B的下一条。BTB记住的是上次的目标，从B调用时就猜错了。返回地址是后进先出的，所以用一个栈：调用时压入返回地址，<code>ret</code>时弹出栈顶作为预测目标。这叫<strong>返回地址栈RAS</strong>(Return Address Stack)。哪些指令算调用、算返回，RISC-V规范有约定：<code>rd</code>是x1或x5的JAL、JALR是调用，<code>rd</code>是x0、<code>rs1</code>是x1或x5的JALR是返回。</p>
+<p><strong><code>ret</code>跳到哪</strong>: 函数<code>f</code>从两个地方被调用，<code>ret</code>第一次回到调用点A的下一条，第二次回到B的下一条。BTB记住的是上次的目标，从B调用时就猜错了。返回地址是后进先出的，所以用一个栈：调用时压入返回地址，<code>ret</code>时弹出栈顶作为预测目标。这叫<strong>返回地址栈<span class="term" tabindex="0" role="button" data-en="return address stack" data-def="返回地址栈。函数调用时压入返回地址，返回指令ret时弹出栈顶作为预测目标。">RAS</span></strong>(Return Address Stack)。哪些指令算调用、算返回，RISC-V规范有约定：<code>rd</code>是x1或x5的JAL、JALR是调用，<code>rd</code>是<span class="term" tabindex="0" role="button" data-en="zero register" data-def="编号x0的通用寄存器，也叫zero。它的值恒为0，写入被忽略，常用来丢弃不需要的结果或参与比较。">x0</span>、<code>rs1</code>是x1或x5的JALR是返回。</p>
 <p>无论哪种方案，猜错了都由EX按真实结果纠正，和ch1.03一样丢3拍。所以<strong>预测器只影响性能，不影响正确性</strong>。</p>
 <h2 id="预测器的选择"><a class="anchor" href="#预测器的选择">#</a>预测器的选择</h2>
 <h3 id="评估工具与指标"><a class="anchor" href="#评估工具与指标">#</a>评估工具与指标</h3>
 <p>比较用两个工具，各管一段：</p>
 <ul>
 <li><strong>bpsim</strong>(<code>tools/bptrace/bpsim</code>): 只模拟预测器。先用Spike跑出程序的分支轨迹，再让不同的预测器配置猜同一份轨迹，数出每种配置猜错多少次，按「EX纠正3拍、ID改道2拍」折算成CPI损失。一种配置几秒钟，适合扫几百种组合；</li>
-<li><strong>qmodel</strong>: 模拟整条流水线，逐拍推算，算出总拍数和Top-Down各项。比bpsim慢，但能反映取指气泡、队列吸收这些和流水线有关的效果，用来确认bpsim选出来的配置，后面还要和RTL逐拍对照。</li>
+<li><strong>qmodel</strong>: 模拟整条流水线，逐拍推算，算出总拍数和Top-Down各项。比bpsim慢，但能反映取指<span class="term" tabindex="0" role="button" data-en="bubble" data-def="流水线某一级在某一拍没有有效指令可做，用有效位为0表示。气泡不改变状态，只占一拍。">气泡</span>、队列吸收这些和流水线有关的效果，用来确认bpsim选出来的配置，后面还要和RTL逐拍对照。</li>
 </ul>
 <p>比较的指标是三个：分支CPI损失(每条指令因分支丢多少拍)，MPKI(每千条指令猜错几次)，存储位数(LUT和触发器的开销)。负载除了CoreMark，还看dhrystone、qsort等9个程序的均值，防止选出一个只对CoreMark有效的配置。</p>
 <h3 id="预测器类型"><a class="anchor" href="#预测器类型">#</a>预测器类型</h3>
@@ -312,7 +312,7 @@ IF2       btb_rd_q比较标签，判断跳不跳，选目标，寄存(if_redirec
 下一IF1   if_redirect_q作为选下一PC的一个来源                       2 + 地址</code></pre></figure>
 <p>代价是<strong>预测对了也丢1拍</strong>：分支在IF2查出要跳，IF1那一拍已经按顺序取了分支后面那一块，要作废。</p>
 <h3 id="取指宽度"><a class="anchor" href="#取指宽度">#</a>取指宽度</h3>
-<p>这1拍可以靠取指加宽吸收。IF1一拍取一个8字节块，即两条指令，ID每拍只拿一条，多出来的放进取指队列。队列平时是满的，前端空1拍，ID照样有指令可拿。用bpsim的取指时序模型量这1拍的代价：</p>
+<p>这1拍可以靠取指加宽吸收。IF1一拍取一个8字节块，即两条指令，ID每拍只拿一条，多出来的放进<span class="term" tabindex="0" role="button" data-en="fetch queue" data-def="IF2和ID之间存放已经取到的指令的队列。流水线冻结或冲刷时，队列里的指令可以保留或作废。">取指队列</span>。队列平时是满的，前端空1拍，ID照样有指令可拿。用bpsim的取指时序模型量这1拍的代价：</p>
 <table>
 <thead>
 <tr>
@@ -332,7 +332,7 @@ IF2       btb_rd_q比较标签，判断跳不跳，选目标，寄存(if_redirec
 <p>取两条以后，这1拍几乎不用付了。所以定为每拍取2条，1拍气泡不再去优化。</p>
 <p>取指队列从4项加到8项。队列的流控只看寄存器：已占项数，加上IF2在途的一块，再加本拍要发的一整块，不超过深度才发读。上表的估算没有考虑这条流控规则。按这条规则，4项队列在每拍要留出一整块的空位，实际只能维持每拍1条，没有余量吸收空拍；8项是够用的最小2的幂。</p>
 <h3 id="id级回退"><a class="anchor" href="#id级回退">#</a>ID级回退</h3>
-<p>BTB只记跳过的指令。第一次遇到的跳转，或者被别名挤掉的，IF2都按顺序取下去，要等EX纠正，丢3拍。可是这些指令到了ID就已经译码，ID知道是JAL还是条件分支，也能用立即数算出目标<code>pc+imm</code>。所以在ID再看一次，下面几种情况直接改道，丢2拍，比EX少1拍。这叫<strong>ID级回退</strong>：</p>
+<p>BTB只记跳过的指令。第一次遇到的跳转，或者被别名挤掉的，IF2都按顺序取下去，要等EX纠正，丢3拍。可是这些指令到了ID就已经译码，ID知道是JAL还是条件分支，也能用<span class="term" tabindex="0" role="button" data-en="immediate" data-def="指令里直接编码的常数，用作运算操作数、访存偏移或跳转偏移。RISC-V按指令格式把立即数拆成几段，译码时再拼接并做符号扩展。">立即数</span>算出目标<code>pc+imm</code>。所以在ID再看一次，下面几种情况直接改道，丢2拍，比EX少1拍。这叫<strong>ID级回退</strong>：</p>
 <table>
 <thead>
 <tr>
@@ -462,13 +462,13 @@ RAS       4项                                   寄存器125位
 <span class="line"><span style="color:var(--shiki-token-keyword)">    if</span><span style="color:var(--shiki-foreground)"> (fq_head_i.fault </span><span style="color:var(--shiki-token-keyword)">||</span><span style="color:var(--shiki-foreground)"> dec.illegal </span><span style="color:var(--shiki-token-keyword)">||</span><span style="color:var(--shiki-foreground)"> dec.ebreak </span><span style="color:var(--shiki-token-keyword)">||</span><span style="color:var(--shiki-foreground)"> bp_off_i) fix </span><span style="color:var(--shiki-token-keyword)">=</span><span style="color:var(--shiki-token-constant)"> 1'b0</span><span style="color:var(--shiki-foreground)">;</span></span>
 <span class="line"><span style="color:var(--shiki-token-keyword)">end</span></span></code></pre></figure>
 <p><code>fix</code>是组合信号，<code>rv32_core</code>只在这条指令离开ID那一拍把它寄存成<code>id_redirect_q</code>，所以一条指令只改道一次。改道过的指令把ID的预测写进<code>id_ex_q</code>，替换IF2的预测，EX按新的预测核对。</p>
-<p>EX核对时不能串「前递 -&gt; 加法 -&gt; 比较」。B和JAL的<code>pc+imm</code>在ID算好随<code>id_ex_q</code>带来，EX只比较两个寄存器；JALR在ID预先算出「预测目标 - imm」，EX只比较前递后的<code>rs1</code>和它是否相等，真实目标<code>rs1+imm</code>照常算，只进纠正目标：</p>
+<p>EX核对时不能串「<span class="term" tabindex="0" role="button" data-en="bypass, forwarding" data-def="把尚未写回寄存器堆的结果直接从流水线寄存器送给后面的指令，不等写回就读到新值，减少冻结拍数。">前递</span> -&gt; 加法 -&gt; 比较」。B和JAL的<code>pc+imm</code>在ID算好随<code>id_ex_q</code>带来，EX只比较两个寄存器；JALR在ID预先算出「预测目标 - imm」，EX只比较前递后的<code>rs1</code>和它是否相等，真实目标<code>rs1+imm</code>照常算，只进纠正目标：</p>
 <figure class="code" data-lang="systemverilog"><div class="code-bar"><button class="code-toggle" type="button" aria-expanded="true" aria-label="折叠代码" title="折叠代码"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="code-tools"><span class="code-lang">SystemVerilog</span><button class="copy" type="button" aria-label="复制代码" title="复制代码">复制</button></span></div><pre><code><span class="line"><span style="color:var(--shiki-token-keyword)">assign</span><span style="color:var(--shiki-foreground)"> tgt_ok    </span><span style="color:var(--shiki-token-keyword)">=</span><span style="color:var(--shiki-foreground)"> is_jalr_i </span><span style="color:var(--shiki-token-keyword)">?</span><span style="color:var(--shiki-foreground)"> (rs1_i </span><span style="color:var(--shiki-token-keyword)">==</span><span style="color:var(--shiki-foreground)"> jalr_cmp_i) </span><span style="color:var(--shiki-token-keyword)">:</span><span style="color:var(--shiki-foreground)"> (pred_i.tgt </span><span style="color:var(--shiki-token-keyword)">==</span><span style="color:var(--shiki-foreground)"> br_tgt_i);</span></span>
 <span class="line"><span style="color:var(--shiki-token-keyword)">assign</span><span style="color:var(--shiki-foreground)"> fix_dir_o </span><span style="color:var(--shiki-token-keyword)">=</span><span style="color:var(--shiki-foreground)"> taken_o </span><span style="color:var(--shiki-token-keyword)">!=</span><span style="color:var(--shiki-foreground)"> pred_i.taken;</span></span>
 <span class="line"><span style="color:var(--shiki-token-keyword)">assign</span><span style="color:var(--shiki-foreground)"> fix_o     </span><span style="color:var(--shiki-token-keyword)">=</span><span style="color:var(--shiki-foreground)"> fix_dir_o </span><span style="color:var(--shiki-token-keyword)">||</span><span style="color:var(--shiki-foreground)"> (taken_o </span><span style="color:var(--shiki-token-keyword)">&#x26;&#x26;</span><span style="color:var(--shiki-token-keyword)"> !</span><span style="color:var(--shiki-foreground)">tgt_ok);</span></span>
 <span class="line"><span style="color:var(--shiki-token-keyword)">assign</span><span style="color:var(--shiki-foreground)"> fix_pc_o  </span><span style="color:var(--shiki-token-keyword)">=</span><span style="color:var(--shiki-foreground)"> taken_o </span><span style="color:var(--shiki-token-keyword)">?</span><span style="color:var(--shiki-foreground)"> target_o </span><span style="color:var(--shiki-token-keyword)">:</span><span style="color:var(--shiki-token-keyword)"> {</span><span style="color:var(--shiki-foreground)">link_i, </span><span style="color:var(--shiki-token-constant)">2'b00</span><span style="color:var(--shiki-token-keyword)">}</span><span style="color:var(--shiki-foreground)">;</span></span></code></pre></figure>
 <p><code>mqctl</code>(0x7C0)的bit1可以关掉预测，关掉后IF2一律给「未命中、不跳」，ID不回退，与ch1.03的拍数相同。</p>
-<p>这一版RTL的验证结果：riscv-tests rv32ui 42个通过41个(<code>ma_data</code>是预期失败用例)，rv32um 8个全部通过，都经过Difftest，没有不一致；定向测试用例14个全部通过，新加的<code>bp.S</code>、<code>bp_dyn.S</code>覆盖BTB命中、别名、方向翻转和RAS溢出。性能模型与RTL的计时区段拍数只差2拍，相邻指令离开EX的间隔逐条相同。</p>
+<p>这一版RTL的验证结果：<span class="term" tabindex="0" role="button" data-en="RISC-V official tests" data-def="RISC-V官方的指令测试集，按指令类别分组成rv32ui、rv32mi等套件。每组用例自检，并通过Difftest与Spike对比。">riscv-tests</span> rv32ui 42个通过41个(<code>ma_data</code>是预期失败用例)，rv32um 8个全部通过，都经过<span class="term" tabindex="0" role="button" data-en="differential testing" data-def="每提交一条指令就把RTL的提交记录和Spike的执行日志逐条对比，比较PC、指令、写回值和特权级，发现不一致就报出这条指令。">Difftest</span>，没有不一致；<span class="term" tabindex="0" role="button" data-en="directed test" data-def="针对riscv-tests覆盖不到的场景手写的测试程序，每个测一种情况，例如数据冒险、中断到来的时机、store后紧跟load。">定向测试</span>用例14个全部通过，新加的<code>bp.S</code>、<code>bp_dyn.S</code>覆盖BTB命中、别名、方向翻转和RAS溢出。性能模型与RTL的计时区段拍数只差2拍，相邻指令离开EX的间隔逐条相同。</p>
 <table>
 <thead>
 <tr>
@@ -499,8 +499,8 @@ RAS       4项                                   寄存器125位
 </tbody></table>
 <p>br_mispred从0.300降到0.047，与扫描时的估算0.049一致。</p>
 <h2 id="时序收敛"><a class="anchor" href="#时序收敛">#</a>时序收敛</h2>
-<p>上面的RTL跑通了全部回归测试，接下来要看它能不能跑到100 MHz。把<code>rv_cpu_top</code>单独拿去综合和布局布线，这叫OOC实现(out-of-context)，结果是时序余量 +0.839 ns。余量是正的，100 MHz能跑；但ch1.03是 +1.136 ns，加了预测器以后少了0.3 ns。</p>
-<p>余量为正只是能用。后面几节还要往这颗核里加Cache、MMU、双发射，整片实现时布局也比OOC差，今天的余量就是以后的余地。所以每一节新加的路径要求余量至少1.5 ns，不够就要改到够。</p>
+<p>上面的RTL跑通了全部回归测试，接下来要看它能不能跑到100 MHz。把<code>rv_cpu_top</code>单独拿去综合和布局布线，这叫<span class="term" tabindex="0" role="button" data-en="out-of-context" data-def="只对一个模块做综合和实现，不带顶层和其他模块，用来得到这个模块单独的时序余量、最差路径和资源用量。">OOC实现</span>(out-of-context)，结果是<span class="term" tabindex="0" role="button" data-en="slack" data-def="时钟周期减去路径延迟后剩下的时间。余量为正表示能满足时序，数值越大频率余量越大；Vivado报告里用WNS表示最差路径的余量。">时序余量</span> +0.839 ns。余量是正的，100 MHz能跑；但ch1.03是 +1.136 ns，加了预测器以后少了0.3 ns。</p>
+<p>余量为正只是能用。后面几节还要往这颗核里加Cache、MMU、双<span class="term" tabindex="0" role="button" data-en="issue" data-def="把指令从ID级送进EX级。发射的指令下一拍在EX执行；本拍没发射就在EX放一个气泡。">发射</span>，整片实现时布局也比OOC差，今天的余量就是以后的余地。所以每一节新加的路径要求余量至少1.5 ns，不够就要改到够。</p>
 <p>先看最差的那条路径。起点是取指队列读指针<code>rd_ptr_q</code>，它要驱动约190个负载；终点是<code>id_ex_q.jalr_cmp</code>，中间14级逻辑，布线占62%。改掉它，再跑一次实现，看下一条最差的是谁，这样一轮一轮地改。本节一共跑了16轮。每轮改完都重跑全部回归测试，CoreMark计时区段始终是10561978拍(1路)或10510318拍(2路)，<strong>所有改动都不改拍数</strong>。</p>
 <figure class="code out" data-lang="out"><div class="code-bar"><button class="code-toggle" type="button" aria-expanded="true" aria-label="折叠代码" title="折叠代码"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="code-tools"><span class="code-lang">输出</span><button class="copy" type="button" aria-label="复制代码" title="复制代码">复制</button></span></div><pre><code>轮  路数  时序余量  最差路径族(起点 -&gt; 终点)                 级数  布线
 1   1     +0.839    rd_ptr_q -&gt; id_ex_q.jalr_cmp              14    62%
@@ -541,11 +541,11 @@ RAS       4项                                   寄存器125位
 <p>代价是<code>id_ex_q</code>多33位。同一类问题还有三处：</p>
 <ul>
 <li><strong>立即数等译码器</strong>(第2轮)：ID的<code>pc+imm</code>用译码器的<code>dec.imm</code>，要等操作码译完、非法判定算完，再从五种立即数格式里选一种。<code>pc+imm</code>只给B和JAL用，两者操作码只差bit3，改成按这一位从指令字直接取两种格式，加法前省掉约5级。</li>
-<li><strong>栈顶修正等冻结判定</strong>(第4轮)：修正栈顶要看EX里那一条本拍压不压、弹不弹，这两个信号含<code>ex_go</code>，而<code>ex_go</code>含MEM2的MMIO冻结判定。于是MEM2判定 -&gt; <code>ex_go</code> -&gt; 栈顶修正 -&gt; 30位比较 -&gt; 改道目标串在一拍里。ID的结果只在<code>issue_go</code>那拍被采用，那一拍冻结一定为0，所以给ID的那一份压弹信号去掉冻结条件。</li>
-<li><strong>改道判定等非法判定</strong>(第5轮)：<code>dec.is_jal</code>这些位在非法指令时被译码器清0，所以要等非法判定。改成直接看操作码和funct3。非法指令即使被BTB误命中、在ID改道回<code>pc+4</code>，照样在MEM2进trap，结果不变。</li>
+<li><strong>栈顶修正等<span class="term" tabindex="0" role="button" data-en="stall" data-def="流水线某级在这一拍停住不动，保持原有指令和流水级寄存器，后面的级注入气泡。冻结由load-use、MMIO等待应答、除法迭代等引起。">冻结</span>判定</strong>(第4轮)：修正栈顶要看EX里那一条本拍压不压、弹不弹，这两个信号含<code>ex_go</code>，而<code>ex_go</code>含MEM2的<span class="term" tabindex="0" role="button" data-en="memory-mapped I/O" data-def="把外设寄存器映射到地址空间，用load/store访问。CPU访问TCM窗口以外的地址时走MMIO口，交给仿真平台或SoC的外设模型。">MMIO</span>冻结判定。于是MEM2判定 -&gt; <code>ex_go</code> -&gt; 栈顶修正 -&gt; 30位比较 -&gt; 改道目标串在一拍里。ID的结果只在<code>issue_go</code>那拍被采用，那一拍冻结一定为0，所以给ID的那一份压弹信号去掉冻结条件。</li>
+<li><strong>改道判定等非法判定</strong>(第5轮)：<code>dec.is_jal</code>这些位在非法指令时被译码器清0，所以要等非法判定。改成直接看操作码和<span class="term" tabindex="0" role="button" data-en="function field" data-def="指令字 [14:12] 的3位功能字段。在同一个opcode下区分具体操作，例如load用funct3区分lw、lh、lb和有无符号扩展。">funct3</span>。非法指令即使被BTB误命中、在ID改道回<code>pc+4</code>，照样在MEM2进<span class="term" tabindex="0" role="button" data-en="trap" data-def="同步异常和异步中断的统称。发生trap时硬件保存现场：mepc、mcause、mtval等，然后跳到mtvec；mret从trap返回。">trap</span>，结果不变。</li>
 </ul>
 <h3 id="大扇出使能上的控制位与记账逻辑"><a class="anchor" href="#大扇出使能上的控制位与记账逻辑">#</a>大扇出使能上的控制位与记账逻辑</h3>
-<p>第8轮的最差路径只有5级，布线却占89%。<code>mqctl</code>的BP_OFF位在IF2的命中判定里与了一次，于是这个CSR寄存器串在标签比较、预测跳转判定后面，去驱动取指队列8项的写使能。改法是在IF1末把读出的有效位按BP_OFF清0，IF2的判定里不再出现<code>mqctl</code>：</p>
+<p>第8轮的最差路径只有5级，布线却占89%。<code>mqctl</code>的BP_OFF位在IF2的命中判定里与了一次，于是这个<span class="term" tabindex="0" role="button" data-en="control and status register" data-def="控制和状态寄存器。独立于通用寄存器，用来配置特权级、记录trap现场、提供计数器等，12位地址最多4096个。">CSR</span>寄存器串在标签比较、预测跳转判定后面，去驱动取指队列8项的写使能。改法是在IF1末把读出的有效位按BP_OFF清0，IF2的判定里不再出现<code>mqctl</code>：</p>
 <figure class="code" data-lang="systemverilog"><div class="code-bar"><button class="code-toggle" type="button" aria-expanded="true" aria-label="折叠代码" title="折叠代码"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="code-tools"><span class="code-lang">SystemVerilog</span><button class="copy" type="button" aria-label="复制代码" title="复制代码">复制</button></span></div><pre><code><span class="line"><span style="color:var(--shiki-token-comment)">// 改前：IF2 判定里再与一次</span></span>
 <span class="line"><span style="color:var(--shiki-foreground)">hit[b] </span><span style="color:var(--shiki-token-keyword)">=</span><span style="color:var(--shiki-foreground)"> hit[b] </span><span style="color:var(--shiki-token-keyword)">&#x26;&#x26;</span><span style="color:var(--shiki-foreground)"> HAS_BTB </span><span style="color:var(--shiki-token-keyword)">&#x26;&#x26;</span><span style="color:var(--shiki-token-keyword)"> !</span><span style="color:var(--shiki-foreground)">bp_off_i;</span></span>
 <span class="line"></span>
@@ -561,8 +561,8 @@ RAS       4项                                   寄存器125位
 <h3 id="lutram推断"><a class="anchor" href="#lutram推断">#</a>LUTRAM推断</h3>
 <p>第9轮查资源时发现，<code>bpu</code>用了2171个LUT、3239个触发器，BTB和方向表都被做成了触发器。前9轮的路径和LUT数都受这件事影响。原因有三层，用只综合连查了三次：</p>
 <ol>
-<li>写下标里带变量存储体号<code>upd_i.pc[2]</code>，Vivado不推断成RAM。改成按存储体、路generate出独立数组，体与路的选择放进写使能。方向表这一步就推断成了<code>RAM128X1D</code>。</li>
-<li>BTB的元素是结构体，结构体数组也不推断RAM。改成平铺的位向量后，又因为读出紧接着寄存，被当成同步读推断进BRAM；32×40位要占一整块BRAM，读地址还要走到BRAM列。</li>
+<li>写下标里带变量存储体号<code>upd_i.pc[2]</code>，<span class="term" tabindex="0" role="button" data-en="synthesis and implementation tool" data-def="Xilinx的综合与实现工具。综合把RTL翻译成LUT、触发器、BRAM等组成的网表，实现做布局布线并给出路径延迟，用来得到时序余量、最差路径和资源用量。">Vivado</span>不推断成RAM。改成按存储体、路generate出独立数组，体与路的选择放进写使能。方向表这一步就推断成了<code>RAM128X1D</code>。</li>
+<li>BTB的元素是结构体，结构体数组也不推断RAM。改成平铺的位向量后，又因为读出紧接着寄存，被当成同步读推断进<span class="term" tabindex="0" role="button" data-en="block RAM" data-def="FPGA的片上存储块。QM2的TCM用BRAM实现，占用的块数计入资源用量。">BRAM</span>；32×40位要占一整块BRAM，读地址还要走到BRAM列。</li>
 <li>加上综合属性<code>ram_style = &quot;distributed&quot;</code>，推断成<code>RAM32M</code>。</li>
 </ol>
 <figure class="code" data-lang="systemverilog"><div class="code-bar"><button class="code-toggle" type="button" aria-expanded="true" aria-label="折叠代码" title="折叠代码"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="code-tools"><span class="code-lang">SystemVerilog</span><button class="copy" type="button" aria-label="复制代码" title="复制代码">复制</button></span></div><pre><code><span class="line"><span style="color:var(--shiki-token-keyword)">for</span><span style="color:var(--shiki-foreground)"> (</span><span style="color:var(--shiki-token-keyword)">genvar</span><span style="color:var(--shiki-foreground)"> b </span><span style="color:var(--shiki-token-keyword)">=</span><span style="color:var(--shiki-token-constant)"> 0</span><span style="color:var(--shiki-foreground)">; b </span><span style="color:var(--shiki-token-keyword)">&#x3C;</span><span style="color:var(--shiki-token-constant)"> 2</span><span style="color:var(--shiki-foreground)">; b</span><span style="color:var(--shiki-token-keyword)">++</span><span style="color:var(--shiki-foreground)">) </span><span style="color:var(--shiki-token-keyword)">begin</span><span style="color:var(--shiki-foreground)"> : g_bank</span></span>
@@ -595,7 +595,7 @@ RAS       4项                                   寄存器125位
 <td>+0.985 / +0.082 ns</td>
 </tr>
 <tr>
-<td>Fmax</td>
+<td><span class="term" tabindex="0" role="button" data-en="maximum frequency" data-def="最高工作频率，由关键路径的延迟决定。100MHz时钟周期10ns，时序余量越大，能达到的Fmax越高。">Fmax</span></td>
 <td>110.8 MHz</td>
 <td>110.9 MHz</td>
 </tr>
@@ -623,7 +623,7 @@ RAS       4项                                   寄存器125位
 <p>两者Fmax相同，差0.014 ns，在布局的随机范围内。2路的ID改道从每千条5.4次降到2.4次，绝对分数高0.7%，代价是156个LUT。默认取2路。2路新加的路径(两路标签比较 -&gt; 选路 -&gt; 预测跳转)最差一条 +2.801 ns，没有成为最差路径。</p>
 <h3 id="遗留路径"><a class="anchor" href="#遗留路径">#</a>遗留路径</h3>
 <p>本节新加的路径只剩一条低于1.5 ns：2路时ID改道到<code>id_redirect_q</code>，+1.330 ns。它的起点是取指队列读指针<code>rd_ptr_q</code>，与第16轮的最差族同源：队列读出直接接冒险检查，这个结构从1.01就有，本节ID加了逻辑后更紧。</p>
-<p>另外两族低于1.5 ns的路径不是本节加的：CSR写路径(读改写后扇出到各CSR，+0.985 ns，是OOC的最差族)，以及前递 -&gt; AGU -&gt; TCM访存阵列读地址(+1.077 ns)。这两族在1.07换成Cache时随访存路径一起重写。</p>
+<p>另外两族低于1.5 ns的路径不是本节加的：CSR写路径(读改写后扇出到各CSR，+0.985 ns，是OOC的最差族)，以及前递 -&gt; AGU -&gt; <span class="term" tabindex="0" role="button" data-en="tightly coupled memory" data-def="紧耦合存储。直接接在流水线上的片上BRAM存储，读写固定1拍，不经过Cache和总线。QM2在ch1.01到ch1.06使用TCM，ch1.07换成Cache。">TCM</span>访存阵列读地址(+1.077 ns)。这两族在1.07换成Cache时随访存路径一起重写。</p>
 <p>整片实现(<code>fpga_top_mini</code>，CoreMark在板上BRAM里跑)的时序余量是 +1.220 ns，最差族同样是<code>rd_ptr_q</code> -&gt; <code>id_ex_q</code>。</p>
 <h2 id="本节结果"><a class="anchor" href="#本节结果">#</a>本节结果</h2>
 <p>所有数字是tag <code>ch1.04</code>(BTB 64项2路组相联、bimodal 256项、RAS 4项，TCM 128 KiB)。</p>
@@ -636,7 +636,7 @@ RAS       4项                                   寄存器125位
 </thead>
 <tbody><tr>
 <td>功能</td>
-<td>Verilator lint静态检查无警告；rv32ui 42个通过41个(<code>ma_data</code>预期失败)，rv32um 8/8，rv32mi 16个通过15个(<code>pmpaddr</code>属1.05)，都经过Difftest；定向测试用例14/14；单元测试4/4</td>
+<td><span class="term" tabindex="0" role="button" data-en="RTL simulator" data-def="RTL仿真器，把RTL编译成C++ 程序，逐拍计算所有寄存器，属于周期精确仿真。它不模拟门延迟和布线，不能给出最高频率。">Verilator</span> lint静态检查无警告；rv32ui 42个通过41个(<code>ma_data</code>预期失败)，rv32um 8/8，rv32mi 16个通过15个(<code>pmpaddr</code>属1.05)，都经过Difftest；定向测试用例14/14；单元测试4/4</td>
 </tr>
 <tr>
 <td>性能</td>
@@ -894,6 +894,50 @@ document.getElementById('themeBtn').addEventListener('click', () => {
   addEventListener('scroll', upd, { passive: true });
   addEventListener('resize', upd);
   upd();
+})();
+// 术语提示：点击正文里带虚线下划线的词条，弹出完整解释；再点一次、点空白或按 Esc 关闭
+(() => {
+  const pop = document.createElement('div');
+  pop.className = 'term-pop'; pop.hidden = true; pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-label', '术语解释');
+  pop.innerHTML = '<div class="term-pop-head"><b class="term-pop-name"></b><span class="term-pop-en"></span></div><p class="term-pop-def"></p>';
+  document.body.append(pop);
+  let cur = null;
+  const close = () => {
+    if (!cur) return;
+    pop.hidden = true; cur.setAttribute('aria-expanded', 'false'); cur = null;
+  };
+  const place = () => {
+    if (!cur) return;
+    const r = cur.getBoundingClientRect();
+    if (r.bottom < 0 || r.top > innerHeight) { close(); return; }
+    const pw = pop.offsetWidth, ph = pop.offsetHeight;
+    const x = Math.min(Math.max(8, r.left + r.width / 2 - pw / 2), innerWidth - pw - 8);
+    let y = r.bottom + 8;
+    if (y + ph > innerHeight - 8) y = Math.max(8, r.top - ph - 8);
+    pop.style.left = x + 'px'; pop.style.top = y + 'px';
+  };
+  const open = el => {
+    cur = el;
+    pop.querySelector('.term-pop-name').textContent = el.textContent;
+    const en = el.dataset.en || '';
+    const enEl = pop.querySelector('.term-pop-en');
+    enEl.textContent = en; enEl.hidden = !en;
+    pop.querySelector('.term-pop-def').textContent = el.dataset.def || '';
+    pop.hidden = false; el.setAttribute('aria-expanded', 'true');
+    place();
+  };
+  document.addEventListener('click', e => {
+    const t = e.target.closest && e.target.closest('.term');
+    if (t) { e.preventDefault(); t === cur ? close() : open(t); return; }
+    if (cur && !pop.contains(e.target)) close();
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { close(); return; }
+    const t = e.target.closest && e.target.closest('.term');
+    if (t && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); t === cur ? close() : open(t); }
+  });
+  addEventListener('scroll', place, { passive: true });
+  addEventListener('resize', place);
 })();
 </script>
 </body>

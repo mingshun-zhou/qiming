@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>1.02 M模式CSR、异常、中断与性能计数器 · QIMING 教程</title>
+<title>1.02 M模式CSR、中断与性能计数器 · QIMING 教程</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230c0b0a'/%3E%3Ccircle cx='16' cy='12' r='4' fill='%23e07a2b'/%3E%3Cline x1='6' y1='20' x2='26' y2='20' stroke='%23f4f1ea' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
 <script>try{if(localStorage.getItem('qm-theme')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}</script>
-<link rel="stylesheet" href="docs.css?v=e402c331">
+<link rel="stylesheet" href="docs.css?v=99c5d431">
 </head>
 <body>
 
@@ -19,7 +19,7 @@
     <span><b>QIMING</b><small>从零手搓 RISC-V SoC</small></span>
   </a>
   <div class="side-ver"><i></i>教程草稿 · 未发布</div>
-  <nav><details class="nav-group" data-g="00"><summary><span>00</span>环境与方法<i class="chev"></i></summary><a href="ch0.html"><em>0</em>开发环境</a></details><details class="nav-group" data-g="01" open><summary><span>01</span>CPU<i class="chev"></i></summary><a href="ch1.00.html"><em>1.0</em>CPU微架构基础</a><a href="ch1.00a.html"><em>1.00a</em>RISC-V指令集基础</a><a href="ch1.00b.html"><em>1.00b</em>CPU微架构设计流程</a><a href="ch1.01.html"><em>1.01</em>最小可运行CPU</a><a href="ch1.02.html" class="active"><em>1.02</em>M模式CSR、异常、中断与性能计数器</a><ul class="ptree"><li class="p2 has" data-sec="m模式csr与中断设计"><div class="prow"><button class="ptog" type="button" aria-label="展开或收起"></button><a href="#m模式csr与中断设计" data-h="m模式csr与中断设计">M模式CSR与中断设计</a></div><ul class="ptree3"><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#本节补齐的csr" data-h="本节补齐的csr">本节补齐的CSR</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#中断的精确响应" data-h="中断的精确响应">中断的精确响应</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#中断提前寄存" data-h="中断提前寄存">中断提前寄存</a></div></li></ul></li><li class="p2 has" data-sec="rtl实现"><div class="prow"><button class="ptog" type="button" aria-label="展开或收起"></button><a href="#rtl实现" data-h="rtl实现">RTL实现</a></div><ul class="ptree3"><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#改动文件清单" data-h="改动文件清单">改动文件清单</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#中断通路" data-h="中断通路">中断通路：csr_unit、wbu与lsu</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#top-down硬件性能计数器csr_hpm" data-h="top-down硬件性能计数器csr_hpm">Top-Down硬件性能计数器csr_hpm</a></div></li></ul></li><li class="p2 has" data-sec="验证与性能"><div class="prow"><button class="ptog" type="button" aria-label="展开或收起"></button><a href="#验证与性能" data-h="验证与性能">验证与性能</a></div><ul class="ptree3"><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#功能验证" data-h="功能验证">功能验证</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#性能与三方校准" data-h="性能与三方校准">性能与三方校准</a></div></li></ul></li><li class="p2 has" data-sec="时序收敛"><div class="prow"><button class="ptog" type="button" aria-label="展开或收起"></button><a href="#时序收敛" data-h="时序收敛">时序收敛</a></div><ul class="ptree3"><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#问题" data-h="问题">问题</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#改法" data-h="改法">改法：64位计数器次态只由寄存器算出</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#结果" data-h="结果">结果</a></div></li></ul></li><li class="p2" data-sec="本节结果"><div class="prow"><span class="ptog none"></span><a href="#本节结果" data-h="本节结果">本节结果</a></div></li></ul><span class="todo"><em>1.03</em>M 扩展：乘除法</span><a href="ch1.04.html"><em>1.04</em>分支预测</a><span class="todo"><em>1.05</em>S/U 特权级与 PMP</span><span class="todo"><em>1.06</em>Sv32 地址转换</span><span class="todo"><em>1.07</em>L1 Cache 与 AXI</span><span class="todo"><em>1.08</em>总线接口 BIU</span><span class="todo"><em>1.09</em>A 扩展：原子指令</span><span class="todo"><em>1.10</em>顺序双发射</span><span class="todo"><em>1.11</em>性能优化</span></details><details class="nav-group" data-g="02"><summary><span>02</span>SoC 集成与外设<i class="chev"></i></summary><span class="todo"><em>2.01</em>最小 SoC 与仿真平台</span><span class="todo"><em>2.02</em>地址映射与 AXI crossbar</span><span class="todo"><em>2.03</em>APB 总线、SYSCON 与 GPIO</span><span class="todo"><em>2.04</em>UART 串口</span><span class="todo"><em>2.05</em>中断：CLINT 与 PLIC</span><span class="todo"><em>2.06</em>跨时钟域与 DDR3</span><span class="todo"><em>2.07</em>SPI：QSPI Flash 与 SD 卡</span></details><details class="nav-group" data-g="03"><summary><span>03</span>Tiny-GPU<i class="chev"></i></summary><span class="todo"><em>3.01</em>SIMT 核与指令集</span><span class="todo"><em>3.02</em>GPU 访存</span><span class="todo"><em>3.03</em>GPU 接入 SoC</span></details><details class="nav-group" data-g="04"><summary><span>04</span>启动 Linux<i class="chev"></i></summary><span class="todo"><em>4.01</em>BootROM</span><span class="todo"><em>4.02</em>OpenSBI 与设备树</span><span class="todo"><em>4.03</em>内核与根文件系统</span><span class="todo"><em>4.04</em>RTL 仿真启动 Linux</span><span class="todo"><em>4.05</em>GPU 驱动与用户程序</span><span class="todo"><em>4.06</em>SD 卡驱动、关机与重启</span></details><details class="nav-group" data-g="05"><summary><span>05</span>固化启动<i class="chev"></i></summary><span class="todo"><em>5.01</em>JTAG 加载</span><span class="todo"><em>5.02</em>从 QSPI Flash 启动</span></details></nav>
+  <nav><details class="nav-group" data-g="00"><summary><span>00</span>环境与方法<i class="chev"></i></summary><a href="ch0.html"><em>0</em>开发环境</a></details><details class="nav-group" data-g="01" open><summary><span>01</span>CPU<i class="chev"></i></summary><a href="ch1.00.html"><em>1.0</em>CPU微架构基础</a><a href="ch1.00a.html"><em>1.00a</em>RISC-V指令集基础</a><a href="ch1.00b.html"><em>1.00b</em>CPU微架构设计流程</a><a href="ch1.01.html"><em>1.01</em>最小可运行CPU</a><a href="ch1.02.html" class="active"><em>1.02</em>M模式CSR、中断与性能计数器</a><ul class="ptree"><li class="p2 has" data-sec="m模式csr与中断设计"><div class="prow"><button class="ptog" type="button" aria-label="展开或收起"></button><a href="#m模式csr与中断设计" data-h="m模式csr与中断设计">M模式CSR与中断设计</a></div><ul class="ptree3"><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#本节补齐的csr" data-h="本节补齐的csr">本节补齐的CSR</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#中断的精确响应" data-h="中断的精确响应">中断的精确响应</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#中断提前寄存" data-h="中断提前寄存">中断提前寄存</a></div></li></ul></li><li class="p2 has" data-sec="rtl实现"><div class="prow"><button class="ptog" type="button" aria-label="展开或收起"></button><a href="#rtl实现" data-h="rtl实现">RTL实现</a></div><ul class="ptree3"><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#改动文件清单" data-h="改动文件清单">改动文件清单</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#中断通路" data-h="中断通路">中断通路：csr_unit、wbu与lsu</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#top-down硬件性能计数器csr_hpm" data-h="top-down硬件性能计数器csr_hpm">Top-Down硬件性能计数器csr_hpm</a></div></li></ul></li><li class="p2 has" data-sec="验证与性能"><div class="prow"><button class="ptog" type="button" aria-label="展开或收起"></button><a href="#验证与性能" data-h="验证与性能">验证与性能</a></div><ul class="ptree3"><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#功能验证" data-h="功能验证">功能验证</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#性能与三方校准" data-h="性能与三方校准">性能与三方校准</a></div></li></ul></li><li class="p2 has" data-sec="时序收敛"><div class="prow"><button class="ptog" type="button" aria-label="展开或收起"></button><a href="#时序收敛" data-h="时序收敛">时序收敛</a></div><ul class="ptree3"><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#问题" data-h="问题">问题</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#改法" data-h="改法">改法：64位计数器次态只由寄存器算出</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#结果" data-h="结果">结果</a></div></li></ul></li><li class="p2" data-sec="本节结果"><div class="prow"><span class="ptog none"></span><a href="#本节结果" data-h="本节结果">本节结果</a></div></li></ul><span class="todo"><em>1.03</em>M 扩展：乘除法</span><a href="ch1.04.html"><em>1.04</em>分支预测</a><span class="todo"><em>1.05</em>S/U 特权级与 PMP</span><span class="todo"><em>1.06</em>Sv32 地址转换</span><span class="todo"><em>1.07</em>L1 Cache 与 AXI</span><span class="todo"><em>1.08</em>总线接口 BIU</span><span class="todo"><em>1.09</em>A 扩展：原子指令</span><span class="todo"><em>1.10</em>顺序双发射</span><span class="todo"><em>1.11</em>性能优化</span></details><details class="nav-group" data-g="02"><summary><span>02</span>SoC 集成与外设<i class="chev"></i></summary><span class="todo"><em>2.01</em>最小 SoC 与仿真平台</span><span class="todo"><em>2.02</em>地址映射与 AXI crossbar</span><span class="todo"><em>2.03</em>APB 总线、SYSCON 与 GPIO</span><span class="todo"><em>2.04</em>UART 串口</span><span class="todo"><em>2.05</em>中断：CLINT 与 PLIC</span><span class="todo"><em>2.06</em>跨时钟域与 DDR3</span><span class="todo"><em>2.07</em>SPI：QSPI Flash 与 SD 卡</span></details><details class="nav-group" data-g="03"><summary><span>03</span>Tiny-GPU<i class="chev"></i></summary><span class="todo"><em>3.01</em>SIMT 核与指令集</span><span class="todo"><em>3.02</em>GPU 访存</span><span class="todo"><em>3.03</em>GPU 接入 SoC</span></details><details class="nav-group" data-g="04"><summary><span>04</span>启动 Linux<i class="chev"></i></summary><span class="todo"><em>4.01</em>BootROM</span><span class="todo"><em>4.02</em>OpenSBI 与设备树</span><span class="todo"><em>4.03</em>内核与根文件系统</span><span class="todo"><em>4.04</em>RTL 仿真启动 Linux</span><span class="todo"><em>4.05</em>GPU 驱动与用户程序</span><span class="todo"><em>4.06</em>SD 卡驱动、关机与重启</span></details><details class="nav-group" data-g="05"><summary><span>05</span>固化启动<i class="chev"></i></summary><span class="todo"><em>5.01</em>JTAG 加载</span><span class="todo"><em>5.02</em>从 QSPI Flash 启动</span></details></nav>
   <div class="side-foot">
     <a href="../index.html">↗ 项目首页</a>
     <a href="https://github.com/mingshun-zhou" target="_blank" rel="noreferrer">↗ GitHub</a>
@@ -39,10 +39,10 @@
   <div class="page">
     <main>
       <div class="eyebrow">CHAPTER 01<i>/</i><b>1.02</b></div>
-      <h1>1.02 M模式CSR、异常、中断与性能计数器</h1>
+      <h1>1.02 M模式CSR、中断与性能计数器</h1>
       <div class="meta-row"><div><span>tag <code>ch1.02</code></span><span>Verilator + Spike</span></div><a href="https://github.com/mingshun-zhou" target="_blank" rel="noreferrer">查看本节代码 ↗</a></div>
       <article class="prose">
-<p>上一节搭起了能跑RV32I的七级流水线核，但只支持同步异常和极少数CSR，还不能响应外部定时器和软件中断，也无法在开发板上直接读取硬件性能计数。本节在不改动流水线主数据通路的前提下，补齐<strong>M模式</strong>（machine mode）CSR、<strong>异步中断</strong>（asynchronous interrupt）以及进行Top-Down统计所需要的硬件计数器<code>mhpmcounter3-9</code>。</p>
+<p>上一节搭起了能跑<span class="term" tabindex="0" role="button" data-en="RV32I Base Integer Instruction Set" data-def="RISC-V的32位基础整数指令集，包含整数运算、load/store、分支跳转、CSR指令和系统指令。本系列以RV32I为起点，其余能力以扩展的形式逐节加入。">RV32I</span>的七级<span class="term" tabindex="0" role="button" data-en="pipeline" data-def="把一条指令的执行拆成多个阶段，多条指令重叠在不同阶段同时执行。单发射流水线每拍最多完成一条指令。">流水线</span>核，但只支持<span class="term" tabindex="0" role="button" data-en="synchronous exception" data-def="由当前指令直接触发的异常，例如非法指令、地址不对齐、访问错误、ecall。处理完后通常重新执行或跳过出错指令。">同步异常</span>和极少数<span class="term" tabindex="0" role="button" data-en="control and status register" data-def="控制和状态寄存器。独立于通用寄存器，用来配置特权级、记录trap现场、提供计数器等，12位地址最多4096个。">CSR</span>，还不能响应外部定时器和软件中断，也无法在开发板上直接读取硬件性能计数。本节在不改动流水线主<span class="term" tabindex="0" role="button" data-en="datapath" data-def="完成一条指令各步所需的部件按数据流动方向连起来，包括PC、指令存储器、译码器、寄存器堆、ALU、数据存储器等。">数据通路</span>的前提下，补齐<strong>M模式</strong>（machine mode）CSR、<strong><span class="term" tabindex="0" role="button" data-en="asynchronous interrupt" data-def="来自核外设备的中断，与当前指令无关。响应时保存被打断指令的地址，返回后继续执行。本系列ch1.02加入M模式中断。">异步中断</span></strong>（asynchronous interrupt）以及进行<span class="term" tabindex="0" role="button" data-en="Top-Down analysis" data-def="一种性能分析方法：按发射槽位把每一拍归类成retiring、bad_speculation、frontend_bound和backend_bound等类别，再逐层细分停顿原因，最后画出CPI栈图。">Top-Down</span>统计所需要的硬件计数器<code>mhpmcounter3-9</code>。</p>
 <table>
 <thead>
 <tr class="tcap"><th colspan="3">本节新增</th></tr>
@@ -54,11 +54,11 @@
 </thead>
 <tbody><tr>
 <td>CSR</td>
-<td><code>mstatus</code>、<code>misa</code>、<code>mtvec</code>直接模式、<code>mscratch</code>、<code>mepc</code>、<code>mcause</code>、<code>mtval</code>及只读<span class="st-id">ID</span>寄存器</td>
-<td><code>mie</code>、<code>mip</code>、<code>mtvec</code><strong>向量模式</strong>（vectored mode）、<code>mcounteren</code>、<code>mcountinhibit</code>、基础计数器扩展Zicntr（<code>mcycle</code>/<code>minstret</code>/<code>time</code>及用户态只读映射）、<code>mhpmcounter3-9</code></td>
+<td><code><span class="term" tabindex="0" role="button" data-en="machine status register" data-def="M模式状态寄存器。保存全局中断使能MIE、进入trap前的特权级MPP和中断使能MPIE，还包含S模式相关位以及MPRV、SUM、MXR、TVM、TW、TSR等。">mstatus</span></code>、<code><span class="term" tabindex="0" role="button" data-en="machine ISA register" data-def="M模式指令集寄存器，报告支持的指令集扩展和特权级。最高两位 [31:30] 是MXL，1表示32位；其余每位对应一个扩展或特权级，如I、M、A、S、U。">misa</span></code>、<code><span class="term" tabindex="0" role="button" data-en="machine trap-vector base-address register" data-def="M模式的trap入口地址寄存器。BASE指定入口；MODE为0是直接模式，所有trap都跳到BASE；MODE为1是向量模式，中断跳到BASE+4×原因码。">mtvec</span></code>直接模式、<code>mscratch</code>、<code><span class="term" tabindex="0" role="button" data-en="machine exception program counter" data-def="M模式异常程序计数器。trap时保存要返回的PC：同步异常是出错指令的PC，异步中断是被打断指令的PC；mret时写回PC。">mepc</span></code>、<code><span class="term" tabindex="0" role="button" data-en="machine cause register" data-def="M模式trap原因寄存器。bit31为1表示异步中断、0表示同步异常，低31位是原因码，例如2是非法指令，11是M模式ecall。">mcause</span></code>、<code><span class="term" tabindex="0" role="button" data-en="machine trap value register" data-def="M模式trap附加信息寄存器。非法指令异常时存出错指令的指令字，地址不对齐、访问错误或页错误时存出错地址，其他异常写0。">mtval</span></code>及只读<span class="st-id">ID</span>寄存器</td>
+<td><code>mie</code>、<code>mip</code>、<code>mtvec</code><strong><span class="term" tabindex="0" role="button" data-en="vectored mode" data-def="mtvec.MODE=1时的模式：同步异常跳BASE，中断跳到BASE+4×原因码，每个中断源有独立入口。MODE=0为直接模式，所有trap跳BASE。">向量模式</span></strong>（vectored mode）、<code>mcounteren</code>、<code>mcountinhibit</code>、基础计数器扩展<span class="term" tabindex="0" role="button" data-en="standard extension for base counters and timers" data-def="RISC-V的标准扩展之一，定义cycle、time、instret三个计数器和它们的用户态只读映射。">Zicntr</span>（<code>mcycle</code>/<code>minstret</code>/<code>time</code>及用户态只读映射）、<code>mhpmcounter3-9</code></td>
 </tr>
 <tr>
-<td>trap</td>
+<td><span class="term" tabindex="0" role="button" data-en="trap" data-def="同步异常和异步中断的统称。发生trap时硬件保存现场：mepc、mcause、mtval等，然后跳到mtvec；mret从trap返回。">trap</span></td>
 <td>只支持同步异常</td>
 <td>M模式外部中断MEI、软件中断MSI和定时器中断MTI；都在<span class="st-mem">MEM2</span>精确响应</td>
 </tr>
@@ -69,13 +69,13 @@
 </tr>
 <tr>
 <td>功能验证手段</td>
-<td>riscv-tests分别在Spike和RTL仿真上运行并提交，Difftest逐条比对两个平台的提交记录</td>
+<td><span class="term" tabindex="0" role="button" data-en="RISC-V official tests" data-def="RISC-V官方的指令测试集，按指令类别分组成rv32ui、rv32mi等套件。每组用例自检，并通过Difftest与Spike对比。">riscv-tests</span>分别在<span class="term" tabindex="0" role="button" data-en="RISC-V ISA simulator" data-def="RISC-V官方的功能模拟器，工作在ISA级，逐条执行指令，没有流水线。本项目用它当绝对正确参考模型，其他平台的执行结果都要和它对比。">Spike</span>和RTL仿真上运行并提交，<span class="term" tabindex="0" role="button" data-en="differential testing" data-def="每提交一条指令就把RTL的提交记录和Spike的执行日志逐条对比，比较PC、指令、写回值和特权级，发现不一致就报出这条指令。">Difftest</span>逐条比对两个平台的<span class="term" tabindex="0" role="button" data-en="commit trace" data-def="RTL每提交一条指令写一行，记录PC、指令、写回值、特权级和trap信息，Difftest拿它和Spike比较。">提交记录</span></td>
 <td><code>spike_lockstep</code>，根据RTL仿真的提交记录<strong>锁步</strong>（lockstep）运行Spike；开发板/仿真/模型三方校准</td>
 </tr>
 </tbody></table>
 <h2 id="m模式csr与中断设计"><a class="anchor" href="#m模式csr与中断设计">#</a>M模式CSR与中断设计</h2>
 <h3 id="本节补齐的csr"><a class="anchor" href="#本节补齐的csr">#</a>本节补齐的CSR</h3>
-<p>本节CSR的范围与Spike配置<code>--isa=rv32i_zicsr_zifencei_zicntr --priv=mu --pmpregions=0</code>保持一致。其中Zicsr（CSR读写指令）与Zifencei（取指屏障<em>fence.i</em>）已在上一节实现，本节新增的<code>Zicntr</code>是RISC-V的基础计数器扩展，定义了<code>cycle</code>、<code>time</code>、<code>instret</code>三个64位标准计数器。本节补齐的CSR按用途分为三组：</p>
+<p>本节CSR的范围与Spike配置<code>--isa=rv32i_zicsr_zifencei_zicntr --priv=mu --pmpregions=0</code>保持一致。其中<span class="term" tabindex="0" role="button" data-en="standard extension for CSR instructions" data-def="RISC-V的标准扩展之一，定义CSR读写指令csrrw、csrrs、csrrc及立即数形式。">Zicsr</span>（CSR读写指令）与<span class="term" tabindex="0" role="button" data-en="standard extension for instruction-fetch fence" data-def="RISC-V的标准扩展之一，定义fence.i指令：清空流水线和指令缓存，让后面取到修改过的新指令。">Zifencei</span>（取指屏障<em>fence.i</em>）已在上一节实现，本节新增的<code>Zicntr</code>是RISC-V的基础计数器扩展，定义了<code>cycle</code>、<code>time</code>、<code>instret</code>三个64位标准计数器。本节补齐的CSR按用途分为三组：</p>
 <table>
 <thead>
 <tr class="tcap"><th colspan="3">本节新增与扩充的CSR</th></tr>
@@ -96,17 +96,17 @@
 <td><code>mcycle</code>与<code>minstret</code>为64位可读写；<code>cycle</code>/<code>instret</code>/<code>time</code>为只读映射，<code>time</code>取外部<code>mtime_i</code>；U模式读<code>cycle</code>/<code>time</code>/<code>instret</code>时，<code>mcounteren</code>对应位（CY/TM/IR）必须为1，否则报非法指令；<code>mcountinhibit</code>可写CY（bit0）、IR（bit2）与HPM3-9（bit9:3），TM位恒0</td>
 </tr>
 <tr>
-<td><strong>硬件性能计数器</strong>（hardware performance counter，缩写HPM）</td>
+<td><strong><span class="term" tabindex="0" role="button" data-en="hardware performance counter, HPM" data-def="CSR里按事件递增的计数器。QM2的mhpmcounter3-9固定统计Top-Down第二层的七类发射槽位，板上可直接读出。">硬件性能计数器</span></strong>（hardware performance counter，缩写HPM）</td>
 <td><code>mhpmcounter3-9(h)</code>（0xB03-0xB09、0xB83-0xB89）</td>
-<td>固定统计Top-Down第二层的7类发射槽位，可读写；未使用的<code>mhpmcounter10-31(h)</code>与<code>mhpmevent3-31</code>读0写忽略；未实现<code>Zihpm</code>（用户态性能计数器只读扩展），用户态<code>hpmcounter3-31</code>访问报非法指令</td>
+<td>固定统计Top-Down第二层的7类<span class="term" tabindex="0" role="button" data-en="issue slot" data-def="Top-Down统计的单位：每拍每条发射通道一个槽位，单发射每拍1个，双发射每拍2个。每个槽位按这一拍发出了有效指令还是为什么空着归类。">发射槽位</span>，可读写；未使用的<code>mhpmcounter10-31(h)</code>与<code>mhpmevent3-31</code>读0写忽略；未实现<code>Zihpm</code>（用户态性能计数器只读扩展），用户态<code>hpmcounter3-31</code>访问报非法指令</td>
 </tr>
 </tbody></table>
-<p>没有S模式与PMP，访问<code>satp</code>、<code>medeleg</code>、<code>mideleg</code>和<code>pmpcfg</code>/<code>pmpaddr</code>一律报非法指令。在<code>mcycle</code>或<code>minstret</code>的任一半被软件写入的那一拍，被写的计数器不再自增，保证下一条指令读出的正是刚写入的值，这与RISC-V非特权规范Zicsr一章以及<code>rv32mi-p-instret_overflow</code>用例的要求一致。</p>
+<p>没有S模式与<span class="term" tabindex="0" role="button" data-en="physical memory protection" data-def="物理内存保护。M模式把物理地址空间划成16个区域，每个区域单独设读、写、执行权限；S和U访问被拒绝的地址时报告访问异常。">PMP</span>，访问<code>satp</code>、<code>medeleg</code>、<code>mideleg</code>和<code>pmpcfg</code>/<code>pmpaddr</code>一律报非法指令。在<code>mcycle</code>或<code>minstret</code>的任一半被软件写入的那一拍，被写的计数器不再自增，保证下一条指令读出的正是刚写入的值，这与RISC-V非特权规范Zicsr一章以及<code>rv32mi-p-instret_overflow</code>用例的要求一致。</p>
 <h3 id="中断的精确响应"><a class="anchor" href="#中断的精确响应">#</a>中断的精确响应</h3>
 <p>在非流水线CPU里，指令一条条串行执行。按经典教材划分，一条指令依次经过取指周期、间址周期、执行周期和中断周期；对应到RISC-V的典型五级流程，就是IF、<span class="st-id">ID</span>、<span class="st-ex">EX</span>、MEM、<span class="st-wb">WB</span>全部走完之后，再检查一次中断。</p>
-<p>此时本条指令已完成，下一条指令还没开始，这个时间窗口天然适合进行中断检查：若没发生中断就按顺序取下一条指令，有中断就进入中断周期进行中断响应:保存断点PC，并将执行流重定向到trap入口</p>
+<p>此时本条指令已完成，下一条指令还没开始，这个时间窗口天然适合进行中断检查：若没发生中断就按顺序取下一条指令，有中断就进入中断周期进行中断响应:保存断点PC，并将执行流<span class="term" tabindex="0" role="button" data-en="redirect" data-def="改变下一条取指地址，原因可以是分支纠正、ID级重定向、trap、mret或fence.i。重定向和冲刷通常成对出现。">重定向</span>到trap入口</p>
 <figure class="fig"><img src="img/ch1.02/irq-cycle-cmp.jpg" alt="图1：非流水线指令周期与典型五级流程对照"><figcaption>图1：非流水线指令周期与典型五级流程对照</figcaption></figure>
-<p>换成流水线后，同一拍里有多条指令同时停在各级流水线上，不再有“上一条已写回、下一条未取指”的边界。因此必须在流水线里固定选定某一级作为<strong>中断检查点</strong>（interrupt check point）：中断到来时，比这一级老的指令照常提交，停在这一级及之后的指令全部作废，<code>mepc</code>记录停在这一级的那条指令的PC，这样<em>mret</em>返回后程序才能接上这条指令继续执行。</p>
+<p>换成流水线后，同一拍里有多条指令同时停在各级流水线上，不再有“上一条已写回、下一条未取指”的边界。因此必须在流水线里固定选定某一级作为<strong><span class="term" tabindex="0" role="button" data-en="interrupt check point" data-def="流水线里固定选定的某一级，异步中断只在这一级响应。这一级之前的指令已经提交，这一级及之后的指令被冲刷，mepc记录这一级的PC。QM2定在MEM2。">中断检查点</span></strong>（interrupt check point）：中断到来时，比这一级老的指令照常提交，停在这一级及之后的指令全部作废，<code>mepc</code>记录停在这一级的那条指令的PC，这样<em>mret</em>返回后程序才能接上这条指令继续执行。</p>
 <p>本核把中断检查点放在<span class="st-mem">MEM2</span>，与同步异常共用同一个提交点：<span class="st-mem">MEM2</span>之前的指令都已经提交，<span class="st-mem">MEM2</span>及之后的指令都还没有改写寄存器堆、CSR或内存。当t7拍在<span class="st-mem">MEM2</span>采纳中断时，流水线里各级指令的处理如下：</p>
 <ul>
 <li><strong>更老的指令I1（在WB）</strong>：已经提交，照常写回寄存器堆，不受影响。</li>
@@ -114,10 +114,10 @@
 <li><strong>更年轻的指令I3~I7（在MEM1/EX/ID/IF2/IF1）</strong>：下一拍全部作废，<span class="st-if">IF1</span>按<code>trap_vec</code>重定向至中断入口。</li>
 </ul>
 <figure class="fig"><img src="img/ch1.02/irq-timing.svg" alt="图2：中断响应时的流水线时空图"><figcaption>图2：中断响应时的流水线时空图</figcaption></figure>
-<p>在<span class="st-mem">MEM2</span>采纳中断时，需要区分MMIO和TCM两类访存指令：</p>
+<p>在<span class="st-mem">MEM2</span>采纳中断时，需要区分<span class="term" tabindex="0" role="button" data-en="memory-mapped I/O" data-def="把外设寄存器映射到地址空间，用load/store访问。CPU访问TCM窗口以外的地址时走MMIO口，交给仿真平台或SoC的外设模型。">MMIO</span>和<span class="term" tabindex="0" role="button" data-en="tightly coupled memory" data-def="紧耦合存储。直接接在流水线上的片上BRAM存储，读写固定1拍，不经过Cache和总线。QM2在ch1.01到ch1.06使用TCM，ch1.07换成Cache。">TCM</span>两类访存指令：</p>
 <ul>
 <li><strong>MMIO访问不可中断</strong>：如果上图中的I2是load/store(MMIO)，它在t7拍刚进入<span class="st-mem">MEM2</span>就已经向外设发出了请求，即使只是读操作也可能带有副作用（例如清除状态位或弹出串口FIFO），因此不能中途作废。I2照常等待应答并进入<span class="st-wb">WB</span>提交，中断推迟到下一条指令I3进入<span class="st-mem">MEM2</span>时再响应。</li>
-<li><strong>TCM访问可中断</strong>：如果在设计时把store(TCM)排除在可中断指令之外，遇到连续写内存的循环时中断会被长期推迟。但对于走到<span class="st-mem">MEM2</span>的store(TCM)指令，决定写不写TCM的<code>lsu</code>和决定打不打断它的<code>wbu</code>必须达成一致：即store如果被<code>wbu</code>中断了，<code>lsu</code>就不应该写TCM。如果两边不一致，要么<code>wbu</code>打断了它（<em>mret</em>返回后还会重做），<code>lsu</code>却已经把数据写进内存；要么<code>wbu</code>让它提交了，<code>lsu</code>却把写入吞掉了。   具体到电路上，TCM的store写使能<code>st_q</code>是在<span class="st-mem">MEM1</span>拍末就提前算好寄存的，进<span class="st-mem">MEM2</span>后直接送给BRAM，不能等到<span class="st-mem">MEM2</span>再临时取消。好在本核的中断挂起信号<code>irq_pend_q</code>也是提前一拍算好寄存的，所以让<code>lsu</code>在<span class="st-mem">MEM1</span>算<code>st_q</code>时，顺带看一眼还未寄存的<code>irq_pend_nxt</code>（它就是下一拍<code>wbu</code>会看到的<code>irq_pend_q</code>）即可。仍以上图中的I2为store(TCM)为例：<ul>
+<li><strong>TCM访问可中断</strong>：如果在设计时把store(TCM)排除在可中断指令之外，遇到连续写内存的循环时中断会被长期推迟。但对于走到<span class="st-mem">MEM2</span>的store(TCM)指令，决定写不写TCM的<code>lsu</code>和决定打不打断它的<code>wbu</code>必须达成一致：即store如果被<code>wbu</code>中断了，<code>lsu</code>就不应该写TCM。如果两边不一致，要么<code>wbu</code>打断了它（<em>mret</em>返回后还会重做），<code>lsu</code>却已经把数据写进内存；要么<code>wbu</code>让它提交了，<code>lsu</code>却把写入吞掉了。   具体到电路上，TCM的store写使能<code>st_q</code>是在<span class="st-mem">MEM1</span>拍末就提前算好寄存的，进<span class="st-mem">MEM2</span>后直接送给<span class="term" tabindex="0" role="button" data-en="block RAM" data-def="FPGA的片上存储块。QM2的TCM用BRAM实现，占用的块数计入资源用量。">BRAM</span>，不能等到<span class="st-mem">MEM2</span>再临时取消。好在本核的中断挂起信号<code>irq_pend_q</code>也是提前一拍算好寄存的，所以让<code>lsu</code>在<span class="st-mem">MEM1</span>算<code>st_q</code>时，顺带看一眼还未寄存的<code>irq_pend_nxt</code>（它就是下一拍<code>wbu</code>会看到的<code>irq_pend_q</code>）即可。仍以上图中的I2为store(TCM)为例：<ul>
 <li><strong>t6拍（MEM1）</strong>：I2在<span class="st-mem">MEM1</span>，有中断待响应（<code>irq_pend_nxt=1</code>），拍末<code>lsu</code>把<code>st_q</code>清0，<code>csr_unit</code>把<code>irq_pend_q</code>置1。</li>
 <li><strong>t7拍（MEM2）</strong>：I2到达<span class="st-mem">MEM2</span>时，<code>st_q=0</code>不写TCM，<code>wbu</code>看到<code>irq_pend_q=1</code>触发中断，两边达成一致。</li>
 </ul>
@@ -125,50 +125,11 @@
 </ul>
 <h3 id="中断提前寄存"><a class="anchor" href="#中断提前寄存">#</a>中断提前寄存</h3>
 <p>一次中断判定要做的计算不少：先做<code>mip&amp;mie</code>过滤和全局使能（<code>mstatus.MIE</code>）检查，再按<code>MEI &gt; MSI &gt; MTI</code>仲裁优先级，向量模式下还要算<code>mtvec + 4×原因码</code>。如果全塞在<span class="st-mem">MEM2</span>同一拍里算完，组合路径会明显拉长。</p>
-<p>因此本核把这一串计算提前一拍完成，在拍末寄存为<code>irq_pend_q</code>、<code>irq_code_q</code>和<code>irq_vec_q</code>。到<span class="st-mem">MEM2</span>时，<code>wbu</code>直接拿寄存器输出做trap判定即可。这样做只是让外部中断晚一拍被<span class="st-mem">MEM2</span>看到，对异步中断的正确性没有影响。</p>
-<p>但提前寄存会带来一个问题：<code>irq_pend_q</code>和<code>irq_vec_q</code>比<code>mstatus</code>、<code>mie</code>、<code>mtvec</code>晚一拍更新，紧跟在后面的下一条指令会看到过时的中断状态。</p>
-<p>假设定时器中断已挂起（<code>mip.MTIP=1</code>）、全局中断原本关闭。连续两条指令I1，I2：</p>
-<figure class="code out" data-lang="out"><div class="code-bar"><button class="code-toggle" type="button" aria-expanded="true" aria-label="折叠代码" title="折叠代码"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="code-title">开中断后紧跟关中断</span><span class="code-tools"><span class="code-lang">输出</span><button class="copy" type="button" aria-label="复制代码" title="复制代码">复制</button></span></div><pre><code>csrsi mstatus, 8    # I1：开中断（mstatus.MIE = 1）
-csrci mstatus, 8    # I2：关中断（mstatus.MIE = 0）</code></pre></figure>
-<table>
-<thead>
-<tr class="tcap"><th colspan="5">不冲刷时连续开关中断的逐拍状态（mip.MTIP=1）</th></tr>
-<tr>
-<th><strong>拍号</strong></th>
-<th><strong>MEM2里的指令</strong></th>
-<th><strong>mstatus.MIE</strong></th>
-<th><strong>irq_pend_q</strong></th>
-<th><strong>本拍末，时钟上升沿</strong></th>
-</tr>
-</thead>
-<tbody><tr>
-<td><strong>t1</strong></td>
-<td><strong>I1（开中断）</strong></td>
-<td><code>0</code></td>
-<td><code>0</code></td>
-<td>I1提交→<code>MIE</code>变成<code>1</code>；但<code>irq_pend_q</code>采的是沿前的<code>MIE=0</code>，仍是<code>0</code></td>
-</tr>
-<tr>
-<td><strong>t2</strong></td>
-<td><strong>I2（关中断）</strong></td>
-<td><code>1</code></td>
-<td><strong><code>0</code></strong></td>
-<td><code>wbu</code>看到<code>irq_pend_q=0</code>，放行I2→<code>MIE</code>变回<code>0</code>；同时<code>irq_pend_q</code>采到沿前的<code>MIE=1</code>，变成<code>1</code></td>
-</tr>
-<tr>
-<td><strong>t3</strong></td>
-<td>I3</td>
-<td><code>0</code></td>
-<td><strong><code>1</code></strong></td>
-<td>本该在I2响应的中断被拖到I2之后，在关中断状态下误触发中断</td>
-</tr>
-</tbody></table>
-<p>写<code>mie</code>同理；写<code>mtvec</code>则是下一条指令刚好撞上中断时会跳到旧的入口地址。</p>
-<p><strong>解决方法</strong>：软件写<code>mstatus</code>、<code>mie</code>或<code>mtvec</code>在<span class="st-mem">MEM2</span>提交时顺手触发冲刷（<code>csr_flush_o</code>），作废紧跟在后面的I2，让<span class="st-if">IF1</span>从<code>pc+4</code>重新取指。t2拍末<code>irq_pend_q</code>和<code>irq_vec_q</code>就已按新值更新，等重取的I2重新走完<span class="st-if">IF1</span>到<span class="st-mem">MEM1</span>回到<span class="st-mem">MEM2</span>时，中断就能在I2执行前正常响应。这类CSR写操作在程序里占比极低，每次多花约4拍对整体性能几乎没有影响；<code>trap</code>和<em>mret</em>虽然也会修改<code>mstatus.MIE</code>，但它们本身就会冲刷流水线，所以不会遇到这个问题。</p>
+<p>因此本核把这一串计算提前一拍完成，在拍末寄存为<code>irq_pend_q</code>、<code>irq_code_q</code>和<code>irq_vec_q</code>。到<span class="st-mem">MEM2</span>时，<code>wbu</code>直接拿寄存器输出做trap判定即可。</p>
 <figure class="fig"><img src="img/ch1.02/irq-path.jpg" alt="图3：中断提前一拍寄存与MEM2判定通路"><figcaption>图3：中断提前一拍寄存与MEM2判定通路</figcaption></figure>
 <h2 id="rtl实现"><a class="anchor" href="#rtl实现">#</a>RTL实现</h2>
 <h3 id="改动文件清单"><a class="anchor" href="#改动文件清单">#</a>改动文件清单</h3>
-<p>本节不改流水线级数、前递和取指结构，RTL改动集中在5个核心文件（均在<code>hw/ip/rv_cpu/rtl/</code>下），<code>rv_cpu_top.sv</code>与<code>rv32_pkg.sv</code>只做中断引脚和CSR地址常量透传：</p>
+<p>本节不改流水线级数、<span class="term" tabindex="0" role="button" data-en="bypass, forwarding" data-def="把尚未写回寄存器堆的结果直接从流水线寄存器送给后面的指令，不等写回就读到新值，减少冻结拍数。">前递</span>和取指结构，RTL改动集中在5个核心文件（均在<code>hw/ip/rv_cpu/rtl/</code>下），<code>rv_cpu_top.sv</code>与<code>rv32_pkg.sv</code>只做中断引脚和CSR地址常量透传：</p>
 <figure class="code plain" data-lang="text"><div class="code-bar"><button class="code-toggle" type="button" aria-expanded="true" aria-label="折叠代码" title="折叠代码"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="code-title">本节新增与修改的RTL文件</span><span class="code-tools"><span class="code-lang"></span><button class="copy" type="button" aria-label="复制代码" title="复制代码">复制</button></span></div><pre><code>hw/ip/rv_cpu/rtl/
   core/
     rv32_core.sv        接入中断引脚与mtime，Top-Down分类信号同时送td_*探针和csr_hpm
@@ -184,7 +145,7 @@ csrci mstatus, 8    # I2：关中断（mstatus.MIE = 0）</code></pre></figure>
 <li>拍末寄存后的<code>irq_pend_q</code>等信号送到下一拍<span class="st-mem">MEM2</span>的<code>wbu</code></li>
 <li>尚未寄存的次态<code>irq_pend_d</code>经<code>irq_pend_nxt_o</code>送给<span class="st-mem">MEM1</span>的<code>lsu</code></li>
 </ol>
-<figure class="code" data-lang="systemverilog"><div class="code-bar"><button class="code-toggle" type="button" aria-expanded="true" aria-label="折叠代码" title="折叠代码"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="code-title">csr_unit：中断提前一拍寄存与CSR写冲刷</span><span class="code-tools"><span class="code-lang">SystemVerilog</span><button class="copy" type="button" aria-label="复制代码" title="复制代码">复制</button></span></div><pre><code><span class="line"><span style="color:var(--shiki-token-comment)">/* 第一步：写mstatus/mie/mtvec时产生冲刷请求（不看commit，由wbu在提交时采用） */</span></span>
+<figure class="code" data-lang="systemverilog"><div class="code-bar"><button class="code-toggle" type="button" aria-expanded="true" aria-label="折叠代码" title="折叠代码"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="code-title">csr_unit：中断提前一拍寄存与CSR写<span class="term" tabindex="0" role="button" data-en="flush" data-def="把错误路径上的指令作废。发生分支纠正、trap、mret或fence.i时，冲刷比它们年轻的指令，下一拍从新的PC重新取指。">冲刷</span></span><span class="code-tools"><span class="code-lang">SystemVerilog</span><button class="copy" type="button" aria-label="复制代码" title="复制代码">复制</button></span></div><pre><code><span class="line"><span style="color:var(--shiki-token-comment)">/* 第一步：写mstatus/mie/mtvec时产生冲刷请求（不看commit，由wbu在提交时采用） */</span></span>
 <span class="line"><span style="color:var(--shiki-token-keyword)">assign</span><span style="color:var(--shiki-foreground)"> csr_flush_o </span><span style="color:var(--shiki-token-keyword)">=</span><span style="color:var(--shiki-foreground)"> (csr_op_i </span><span style="color:var(--shiki-token-keyword)">!=</span><span style="color:var(--shiki-foreground)"> CSR_OP_NONE) </span><span style="color:var(--shiki-token-keyword)">&#x26;&#x26;</span><span style="color:var(--shiki-foreground)"> write_intent</span></span>
 <span class="line"><span style="color:var(--shiki-token-keyword)">                  &#x26;&#x26;</span><span style="color:var(--shiki-foreground)"> ((csr_addr_i </span><span style="color:var(--shiki-token-keyword)">==</span><span style="color:var(--shiki-foreground)"> CSR_MSTATUS) </span><span style="color:var(--shiki-token-keyword)">||</span><span style="color:var(--shiki-foreground)"> (csr_addr_i </span><span style="color:var(--shiki-token-keyword)">==</span><span style="color:var(--shiki-foreground)"> CSR_MIE)</span></span>
 <span class="line"><span style="color:var(--shiki-token-keyword)">                      ||</span><span style="color:var(--shiki-foreground)"> (csr_addr_i </span><span style="color:var(--shiki-token-keyword)">==</span><span style="color:var(--shiki-foreground)"> CSR_MTVEC));</span></span>
@@ -233,7 +194,7 @@ csrci mstatus, 8    # I2：关中断（mstatus.MIE = 0）</code></pre></figure>
 <span class="line"><span style="color:var(--shiki-token-keyword)">              &#x26;&#x26;</span><span style="color:var(--shiki-foreground)"> (m1_i.mem_op </span><span style="color:var(--shiki-token-keyword)">==</span><span style="color:var(--shiki-foreground)"> MEM_STORE);</span></span>
 <span class="line"><span style="color:var(--shiki-token-keyword)">end</span></span></code></pre></figure>
 <h3 id="top-down硬件性能计数器csr_hpm"><a class="anchor" href="#top-down硬件性能计数器csr_hpm">#</a>Top-Down硬件性能计数器csr_hpm</h3>
-<p>ch1.01里在<code>rv32_core</code>末尾实现了发射点（<span class="st-id">ID</span>进<span class="st-ex">EX</span>）的Top-Down分类逻辑与3拍延迟线，当时只作为<code>td_*</code>探针供Verilator仿真读取。本节把同一组7类第二层信号直接接入新增模块<code>csr_hpm</code>，映射到<code>mhpmcounter3-9</code>，并在第三层探针中补入<code>td3_irq</code>（中断冲刷）和<code>td3_csr_flush</code>（写<code>mstatus</code>/<code>mie</code>/<code>mtvec</code>冲刷）。</p>
+<p>ch1.01里在<code>rv32_core</code>末尾实现了<span class="term" tabindex="0" role="button" data-en="issue" data-def="把指令从ID级送进EX级。发射的指令下一拍在EX执行；本拍没发射就在EX放一个气泡。">发射</span>点（<span class="st-id">ID</span>进<span class="st-ex">EX</span>）的Top-Down分类逻辑与3拍延迟线，当时只作为<code>td_*</code>探针供<span class="term" tabindex="0" role="button" data-en="RTL simulator" data-def="RTL仿真器，把RTL编译成C++ 程序，逐拍计算所有寄存器，属于周期精确仿真。它不模拟门延迟和布线，不能给出最高频率。">Verilator</span>仿真读取。本节把同一组7类第二层信号直接接入新增模块<code>csr_hpm</code>，映射到<code>mhpmcounter3-9</code>，并在第三层探针中补入<code>td3_irq</code>（中断冲刷）和<code>td3_csr_flush</code>（写<code>mstatus</code>/<code>mie</code>/<code>mtvec</code>冲刷）。</p>
 <p>单发射时每拍有1个发射槽位，每个槽位归且只归这7类中的一类，因此七个计数器之和严格等于经过的时钟拍数（<code>residual = cycles - 七类之和 = 0</code>）。因为硬件计数器和仿真探针共用同一组源信号，开发板、Verilator仿真与性能模型三方的统计口径统一。</p>
 <table>
 <thead>
@@ -267,7 +228,7 @@ csrci mstatus, 8    # I2：关中断（mstatus.MIE = 0）</code></pre></figure>
 <td><code>mhpmcounter6</code></td>
 <td><code>td_fe_latency</code></td>
 <td>Frontend Bound</td>
-<td>取指队列空且非冲刷造成</td>
+<td><span class="term" tabindex="0" role="button" data-en="fetch queue" data-def="IF2和ID之间存放已经取到的指令的队列。流水线冻结或冲刷时，队列里的指令可以保留或作废。">取指队列</span>空且非冲刷造成</td>
 </tr>
 <tr>
 <td><code>mhpmcounter7</code></td>
@@ -285,7 +246,7 @@ csrci mstatus, 8    # I2：关中断（mstatus.MIE = 0）</code></pre></figure>
 <td><code>mhpmcounter9</code></td>
 <td><code>td_mem_bound</code></td>
 <td>Backend Bound</td>
-<td>MMIO等待应答导致的冻结</td>
+<td>MMIO等待应答导致的<span class="term" tabindex="0" role="button" data-en="stall" data-def="流水线某级在这一拍停住不动，保持原有指令和流水级寄存器，后面的级注入气泡。冻结由load-use、MMIO等待应答、除法迭代等引起。">冻结</span></td>
 </tr>
 </tbody></table>
 <figure class="fig"><img src="img/ch1.02/hpm-flow.jpg" alt="图4：Top-Down分类与硬件性能计数器csr_hpm数据流"><figcaption>图4：Top-Down分类与硬件性能计数器csr_hpm数据流</figcaption></figure>
@@ -397,8 +358,8 @@ csrci mstatus, 8    # I2：关中断（mstatus.MIE = 0）</code></pre></figure>
 <span class="line"><span class="prompt">$ </span><span style="color:var(--shiki-token-comment)"># 裸机程序仿真（含timer_irq中断示例与逐拍计数器核对）</span></span>
 <span class="line"><span class="prompt">$ </span><span style="color:var(--shiki-token-function)">make</span><span style="color:var(--shiki-token-string)"> sw-sim</span></span></code></pre></figure>
 <h3 id="性能与三方校准"><a class="anchor" href="#性能与三方校准">#</a>性能与三方校准</h3>
-<p>本节未改动流水线主数据通路，<code>coremark_short</code>（30次迭代）仍是0.834 CoreMark/MHz、CPI 1.648，<code>qmodel</code>（配置<code>CSR_USE_BUBBLES=2</code>）计分区段为35948513拍，比RTL提交记录35948516拍少3拍。</p>
-<p>借助本节新增的<code>mhpmcounter3-9</code>，用同一份CoreMark 1000次迭代ELF在开发板（100MHz，跑分83.4，耗时11.98s）、Verilator仿真和<code>qmodel</code>上做三方校准：</p>
+<p>本节未改动流水线主数据通路，<code>coremark_short</code>（30次迭代）仍是0.834 <span class="term" tabindex="0" role="button" data-en="CoreMark per MHz" data-def="每兆赫兹时钟频率能跑的CoreMark分数，在量纲上相当于每个时钟周期完成的工作量。乘以Fmax得到绝对分数。">CoreMark/MHz</span>、<span class="term" tabindex="0" role="button" data-en="cycles per instruction" data-def="每条指令平均花的拍数。CPI=1表示每拍完成一条指令，越小性能越好。">CPI</span> 1.648，<code><span class="term" tabindex="0" role="button" data-en="performance model" data-def="本项目用C++ 写的性能模拟器，工作在微架构级，拍数是周期近似的。它调用Spike的库执行指令，按配置文件里的流水线规则推算每条指令在哪一拍发射。">qmodel</span></code>（配置<code>CSR_USE_BUBBLES=2</code>）<span class="term" tabindex="0" role="button" data-en="timed region" data-def="基准程序里参与计分的那部分，CoreMark和Embench都只统计这段程序的拍数或分数。">计分区段</span>为35948513拍，比RTL提交记录35948516拍少3拍。</p>
+<p>借助本节新增的<code>mhpmcounter3-9</code>，用同一份<span class="term" tabindex="0" role="button" data-en="CoreMark" data-def="嵌入式CPU基准程序，本项目的主要性能指标，只统计它的计分区段。分数常写成CoreMark/MHz，乘以Fmax得到绝对分数。">CoreMark</span> 1000次迭代ELF在开发板（100MHz，跑分83.4，耗时11.98s）、Verilator仿真和<code>qmodel</code>上做三方校准：</p>
 <table>
 <thead>
 <tr class="tcap"><th colspan="5">CoreMark 1000次迭代三方校准（板上100MHz vs Verilator vs qmodel）</th></tr>
@@ -477,17 +438,17 @@ csrci mstatus, 8    # I2：关中断（mstatus.MIE = 0）</code></pre></figure>
 <p>TCM连接下访存拍数固定，且计分区段内无MMIO访问。因此板上与Verilator仿真的9个计数器逐位相等，七类之和严格等于<code>mcycle</code>（<code>residual=0</code>）。</p>
 <p>按Top-Down第一层归类，占比为：Retiring 60.6%、Bad Speculation 35.4%（全为<code>br_mispred</code>）、Frontend Bound 0%、Backend Bound 4.0%（全为<code>core_bound</code>）。</p>
 <p><code>qmodel</code>在近12亿拍里与板上只差17拍（0.0000014%），且不随迭代次数增长，差异仅来自两端统计窗口起止点相差几条<em>csrr</em>指令。</p>
-<p>本节也用<code>rv32i</code>编译运行了<code>sw/bench</code>里的19个Embench-IoT程序与9个微基准，乘除法由libgcc软件例程完成，结果校验全部通过，Embench计分区段平均1026.5万拍。</p>
+<p>本节也用<code>rv32i</code>编译运行了<code>sw/bench</code>里的19个<span class="term" tabindex="0" role="button" data-en="Embench-IoT" data-def="一组19个嵌入式程序的基准集，用来交叉验证，避免微架构优化变成针对CoreMark的过拟合优化。汇总时取各程序计分区段拍数的几何平均。">Embench-IoT</span>程序与9个<span class="term" tabindex="0" role="button" data-en="microbenchmark" data-def="每个程序只考一个机制的测试程序，例如分支模式、依赖链、load-use。手算的拍数是确定的，用来检查模型和RTL有没有算错。">微基准</span>，乘除法由libgcc软件例程完成，结果校验全部通过，Embench计分区段平均1026.5万拍。</p>
 <h2 id="时序收敛"><a class="anchor" href="#时序收敛">#</a>时序收敛</h2>
 <h3 id="问题"><a class="anchor" href="#问题">#</a>问题</h3>
-<p>功能与性能验证通过后，进行时序收敛。时序结果由Vivado 2025.2.1综合、布局布线得到（器件XC7A100T-2，100MHz约束，TCM 128KiB）。</p>
-<p>第一次OOC实现的时序余量从ch1.01的+1.383ns降到+0.994ns，整片实现<code>fpga_top_mini</code>更是降到+0.431ns，低于整核OOC+1.5ns的目标。</p>
+<p>功能与性能验证通过后，进行时序收敛。时序结果由<span class="term" tabindex="0" role="button" data-en="synthesis and implementation tool" data-def="Xilinx的综合与实现工具。综合把RTL翻译成LUT、触发器、BRAM等组成的网表，实现做布局布线并给出路径延迟，用来得到时序余量、最差路径和资源用量。">Vivado</span> 2025.2.1综合、布局布线得到（器件XC7A100T-2，100MHz约束，TCM 128KiB）。</p>
+<p>第一次<span class="term" tabindex="0" role="button" data-en="out-of-context" data-def="只对一个模块做综合和实现，不带顶层和其他模块，用来得到这个模块单独的时序余量、最差路径和资源用量。">OOC实现</span>的<span class="term" tabindex="0" role="button" data-en="slack" data-def="时钟周期减去路径延迟后剩下的时间。余量为正表示能满足时序，数值越大频率余量越大；Vivado报告里用WNS表示最差路径的余量。">时序余量</span>从ch1.01的+1.383ns降到+0.994ns，整片实现<code>fpga_top_mini</code>更是降到+0.431ns，低于整核OOC+1.5ns的目标。</p>
 <p>最差的20条路径全部从<code>mem1_q.csr_addr</code>出发，按终点分为两族：</p>
 <ul>
 <li><strong>minstret族（4条，+0.994<del>+1.283ns，17</del>24级）</strong>：<code>mem1_q.csr_addr</code>经地址译码、合法性判定<code>csr_illegal</code>、<code>wbu</code>的trap判定（扇出122）算出<code>instret_i = m2_go &amp;&amp; !trap</code>，再把这1位送进<code>minstret_q + instret_i</code>的64位进位链。</li>
 <li><strong>mhpmcounter族（16条，+1.162<del>+1.286ns，22</del>24级）</strong>：虽然事件<code>ev_q</code>已经寄存，但计数器次态写成「软件写入时取读改写结果<code>wval</code>，否则取<code>cnt + ev_q</code>」。Vivado把这个二选一合进了进位链输入端，导致CSR地址译码、读出旧值、<em>csrrs</em>/<em>csrrc</em>读改写一路穿过整条16段CARRY4进位链。</li>
 </ul>
-<p>两族关键路径的原因相同：64位计数器的次态里混进了<span class="st-mem">MEM2</span>本拍才算出的组合信号，把「<span class="st-mem">MEM2</span>的CSR/trap判定」和「64位进位链」串成了同一条路径。</p>
+<p>两族<span class="term" tabindex="0" role="button" data-en="critical path" data-def="电路里最长的reg2reg路径。时钟周期不能短于关键路径的延迟，所以最高频率由它决定。">关键路径</span>的原因相同：64位计数器的次态里混进了<span class="st-mem">MEM2</span>本拍才算出的组合信号，把「<span class="st-mem">MEM2</span>的CSR/trap判定」和「64位进位链」串成了同一条路径。</p>
 <h3 id="改法"><a class="anchor" href="#改法">#</a>改法：64位计数器次态只由寄存器算出</h3>
 <p>64位计数器的次态输入只能来自寄存器，<span class="st-mem">MEM2</span>本拍算出的判定和写入结果只写进1位或32位寄存器，下一拍再落入64位计数器。具体分两处改动：</p>
 <ul>
@@ -543,7 +504,7 @@ csrci mstatus, 8    # I2：关中断（mstatus.MIE = 0）</code></pre></figure>
 </tr>
 </thead>
 <tbody><tr>
-<td>OOC时序余量 / Fmax</td>
+<td>OOC时序余量 / <span class="term" tabindex="0" role="button" data-en="maximum frequency" data-def="最高工作频率，由关键路径的延迟决定。100MHz时钟周期10ns，时序余量越大，能达到的Fmax越高。">Fmax</span></td>
 <td>+0.994ns / 111.0MHz</td>
 <td>+1.389ns / 116.1MHz（+0.395ns）</td>
 </tr>
@@ -832,6 +793,50 @@ document.getElementById('themeBtn').addEventListener('click', () => {
   addEventListener('scroll', upd, { passive: true });
   addEventListener('resize', upd);
   upd();
+})();
+// 术语提示：点击正文里带虚线下划线的词条，弹出完整解释；再点一次、点空白或按 Esc 关闭
+(() => {
+  const pop = document.createElement('div');
+  pop.className = 'term-pop'; pop.hidden = true; pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-label', '术语解释');
+  pop.innerHTML = '<div class="term-pop-head"><b class="term-pop-name"></b><span class="term-pop-en"></span></div><p class="term-pop-def"></p>';
+  document.body.append(pop);
+  let cur = null;
+  const close = () => {
+    if (!cur) return;
+    pop.hidden = true; cur.setAttribute('aria-expanded', 'false'); cur = null;
+  };
+  const place = () => {
+    if (!cur) return;
+    const r = cur.getBoundingClientRect();
+    if (r.bottom < 0 || r.top > innerHeight) { close(); return; }
+    const pw = pop.offsetWidth, ph = pop.offsetHeight;
+    const x = Math.min(Math.max(8, r.left + r.width / 2 - pw / 2), innerWidth - pw - 8);
+    let y = r.bottom + 8;
+    if (y + ph > innerHeight - 8) y = Math.max(8, r.top - ph - 8);
+    pop.style.left = x + 'px'; pop.style.top = y + 'px';
+  };
+  const open = el => {
+    cur = el;
+    pop.querySelector('.term-pop-name').textContent = el.textContent;
+    const en = el.dataset.en || '';
+    const enEl = pop.querySelector('.term-pop-en');
+    enEl.textContent = en; enEl.hidden = !en;
+    pop.querySelector('.term-pop-def').textContent = el.dataset.def || '';
+    pop.hidden = false; el.setAttribute('aria-expanded', 'true');
+    place();
+  };
+  document.addEventListener('click', e => {
+    const t = e.target.closest && e.target.closest('.term');
+    if (t) { e.preventDefault(); t === cur ? close() : open(t); return; }
+    if (cur && !pop.contains(e.target)) close();
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { close(); return; }
+    const t = e.target.closest && e.target.closest('.term');
+    if (t && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); t === cur ? close() : open(t); }
+  });
+  addEventListener('scroll', place, { passive: true });
+  addEventListener('resize', place);
 })();
 </script>
 </body>

@@ -6,7 +6,7 @@
 <title>0 开发环境 · QIMING 教程</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230c0b0a'/%3E%3Ccircle cx='16' cy='12' r='4' fill='%23e07a2b'/%3E%3Cline x1='6' y1='20' x2='26' y2='20' stroke='%23f4f1ea' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
 <script>try{if(localStorage.getItem('qm-theme')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}</script>
-<link rel="stylesheet" href="docs.css?v=e402c331">
+<link rel="stylesheet" href="docs.css?v=99c5d431">
 </head>
 <body>
 
@@ -19,7 +19,7 @@
     <span><b>QIMING</b><small>从零手搓 RISC-V SoC</small></span>
   </a>
   <div class="side-ver"><i></i>教程草稿 · 未发布</div>
-  <nav><details class="nav-group" data-g="00" open><summary><span>00</span>环境与方法<i class="chev"></i></summary><a href="ch0.html" class="active"><em>0</em>开发环境</a><ul class="ptree"><li class="p2" data-sec="前置条件"><div class="prow"><span class="ptog none"></span><a href="#前置条件" data-h="前置条件">前置条件</a></div></li><li class="p2" data-sec="获取代码"><div class="prow"><span class="ptog none"></span><a href="#获取代码" data-h="获取代码">获取代码</a></div></li><li class="p2" data-sec="构建镜像"><div class="prow"><span class="ptog none"></span><a href="#构建镜像" data-h="构建镜像">构建镜像</a></div></li><li class="p2" data-sec="运行与验证"><div class="prow"><span class="ptog none"></span><a href="#运行与验证" data-h="运行与验证">运行与验证</a></div></li><li class="p2" data-sec="vivado-与开发板"><div class="prow"><span class="ptog none"></span><a href="#vivado-与开发板" data-h="vivado-与开发板">Vivado 与开发板</a></div></li><li class="p2" data-sec="参考"><div class="prow"><span class="ptog none"></span><a href="#参考" data-h="参考">参考</a></div></li></ul></details><details class="nav-group" data-g="01"><summary><span>01</span>CPU<i class="chev"></i></summary><a href="ch1.00.html"><em>1.0</em>CPU微架构基础</a><a href="ch1.00a.html"><em>1.00a</em>RISC-V指令集基础</a><a href="ch1.00b.html"><em>1.00b</em>CPU微架构设计流程</a><a href="ch1.01.html"><em>1.01</em>最小可运行CPU</a><a href="ch1.02.html"><em>1.02</em>M模式CSR、异常、中断与性能计数器</a><span class="todo"><em>1.03</em>M 扩展：乘除法</span><a href="ch1.04.html"><em>1.04</em>分支预测</a><span class="todo"><em>1.05</em>S/U 特权级与 PMP</span><span class="todo"><em>1.06</em>Sv32 地址转换</span><span class="todo"><em>1.07</em>L1 Cache 与 AXI</span><span class="todo"><em>1.08</em>总线接口 BIU</span><span class="todo"><em>1.09</em>A 扩展：原子指令</span><span class="todo"><em>1.10</em>顺序双发射</span><span class="todo"><em>1.11</em>性能优化</span></details><details class="nav-group" data-g="02"><summary><span>02</span>SoC 集成与外设<i class="chev"></i></summary><span class="todo"><em>2.01</em>最小 SoC 与仿真平台</span><span class="todo"><em>2.02</em>地址映射与 AXI crossbar</span><span class="todo"><em>2.03</em>APB 总线、SYSCON 与 GPIO</span><span class="todo"><em>2.04</em>UART 串口</span><span class="todo"><em>2.05</em>中断：CLINT 与 PLIC</span><span class="todo"><em>2.06</em>跨时钟域与 DDR3</span><span class="todo"><em>2.07</em>SPI：QSPI Flash 与 SD 卡</span></details><details class="nav-group" data-g="03"><summary><span>03</span>Tiny-GPU<i class="chev"></i></summary><span class="todo"><em>3.01</em>SIMT 核与指令集</span><span class="todo"><em>3.02</em>GPU 访存</span><span class="todo"><em>3.03</em>GPU 接入 SoC</span></details><details class="nav-group" data-g="04"><summary><span>04</span>启动 Linux<i class="chev"></i></summary><span class="todo"><em>4.01</em>BootROM</span><span class="todo"><em>4.02</em>OpenSBI 与设备树</span><span class="todo"><em>4.03</em>内核与根文件系统</span><span class="todo"><em>4.04</em>RTL 仿真启动 Linux</span><span class="todo"><em>4.05</em>GPU 驱动与用户程序</span><span class="todo"><em>4.06</em>SD 卡驱动、关机与重启</span></details><details class="nav-group" data-g="05"><summary><span>05</span>固化启动<i class="chev"></i></summary><span class="todo"><em>5.01</em>JTAG 加载</span><span class="todo"><em>5.02</em>从 QSPI Flash 启动</span></details></nav>
+  <nav><details class="nav-group" data-g="00" open><summary><span>00</span>环境与方法<i class="chev"></i></summary><a href="ch0.html" class="active"><em>0</em>开发环境</a><ul class="ptree"><li class="p2" data-sec="前置条件"><div class="prow"><span class="ptog none"></span><a href="#前置条件" data-h="前置条件">前置条件</a></div></li><li class="p2" data-sec="获取代码"><div class="prow"><span class="ptog none"></span><a href="#获取代码" data-h="获取代码">获取代码</a></div></li><li class="p2" data-sec="构建镜像"><div class="prow"><span class="ptog none"></span><a href="#构建镜像" data-h="构建镜像">构建镜像</a></div></li><li class="p2" data-sec="运行与验证"><div class="prow"><span class="ptog none"></span><a href="#运行与验证" data-h="运行与验证">运行与验证</a></div></li><li class="p2" data-sec="vivado-与开发板"><div class="prow"><span class="ptog none"></span><a href="#vivado-与开发板" data-h="vivado-与开发板">Vivado 与开发板</a></div></li><li class="p2" data-sec="参考"><div class="prow"><span class="ptog none"></span><a href="#参考" data-h="参考">参考</a></div></li></ul></details><details class="nav-group" data-g="01"><summary><span>01</span>CPU<i class="chev"></i></summary><a href="ch1.00.html"><em>1.0</em>CPU微架构基础</a><a href="ch1.00a.html"><em>1.00a</em>RISC-V指令集基础</a><a href="ch1.00b.html"><em>1.00b</em>CPU微架构设计流程</a><a href="ch1.01.html"><em>1.01</em>最小可运行CPU</a><a href="ch1.02.html"><em>1.02</em>M模式CSR、中断与性能计数器</a><span class="todo"><em>1.03</em>M 扩展：乘除法</span><a href="ch1.04.html"><em>1.04</em>分支预测</a><span class="todo"><em>1.05</em>S/U 特权级与 PMP</span><span class="todo"><em>1.06</em>Sv32 地址转换</span><span class="todo"><em>1.07</em>L1 Cache 与 AXI</span><span class="todo"><em>1.08</em>总线接口 BIU</span><span class="todo"><em>1.09</em>A 扩展：原子指令</span><span class="todo"><em>1.10</em>顺序双发射</span><span class="todo"><em>1.11</em>性能优化</span></details><details class="nav-group" data-g="02"><summary><span>02</span>SoC 集成与外设<i class="chev"></i></summary><span class="todo"><em>2.01</em>最小 SoC 与仿真平台</span><span class="todo"><em>2.02</em>地址映射与 AXI crossbar</span><span class="todo"><em>2.03</em>APB 总线、SYSCON 与 GPIO</span><span class="todo"><em>2.04</em>UART 串口</span><span class="todo"><em>2.05</em>中断：CLINT 与 PLIC</span><span class="todo"><em>2.06</em>跨时钟域与 DDR3</span><span class="todo"><em>2.07</em>SPI：QSPI Flash 与 SD 卡</span></details><details class="nav-group" data-g="03"><summary><span>03</span>Tiny-GPU<i class="chev"></i></summary><span class="todo"><em>3.01</em>SIMT 核与指令集</span><span class="todo"><em>3.02</em>GPU 访存</span><span class="todo"><em>3.03</em>GPU 接入 SoC</span></details><details class="nav-group" data-g="04"><summary><span>04</span>启动 Linux<i class="chev"></i></summary><span class="todo"><em>4.01</em>BootROM</span><span class="todo"><em>4.02</em>OpenSBI 与设备树</span><span class="todo"><em>4.03</em>内核与根文件系统</span><span class="todo"><em>4.04</em>RTL 仿真启动 Linux</span><span class="todo"><em>4.05</em>GPU 驱动与用户程序</span><span class="todo"><em>4.06</em>SD 卡驱动、关机与重启</span></details><details class="nav-group" data-g="05"><summary><span>05</span>固化启动<i class="chev"></i></summary><span class="todo"><em>5.01</em>JTAG 加载</span><span class="todo"><em>5.02</em>从 QSPI Flash 启动</span></details></nav>
   <div class="side-foot">
     <a href="../index.html">↗ 项目首页</a>
     <a href="https://github.com/mingshun-zhou" target="_blank" rel="noreferrer">↗ GitHub</a>
@@ -44,18 +44,18 @@
       <article class="prose">
 <p>本仓库的仿真、编译和回归在Docker镜像<code>riscv-dev</code>中执行。主机上运行<code>make</code>，Makefile经<code>./dev.sh</code>调用容器内的命令。</p>
 <h2 id="前置条件"><a class="anchor" href="#前置条件">#</a>前置条件</h2>
-<p>主机上需要Docker、Git（含子模块支持）和GNU Make。Windows上使用WSL2，仓库放在WSL的文件系统（如<code>/home/...</code>），不要放在<code>/mnt/c</code>下：Verilator编译和仿真在9P挂载上会慢很多。</p>
-<p>Vivado和开发板不在镜像内，只有时序检查和上板相关的命令需要，见后面「Vivado与开发板」。</p>
+<p>主机上需要Docker、Git（含子模块支持）和GNU Make。Windows上使用WSL2，仓库放在WSL的文件系统（如<code>/home/...</code>），不要放在<code>/mnt/c</code>下：<span class="term" tabindex="0" role="button" data-en="RTL simulator" data-def="RTL仿真器，把RTL编译成C++ 程序，逐拍计算所有寄存器，属于周期精确仿真。它不模拟门延迟和布线，不能给出最高频率。">Verilator</span>编译和仿真在9P挂载上会慢很多。</p>
+<p><span class="term" tabindex="0" role="button" data-en="synthesis and implementation tool" data-def="Xilinx的综合与实现工具。综合把RTL翻译成LUT、触发器、BRAM等组成的网表，实现做布局布线并给出路径延迟，用来得到时序余量、最差路径和资源用量。">Vivado</span>和开发板不在镜像内，只有时序检查和上板相关的命令需要，见后面「Vivado与开发板」。</p>
 <h2 id="获取代码"><a class="anchor" href="#获取代码">#</a>获取代码</h2>
 <p>克隆仓库并初始化子模块：</p>
 <figure class="code term" data-lang="bash"><div class="code-bar"><button class="code-toggle" type="button" aria-expanded="true" aria-label="折叠代码" title="折叠代码"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="code-tools"><span class="code-lang">终端</span><button class="copy" type="button" aria-label="复制代码" title="复制代码">复制</button></span></div><pre><code><span class="line"><span class="prompt">$ </span><span style="color:var(--shiki-token-function)">git</span><span style="color:var(--shiki-token-string)"> clone</span><span style="color:var(--shiki-token-keyword)"> &#x3C;</span><span style="color:var(--shiki-token-string)">仓库地</span><span style="color:var(--shiki-foreground)">址</span><span style="color:var(--shiki-token-keyword)">></span><span style="color:var(--shiki-token-string)"> qiming-soc2</span></span>
 <span class="line"><span class="prompt">$ </span><span style="color:var(--shiki-token-function)">cd</span><span style="color:var(--shiki-token-string)"> qiming-soc2</span></span>
 <span class="line"><span class="prompt">$ </span><span style="color:var(--shiki-token-function)">git</span><span style="color:var(--shiki-token-string)"> submodule</span><span style="color:var(--shiki-token-string)"> update</span><span style="color:var(--shiki-token-string)"> --init</span><span style="color:var(--shiki-token-string)"> --recursive</span></span></code></pre></figure>
-<p>子模块有三个：<code>sw/tests/riscv-tests</code>（含嵌套的<code>env</code>）、<code>sw/third_party/coremark</code>和<code>sw/bench/embench</code>。来源与许可证见<code>THIRD_PARTY.md</code>。</p>
+<p>子模块有三个：<code>sw/tests/<span class="term" tabindex="0" role="button" data-en="RISC-V official tests" data-def="RISC-V官方的指令测试集，按指令类别分组成rv32ui、rv32mi等套件。每组用例自检，并通过Difftest与Spike对比。">riscv-tests</span></code>（含嵌套的<code>env</code>）、<code>sw/third_party/coremark</code>和<code>sw/bench/embench</code>。来源与许可证见<code>THIRD_PARTY.md</code>。</p>
 <h2 id="构建镜像"><a class="anchor" href="#构建镜像">#</a>构建镜像</h2>
 <p>在仓库根目录执行：</p>
 <figure class="code term" data-lang="bash"><div class="code-bar"><button class="code-toggle" type="button" aria-expanded="true" aria-label="折叠代码" title="折叠代码"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="code-tools"><span class="code-lang">终端</span><button class="copy" type="button" aria-label="复制代码" title="复制代码">复制</button></span></div><pre><code><span class="line"><span class="prompt">$ </span><span style="color:var(--shiki-token-function)">docker</span><span style="color:var(--shiki-token-string)"> build</span><span style="color:var(--shiki-token-string)"> -t</span><span style="color:var(--shiki-token-string)"> riscv-dev:latest</span><span style="color:var(--shiki-token-string)"> docker/</span></span></code></pre></figure>
-<p><code>docker/Dockerfile</code>分两阶段构建：第一阶段在Ubuntu 24.04中从源码编译Spike（固定提交<code>6e18887</code>），安装到<code>/opt/spike</code>；第二阶段安装Verilator、RISC-V工具链等软件包，复制<code>/opt/spike</code>，并创建与宿主同UID（默认1000）的用户<code>dev</code>。</p>
+<p><code>docker/Dockerfile</code>分两阶段构建：第一阶段在Ubuntu 24.04中从源码编译<span class="term" tabindex="0" role="button" data-en="RISC-V ISA simulator" data-def="RISC-V官方的功能模拟器，工作在ISA级，逐条执行指令，没有流水线。本项目用它当绝对正确参考模型，其他平台的执行结果都要和它对比。">Spike</span>（固定提交<code>6e18887</code>），安装到<code>/opt/spike</code>；第二阶段安装Verilator、RISC-V工具链等软件包，复制<code>/opt/spike</code>，并创建与宿主同UID（默认1000）的用户<code>dev</code>。</p>
 <p>镜像内主要工具：</p>
 <table>
 <thead>
@@ -82,7 +82,7 @@
 <td>3.12（含<code>python3-serial</code>）</td>
 </tr>
 </tbody></table>
-<p>其他软件包有dtc、gdb-multiarch、gtkwave、libboost-regex、libboost-system。Verilator换版本后lint警告和仿真速度可能变化，Spike换提交后CSR的WARL行为也可能不同，复现仓库中的数字请使用上述版本。</p>
+<p>其他软件包有dtc、gdb-multiarch、gtkwave、libboost-regex、libboost-system。Verilator换版本后lint警告和仿真速度可能变化，Spike换提交后<span class="term" tabindex="0" role="button" data-en="control and status register" data-def="控制和状态寄存器。独立于通用寄存器，用来配置特权级、记录trap现场、提供计数器等，12位地址最多4096个。">CSR</span>的WARL行为也可能不同，复现仓库中的数字请使用上述版本。</p>
 <h2 id="运行与验证"><a class="anchor" href="#运行与验证">#</a>运行与验证</h2>
 <p>全部命令在仓库根目录执行。主机上执行<code>make  0 </code>时，Makefile经<code>./dev.sh</code>在容器内执行；<code>./dev.sh  1 </code>也可以直接在容器内运行命令，不带参数时进入交互shell：</p>
 <figure class="code term" data-lang="bash"><div class="code-bar"><button class="code-toggle" type="button" aria-expanded="true" aria-label="折叠代码" title="折叠代码"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="code-tools"><span class="code-lang">终端</span><button class="copy" type="button" aria-label="复制代码" title="复制代码">复制</button></span></div><pre><code><span class="line"><span class="prompt">$ </span><span style="color:var(--shiki-token-function)">./dev.sh</span><span style="color:var(--shiki-token-string)"> verilator</span><span style="color:var(--shiki-token-string)"> --version</span></span>
@@ -96,7 +96,7 @@
 <figure class="code plain" data-lang="text"><div class="code-bar"><button class="code-toggle" type="button" aria-expanded="true" aria-label="折叠代码" title="折叠代码"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="code-tools"><span class="code-lang"></span><button class="copy" type="button" aria-label="复制代码" title="复制代码">复制</button></span></div><pre><code>[regress] rv32ui: PASS 41 / TRACE_MISMATCH 0 / FAIL 0 / 豁免 1 / 本节不适用 0（共 42）
 [regress] rv32mi: PASS 13 / TRACE_MISMATCH 0 / FAIL 0 / 豁免 0 / 本节不适用 3（共 16）</code></pre></figure>
 <p><code>TRACE_MISMATCH</code>和<code>FAIL</code>都为0即通过。预期失败和本节不适用的用例不计入失败：ch1.01的<code>rv32ui-p-ma_data</code>是预期失败用例（ch1.01、ch1.02的清单为<code>sw/tests/waivers.md</code>，ch1.03起为<code>sw/tests/xfail.md</code>），<code>rv32mi</code>的<code>pmpaddr</code>、<code>zicntr</code>、<code>instret_overflow</code>在该节尚未实现。各节的预期结果见该节正文的「验证结果」表。</p>
-<p><code>make ci</code>依次运行lint、单元测试、平台自检、回归、定向测试和裸机程序，并打印汇总。</p>
+<p><code>make ci</code>依次运行lint、单元测试、平台自检、回归、<span class="term" tabindex="0" role="button" data-en="directed test" data-def="针对riscv-tests覆盖不到的场景手写的测试程序，每个测一种情况，例如数据冒险、中断到来的时机、store后紧跟load。">定向测试</span>和裸机程序，并打印汇总。</p>
 <h2 id="vivado-与开发板"><a class="anchor" href="#vivado-与开发板">#</a>Vivado 与开发板</h2>
 <p>Vivado不在镜像内，时序检查和上板相关的命令需要本机安装Vivado 2025.2.1。开发板为正点原子达芬奇Pro（XC7A100T），ch2.06起用到。</p>
 <p>板级综合、实现和下载的脚本在<code>hw/fpga/scripts/</code>下，Vivado调用路径、Windows构建目录和开发板串口写在脚本开头的变量里，与本机不同时修改。整台机器同一时刻只允许一个Vivado，脚本启动前会检查。</p>
@@ -341,6 +341,50 @@ document.getElementById('themeBtn').addEventListener('click', () => {
   addEventListener('scroll', upd, { passive: true });
   addEventListener('resize', upd);
   upd();
+})();
+// 术语提示：点击正文里带虚线下划线的词条，弹出完整解释；再点一次、点空白或按 Esc 关闭
+(() => {
+  const pop = document.createElement('div');
+  pop.className = 'term-pop'; pop.hidden = true; pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-label', '术语解释');
+  pop.innerHTML = '<div class="term-pop-head"><b class="term-pop-name"></b><span class="term-pop-en"></span></div><p class="term-pop-def"></p>';
+  document.body.append(pop);
+  let cur = null;
+  const close = () => {
+    if (!cur) return;
+    pop.hidden = true; cur.setAttribute('aria-expanded', 'false'); cur = null;
+  };
+  const place = () => {
+    if (!cur) return;
+    const r = cur.getBoundingClientRect();
+    if (r.bottom < 0 || r.top > innerHeight) { close(); return; }
+    const pw = pop.offsetWidth, ph = pop.offsetHeight;
+    const x = Math.min(Math.max(8, r.left + r.width / 2 - pw / 2), innerWidth - pw - 8);
+    let y = r.bottom + 8;
+    if (y + ph > innerHeight - 8) y = Math.max(8, r.top - ph - 8);
+    pop.style.left = x + 'px'; pop.style.top = y + 'px';
+  };
+  const open = el => {
+    cur = el;
+    pop.querySelector('.term-pop-name').textContent = el.textContent;
+    const en = el.dataset.en || '';
+    const enEl = pop.querySelector('.term-pop-en');
+    enEl.textContent = en; enEl.hidden = !en;
+    pop.querySelector('.term-pop-def').textContent = el.dataset.def || '';
+    pop.hidden = false; el.setAttribute('aria-expanded', 'true');
+    place();
+  };
+  document.addEventListener('click', e => {
+    const t = e.target.closest && e.target.closest('.term');
+    if (t) { e.preventDefault(); t === cur ? close() : open(t); return; }
+    if (cur && !pop.contains(e.target)) close();
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { close(); return; }
+    const t = e.target.closest && e.target.closest('.term');
+    if (t && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); t === cur ? close() : open(t); }
+  });
+  addEventListener('scroll', place, { passive: true });
+  addEventListener('resize', place);
 })();
 </script>
 </body>

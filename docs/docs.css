@@ -118,6 +118,16 @@ body.side-off .page{max-width:1440px;grid-template-columns:minmax(0,1fr);margin:
 .prose .st-ex{color:var(--st-ex)}
 .prose .st-mem{color:var(--st-mem)}
 .prose .st-wb{color:var(--st-wb)}
+/* 术语提示：正文第一次出现的词条带虚线下划线，点击弹出完整解释 */
+.prose .term{text-decoration:underline dotted var(--faint);text-underline-offset:3px;cursor:help}
+.prose .term:hover,.prose .term:focus-visible{color:var(--accent);text-decoration-color:var(--accent);outline:none}
+.prose :not(pre)>code .term{margin:0;padding:0;background:none}
+.term-pop{position:fixed;z-index:70;width:max-content;max-width:min(340px,calc(100vw - 16px));padding:12px 14px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);box-shadow:0 8px 24px rgba(20,24,32,.16);font-family:var(--sans);font-size:13px;line-height:1.7}
+.term-pop-head{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 8px;margin-bottom:4px}
+.term-pop-name{font-size:13.5px;font-weight:650}
+.term-pop-en{font-size:11.5px;color:var(--muted)}
+.term-pop-def{margin:0}
+:root[data-theme=dark] .term-pop{box-shadow:0 8px 24px rgba(0,0,0,.5)}
 .prose em{font-style:italic}
 .prose strong em,.prose em strong{color:var(--accent)}
 .prose ul,.prose ol{margin:16px 0;padding-left:1.6em}
