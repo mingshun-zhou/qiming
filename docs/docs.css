@@ -34,8 +34,6 @@ a:hover{text-decoration:underline;text-underline-offset:3px}
 .brand svg{width:34px;height:22px;flex:none}
 .brand b{display:block;font-family:var(--mono);font-size:17px;letter-spacing:2.6px;font-weight:650}
 .brand small{display:block;font-size:11px;color:var(--muted);margin-top:3px;letter-spacing:.3px}
-.side-ver{display:flex;align-items:center;gap:7px;margin:22px 9px 24px;font-size:11px;color:var(--muted)}
-.side-ver i{width:6px;height:6px;border-radius:50%;background:#58a06a}
 .sidebar nav{flex:1;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--line) transparent;padding:0 3px}
 .nav-group{margin-bottom:6px}
 .nav-group[open]{margin-bottom:14px}
@@ -119,9 +117,9 @@ body.side-off .page{max-width:1440px;grid-template-columns:minmax(0,1fr);margin:
 .prose .st-mem{color:var(--st-mem)}
 .prose .st-wb{color:var(--st-wb)}
 /* 术语提示：正文第一次出现的词条带虚线下划线，点击弹出完整解释 */
-.prose .term{text-decoration:underline dotted;text-decoration-color:color-mix(in srgb,var(--faint) 45%,transparent);text-decoration-thickness:1px;text-underline-offset:4px;cursor:help}
-.prose .term:hover,.prose .term:focus-visible{color:var(--accent);text-decoration-color:var(--accent);outline:none}
-.prose :not(pre)>code .term{margin:0;padding:0;background:none}
+.prose .gloss{text-decoration:underline dotted;text-decoration-color:color-mix(in srgb,var(--faint) 45%,transparent);text-decoration-thickness:1px;text-underline-offset:4px;cursor:help}
+.prose .gloss:hover,.prose .gloss:focus-visible{color:var(--accent);text-decoration-color:var(--accent);outline:none}
+.prose :not(pre)>code .gloss{margin:0;padding:0;background:none}
 .term-pop{position:fixed;z-index:70;width:max-content;max-width:min(340px,calc(100vw - 16px));padding:12px 14px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);box-shadow:0 8px 24px rgba(20,24,32,.16);font-family:var(--sans);font-size:13px;line-height:1.7}
 .term-pop-head{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 8px;margin-bottom:4px}
 .term-pop-name{font-size:13.5px;font-weight:650}

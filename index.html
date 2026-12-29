@@ -124,17 +124,12 @@ body{background:var(--bg);overflow-x:hidden}
   margin-top:12.67px;font-size:11.88px;line-height:1.85;color:var(--ink-2);
 }
 
-/* ==================== 技术指标 ==================== */
-.spec{background:var(--bg)}
-.sec.spec{padding-top:44.35px;padding-bottom:63.36px}
-.spec-title{margin:0 0 22.18px}
+/* ==================== 项目介绍下的指标卡片 ==================== */
 .spec-groups{display:flex;flex-direction:column;gap:20.59px}
 .spec-group-hd{display:flex;align-items:center;gap:9.5px;margin-bottom:9.5px}
 .spec-group-hd h3{font-size:11.09px;font-weight:600;color:var(--ink-2);letter-spacing:.6px;white-space:nowrap}
 .spec-group-hd::after{content:"";flex:1;height:1px;background:var(--line)}
 .spec-tiles{display:grid;gap:10.3px}
-.spec-tiles.c5{grid-template-columns:repeat(5,minmax(0,1fr))}
-.spec-tiles.c4{grid-template-columns:repeat(4,minmax(0,1fr))}
 .spec-tiles.c3{grid-template-columns:repeat(3,minmax(0,1fr))}
 .spec-tiles.c2{grid-template-columns:repeat(2,minmax(0,1fr))}
 .spec-tiles>*{min-width:0}
@@ -276,7 +271,7 @@ body.fs-lock{overflow:hidden}
 @media(max-width:950px){
   .nav-links{display:none}
   .hero-foot{flex-direction:column;align-items:flex-start}
-  .spec-tiles.c5,.spec-tiles.c4,.spec-tiles.c3{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .spec-tiles.c3{grid-template-columns:repeat(2,minmax(0,1fr))}
   .route-grid,.scope-grid{grid-template-columns:minmax(0,1fr)}
   .scope-grid{gap:28.51px}
   .sec{padding:69.7px 6vw}
@@ -301,6 +296,7 @@ body.fs-lock{overflow:hidden}
 .intro-head .vision-desc{margin-top:12.67px;text-align:left;font-size:12.67px}
 .intro-head .vision-desc.note{font-size:10.69px;color:var(--muted)}
 .intro-head .vision-desc a{color:inherit;text-decoration:underline;text-underline-offset:2.38px}
+.intro-spec{margin-top:26px}
 .sec.arch{padding-top:31.68px;padding-bottom:31.68px}
 .intro-list{list-style:none;margin:22.18px 0 0;padding:0;text-align:left}
 .intro-list li{position:relative;padding:11.09px 0 11.09px 104.54px;border-top:1px solid var(--line);color:var(--ink-2);font-size:12.67px;line-height:1.8}
@@ -388,40 +384,23 @@ body.booting{overflow:hidden}
         <li><b>高速外设</b>Tiny-GPU（2 core × 4 线程 SIMT），作为 AXI 主设备直接访问 DDR，基于开源项目 <a href="https://github.com/adam-maj/tiny-gpu" target="_blank" rel="noreferrer">tiny-gpu</a> 改造。</li>
         <li><b>启动与软件</b>BootROM → OpenSBI v1.6 → Linux 6.18.7，仿真与上板均可启动到 shell。</li>
       </ul>
-    </div>
-  </div>
-</section>
-
-<section class="sec spec" id="spec">
-  <div class="sec-wrap">
-    <h2 class="sec-h2 spec-title">技术指标</h2>
-    <div class="spec-groups">
+    <div class="spec-groups intro-spec">
       <div class="spec-group">
         <div class="spec-group-hd"><h3>CPU</h3></div>
-        <div class="spec-tiles c4">
-          <div class="tile"><b>331.4</b><span>CoreMark 实测</span><small>3.314/MHz@100MHz · Fmax 110.7MHz</small></div>
-          <div class="tile"><b class="sm">RV32IMA</b><span>指令集与特权</span><small>M/S/U · Sv32 · PMP 16 · Zicbom</small></div>
-          <div class="tile"><b class="sm">7<em>级</em> · 2<em>发射</em></b><span>顺序双发射流水线</span><small>BTB 64 · BHT 256 · RAS 4</small></div>
-          <div class="tile"><b class="sm">16<em>KB</em> / 8<em>KB</em></b><span>L1 I-Cache / D-Cache</span><small>4 路 / 2 路 · ITLB/DTLB 各 8 项</small></div>
+        <div class="spec-tiles c2">
+          <div class="tile"><b>3.314</b><span>CoreMark/MHz</span><small>Fmax 100MHz</small></div>
+          <div class="tile"><b class="sm">微架构</b><span>顺序双发射 · 7 级流水线 · RV32IMA · M/S/U</span><small>L1 I-Cache 16KB / D-Cache 8KB（4 路 / 2 路，ITLB/DTLB 各 8 项）· Sv32 MMU · BTB 64 / BHT 256 / RAS 4 · PMP 16 · Zicbom</small></div>
         </div>
       </div>
       <div class="spec-group">
-        <div class="spec-group-hd"><h3>片上互联</h3></div>
-        <div class="spec-tiles c4">
-          <div class="tile"><b class="sm">2<em>M</em> × 4<em>S</em></b><span>AXI4 Crossbar</span><small>每主口每方向 OT=4 · 轮转仲裁</small></div>
-          <div class="tile"><b>800<em>MB/s</em></b><span>理论带宽</span><small>64 位 × 100MHz · 每方向</small></div>
-          <div class="tile"><b class="sm">3.04 / 56.98<em>拍</em></b><span>Cache 命中 / 缺失</span><small>板上 100MHz 实测延迟</small></div>
-          <div class="tile"><b>46.9<em>MB/s</em></b><span>DDR 连续读（实测）</span><small>写 33.8 · 复制 39.9 · SRAM 21.0</small></div>
-        </div>
-      </div>
-      <div class="spec-group">
-        <div class="spec-group-hd"><h3>软件栈</h3></div>
+        <div class="spec-group-hd"><h3>总线互联</h3></div>
         <div class="spec-tiles c3">
-          <div class="tile"><b class="sm">OpenSBI 1.6</b><span>引导固件</span><small>BootROM → 串口 / QSPI 四线装载</small></div>
-          <div class="tile"><b class="sm">Linux 6.18.7</b><span>内核与用户态</span><small>BusyBox · Flash 启动挂 SD 根</small></div>
-          <div class="tile"><b>~4.5<em>s</em></b><span>板上到 shell</span><small>100MHz · 内核起到 shell</small></div>
+          <div class="tile"><b class="sm">2<em>M</em> × 4<em>S</em></b><span>AXI4 Crossbar · 800MB/s</span><small>每主口每方向 OT=4 · 轮转仲裁 · 64 位 × 100MHz</small></div>
+          <div class="tile"><b class="sm">AXI4 → APB4</b><span>axi2apb 桥 · apb_mux</span><small>一次一笔事务 · 32 位地址/数据 · 一主多从地址译码</small></div>
+          <div class="tile"><b class="sm">异步 CDC</b><span>CPU / SoC 时钟域桥</span><small>axi_cdc · 五通道各 8 项异步 FIFO · 中断两级同步</small></div>
         </div>
       </div>
+    </div>
     </div>
   </div>
 </section>
