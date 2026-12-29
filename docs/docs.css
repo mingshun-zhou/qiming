@@ -143,6 +143,7 @@ body.side-off .page{max-width:1440px;grid-template-columns:minmax(0,1fr);margin:
 .prose th,.prose td{border:1px solid var(--line);padding:8px 12px;text-align:left}
 .prose th{background:var(--surface);font-weight:600}
 .prose tr.tcap th{text-align:center;font-weight:700}
+.prose td code,.prose th code{background:none;padding:0 1px;margin:0;border-radius:0;font-size:.92em}
 
 /* 提示块：左侧竖线 + 浅底，和 cs336.wiki 的「关于这个版本」「练习」框一致 */
 .callout{margin:24px 0;padding:16px 20px;border-left:2px solid var(--line);font-size:14px;line-height:1.85;color:var(--ink-2)}
