@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>1.00b CPU微架构设计流程 · QIMING 教程</title>
+<title>1.00b CPU微架构基础 · QIMING 教程</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230c0b0a'/%3E%3Ccircle cx='16' cy='12' r='4' fill='%23e07a2b'/%3E%3Cline x1='6' y1='20' x2='26' y2='20' stroke='%23f4f1ea' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
 <script>try{if(localStorage.getItem('qm-theme')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}</script>
 <link rel="stylesheet" href="docs.css?v=d503dc4d">
@@ -18,7 +18,7 @@
     </svg>
     <span><b>QIMING</b><small>从零手搓 RISC-V SoC</small></span>
   </a>
-  <nav><details class="nav-group" data-g="00"><summary><span>00</span>导览<i class="chev"></i></summary><a href="ch0.html"><em>0</em>开始之前</a></details><details class="nav-group" data-g="01" open><summary><span>01</span>CPU<i class="chev"></i></summary><a href="ch1.00.html"><em>1.0</em>CPU微架构基础</a><a href="ch1.00a.html"><em>1.00a</em>RISC-V指令集基础</a><a href="ch1.00b.html" class="active"><em>1.00b</em>CPU微架构设计流程</a><ul class="ptree"><li class="p2" data-sec="性能跑分"><div class="prow"><span class="ptog none"></span><a href="#性能跑分" data-h="性能跑分">性能跑分</a></div></li><li class="p2 has" data-sec="工具和平台"><div class="prow"><button class="ptog" type="button" aria-label="展开或收起"></button><a href="#工具和平台" data-h="工具和平台">工具和平台</a></div><ul class="ptree3"><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#运行平台" data-h="运行平台">运行平台</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#负载程序" data-h="负载程序">负载程序</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#test工具" data-h="test工具">test工具</a></div></li></ul></li><li class="p2 has" data-sec="开发流程"><div class="prow"><button class="ptog" type="button" aria-label="展开或收起"></button><a href="#开发流程" data-h="开发流程">开发流程</a></div><ul class="ptree3"><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#1.瓶颈定位" data-h="1.瓶颈定位">1.瓶颈定位</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#2.方案评估" data-h="2.方案评估">2.方案评估</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#3.时序预估" data-h="3.时序预估">3.时序预估</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#4.rtl实现与功能验证" data-h="4.rtl实现与功能验证">4.RTL实现与功能验证</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#5.收益测量与模型校准" data-h="5.收益测量与模型校准">5.收益测量与模型校准</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#总结" data-h="总结">总结</a></div></li></ul></li><li class="p2 has" data-sec="qm2的微架构"><div class="prow"><button class="ptog" type="button" aria-label="展开或收起"></button><a href="#qm2的微架构" data-h="qm2的微架构">QM2的微架构</a></div><ul class="ptree3"><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#qm1的关键路径" data-h="qm1的关键路径">QM1的关键路径</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#双发射七级流水线" data-h="双发射七级流水线">双发射七级流水线</a></div></li><li class="p3 has"><div class="prow"><button class="ptog" type="button" aria-label="展开或收起"></button><a href="#同步电路时序约束" data-h="同步电路时序约束">同步电路时序约束</a></div><ul class="ptree4"><li><a href="#一拍里放多少逻辑" data-h="一拍里放多少逻辑">一拍里放多少逻辑</a></li><li><a href="#本拍寄存，下拍使用" data-h="本拍寄存，下拍使用">本拍寄存，下拍使用</a></li></ul></li></ul></li></ul><a href="ch1.01.html"><em>1.01</em>最小可运行CPU</a><a href="ch1.02.html"><em>1.02</em>M模式CSR、中断与性能计数器</a><span class="todo"><em>1.03</em>M 扩展：乘除法</span><a href="ch1.04.html"><em>1.04</em>分支预测</a><span class="todo"><em>1.05</em>S/U 特权级与 PMP</span><span class="todo"><em>1.06</em>Sv32 地址转换</span><span class="todo"><em>1.07</em>L1 Cache 与 AXI</span><span class="todo"><em>1.08</em>总线接口 BIU</span><span class="todo"><em>1.09</em>A 扩展：原子指令</span><span class="todo"><em>1.10</em>顺序双发射</span><span class="todo"><em>1.11</em>性能优化</span></details><details class="nav-group" data-g="02"><summary><span>02</span>SoC 集成与外设<i class="chev"></i></summary><span class="todo"><em>2.01</em>最小 SoC 与仿真平台</span><span class="todo"><em>2.02</em>地址映射与 AXI crossbar</span><span class="todo"><em>2.03</em>APB 总线、SYSCON 与 GPIO</span><span class="todo"><em>2.04</em>UART 串口</span><span class="todo"><em>2.05</em>中断：CLINT 与 PLIC</span><span class="todo"><em>2.06</em>跨时钟域与 DDR3</span><span class="todo"><em>2.07</em>SPI：QSPI Flash 与 SD 卡</span></details><details class="nav-group" data-g="03"><summary><span>03</span>Tiny-GPU<i class="chev"></i></summary><span class="todo"><em>3.01</em>SIMT 核与指令集</span><span class="todo"><em>3.02</em>GPU 访存</span><span class="todo"><em>3.03</em>GPU 接入 SoC</span></details><details class="nav-group" data-g="04"><summary><span>04</span>启动 Linux<i class="chev"></i></summary><span class="todo"><em>4.01</em>BootROM</span><span class="todo"><em>4.02</em>OpenSBI 与设备树</span><span class="todo"><em>4.03</em>内核与根文件系统</span><span class="todo"><em>4.04</em>RTL 仿真启动 Linux</span><span class="todo"><em>4.05</em>GPU 驱动与用户程序</span><span class="todo"><em>4.06</em>SD 卡驱动、关机与重启</span></details><details class="nav-group" data-g="05"><summary><span>05</span>固化启动<i class="chev"></i></summary><span class="todo"><em>5.01</em>JTAG 加载</span><span class="todo"><em>5.02</em>从 QSPI Flash 启动</span></details></nav>
+  <nav><details class="nav-group" data-g="00"><summary><span>00</span>导览<i class="chev"></i></summary><a href="ch0.html"><em>0</em>开始之前</a></details><details class="nav-group" data-g="01" open><summary><span>01</span>CPU<i class="chev"></i></summary><a href="ch1.00a.html"><em>1.00a</em>RISC-V指令集基础</a><a href="ch1.00b.html" class="active"><em>1.00b</em>CPU微架构基础</a><ul class="ptree"><li class="p2" data-sec="流水线实验台"><div class="prow"><span class="ptog none"></span><a href="#流水线实验台" data-h="流水线实验台">流水线实验台</a></div></li><li class="p2 has" data-sec="单周期cpu"><div class="prow"><button class="ptog" type="button" aria-label="展开或收起"></button><a href="#单周期cpu" data-h="单周期cpu">单周期CPU</a></div><ul class="ptree3"><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#指令执行与数据通路" data-h="指令执行与数据通路">指令执行与数据通路</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#单周期cpu的局限" data-h="单周期cpu的局限">单周期CPU的局限</a></div></li></ul></li><li class="p2 has" data-sec="流水线"><div class="prow"><button class="ptog" type="button" aria-label="展开或收起"></button><a href="#流水线" data-h="流水线">流水线</a></div><ul class="ptree3"><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#基本原理" data-h="基本原理">基本原理</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#加速比" data-h="加速比">加速比</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#理想流水线" data-h="理想流水线">理想流水线</a></div></li></ul></li><li class="p2 has" data-sec="流水线冒险"><div class="prow"><button class="ptog" type="button" aria-label="展开或收起"></button><a href="#流水线冒险" data-h="流水线冒险">流水线冒险</a></div><ul class="ptree3"><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#数据冒险" data-h="数据冒险">数据冒险</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#控制冒险" data-h="控制冒险">控制冒险</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#结构冒险" data-h="结构冒险">结构冒险</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#长延迟指令" data-h="长延迟指令">长延迟指令</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#冒险损失与cpi" data-h="冒险损失与cpi">冒险损失与CPI</a></div></li></ul></li><li class="p2 has" data-sec="流水线优化"><div class="prow"><button class="ptog" type="button" aria-label="展开或收起"></button><a href="#流水线优化" data-h="流水线优化">流水线优化：加深</a></div><ul class="ptree3"><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#加深流水线的动机" data-h="加深流水线的动机">加深流水线的动机</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#时钟周期的组成" data-h="时钟周期的组成">时钟周期的组成</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#加深流水线的代价" data-h="加深流水线的代价">加深流水线的代价</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#级数的权衡" data-h="级数的权衡">级数的权衡</a></div></li></ul></li><li class="p2 has" data-sec="流水线优化-1"><div class="prow"><button class="ptog" type="button" aria-label="展开或收起"></button><a href="#流水线优化-1" data-h="流水线优化-1">流水线优化：加宽</a></div><ul class="ptree3"><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#双发射" data-h="双发射">双发射</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#实际ipc的限制" data-h="实际ipc的限制">实际IPC的限制</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#加宽对fmax的影响" data-h="加宽对fmax的影响">加宽对Fmax的影响</a></div></li></ul></li><li class="p2 has" data-sec="流水线优化-2"><div class="prow"><button class="ptog" type="button" aria-label="展开或收起"></button><a href="#流水线优化-2" data-h="流水线优化-2">流水线优化：乱序执行</a></div><ul class="ptree3"><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#顺序流水线的局限" data-h="顺序流水线的局限">顺序流水线的局限</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#乱序执行的原理" data-h="乱序执行的原理">乱序执行的原理</a></div></li></ul></li><li class="p2 has" data-sec="top-down瓶颈分析"><div class="prow"><button class="ptog" type="button" aria-label="展开或收起"></button><a href="#top-down瓶颈分析" data-h="top-down瓶颈分析">Top-Down瓶颈分析</a></div><ul class="ptree3"><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#top-down是什么" data-h="top-down是什么">Top-Down是什么</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#一级与二级分类" data-h="一级与二级分类">一级与二级分类</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#槽位统计的硬件基础" data-h="槽位统计的硬件基础">槽位统计的硬件基础</a></div></li></ul></li></ul><a href="ch1.00c.html"><em>1.00c</em>CPU微架构设计流程</a><a href="ch1.01.html"><em>1.01</em>最小可运行CPU</a><a href="ch1.02.html"><em>1.02</em>M模式CSR、中断与性能计数器</a><span class="todo"><em>1.03</em>M 扩展：乘除法</span><a href="ch1.04.html"><em>1.04</em>分支预测</a><span class="todo"><em>1.05</em>S/U 特权级与 PMP</span><span class="todo"><em>1.06</em>Sv32 地址转换</span><span class="todo"><em>1.07</em>L1 Cache 与 AXI</span><span class="todo"><em>1.08</em>总线接口 BIU</span><span class="todo"><em>1.09</em>A 扩展：原子指令</span><span class="todo"><em>1.10</em>顺序双发射</span><span class="todo"><em>1.11</em>性能优化</span></details><details class="nav-group" data-g="02"><summary><span>02</span>SoC 集成与外设<i class="chev"></i></summary><span class="todo"><em>2.01</em>最小 SoC 与仿真平台</span><span class="todo"><em>2.02</em>地址映射与 AXI crossbar</span><span class="todo"><em>2.03</em>APB 总线、SYSCON 与 GPIO</span><span class="todo"><em>2.04</em>UART 串口</span><span class="todo"><em>2.05</em>中断：CLINT 与 PLIC</span><span class="todo"><em>2.06</em>跨时钟域与 DDR3</span><span class="todo"><em>2.07</em>SPI：QSPI Flash 与 SD 卡</span></details><details class="nav-group" data-g="03"><summary><span>03</span>软件栈与Linux移植<i class="chev"></i></summary><span class="todo"><em>3.01</em>BootROM</span><span class="todo"><em>3.02</em>OpenSBI 与设备树</span><span class="todo"><em>3.03</em>内核与根文件系统</span><span class="todo"><em>3.04</em>RTL 仿真启动 Linux</span><span class="todo"><em>3.05</em>JTAG 加载</span><span class="todo"><em>3.06</em>从 QSPI Flash 启动</span><span class="todo"><em>3.07</em>SD 卡驱动、关机与重启</span></details><details class="nav-group" data-g="04"><summary><span>04</span>Tiny-GPU<i class="chev"></i></summary><span class="todo"><em>4.01</em>SIMT 核与指令集</span><span class="todo"><em>4.02</em>GPU 访存</span><span class="todo"><em>4.03</em>GPU 接入 SoC</span><span class="todo"><em>4.04</em>GPU 驱动与用户程序</span></details></nav>
   <div class="side-foot">
     <a href="../index.html">↗ 项目首页</a>
     <a href="https://github.com/mingshun-zhou" target="_blank" rel="noreferrer">↗ GitHub</a>
@@ -38,451 +38,379 @@
   <div class="page">
     <main>
       <div class="eyebrow">CHAPTER 01<i>/</i><b>1.00b</b></div>
-      <h1>1.00b CPU微架构设计流程</h1>
+      <h1>1.00b CPU微架构基础</h1>
       <div class="meta-row"><div><span>通用方法，本节没有代码标签</span><span><a href="../lab/" target="_blank" rel="noreferrer">打开流水线实验台 ↗</a></span></div></div>
       <article class="prose">
-<p>后续章节会逐步为CPU增加功能或进行优化，例如加入乘除法、分支预测和双<span class="gloss" tabindex="0" role="button" data-t="发射">发射</span>。每项改动都需要先评估性能收益和实现代价，再确定微架构方案；完成RTL实现后，还要验证功能正确性，测量实际性能，并将结果与模型预测进行比较。本节将介绍这套设计、评估和验证流程，并说明<span class="gloss" tabindex="0" role="button" data-t="QM2">QM2</span>的整体微架构。</p>
-<h2 id="性能跑分"><a class="anchor" href="#性能跑分">#</a>性能跑分</h2>
-<p>衡量一颗CPU的性能，最直接的办法是找基准程序跑分。本项目用两套基准程序：<strong><span class="gloss" tabindex="0" role="button" data-t="CoreMark">CoreMark</span></strong>是主要指标，只统计它的<strong><span class="gloss" tabindex="0" role="button" data-t="计分区段">计分区段</span></strong>（timed region），也就是参与计分的那部分程序；<strong><span class="gloss" tabindex="0" role="button" data-t="Embench-IoT">Embench-IoT</span></strong>用来交叉验证，避免微架构优化变成针对CoreMark的过拟合优化。Embench-IoT有19个程序，每个程序报计分区段的拍数，汇总时取几何平均。</p>
-<p><span class="gloss" tabindex="0" role="button" data-t="CoreMark">CoreMark</span>的分数常写成<span class="gloss" tabindex="0" role="button" data-t="CoreMark/MHz">CoreMark/MHz</span>，意思是每兆赫兹的时钟频率能跑多少分，也就是每个时钟周期完成了多少工作，在量纲上和<span class="gloss" tabindex="0" role="button" data-t="IPC">IPC</span>是同一类。</p>
-<p><span class="gloss" tabindex="0" role="button" data-t="CoreMark/MHz">CoreMark/MHz</span>再乘以<span class="gloss" tabindex="0" role="button" data-t="Fmax">Fmax</span>，就是本项目的<strong>绝对分数</strong>。在量纲上，它等于每秒完成的工作量，也就是IPS，即吞吐量。评估绝对分数时，需要综合看这两个指标。二者常常此消彼长、相互制衡：每拍做的事越多，这一拍往往就越长，Fmax也就可能被拉低。</p>
-<h2 id="工具和平台"><a class="anchor" href="#工具和平台">#</a>工具和平台</h2>
-<p>一个功能从想法到上板，要用到不少工具，下面分三类介绍：</p>
+<p>本节介绍CPU微架构中的基本概念，以1.00a的RISC-V指令为例，内容从单周期CPU开始，依次讨论经典五级<span class="gloss" tabindex="0" role="button" data-t="流水线">流水线</span>、流水线冒险及其处理方法，再介绍加深、加宽、乱序执行等设计方法，最后说明<span class="gloss" tabindex="0" role="button" data-t="Top-Down">Top-Down</span>流水线性能分析方法。本节主要讨论基本原理，不涉及具体实现细节。</p>
+<h2 id="流水线实验台"><a class="anchor" href="#流水线实验台">#</a>流水线实验台</h2>
+<p><span class="gloss" tabindex="0" role="button" data-t="流水线实验台">流水线实验台</span>是一个五级顺序<span class="gloss" tabindex="0" role="button" data-t="流水线">流水线</span>可视化模型，文中大部分<span class="gloss" tabindex="0" role="button" data-t="时空图">时空图</span>都出自它。可以选择程序、调整微架构配置，逐拍观察每条指令在流水线里的位置和<span class="gloss" tabindex="0" role="button" data-t="Top-Down">Top-Down</span>统计等。点右上角的&quot;展开&quot;可以全屏使用，按Esc收起。正文里每个实验都附有链接，点开会在当前页面弹出实验台，载入同一段程序和同一组配置。</p>
+<div class="lab-card"><div class="lab-bar"><span class="lab-title">流水线与 Top-Down 分析实验台</span><span class="lab-acts"><button class="lab-exp" type="button">展开</button><a href="../lab/?case=raw" target="_blank" rel="noreferrer">新窗口 ↗</a></span></div><div class="lab-view"><iframe src="../lab/?embed=1&case=raw" loading="lazy" title="流水线与 Top-Down 分析实验台"></iframe></div></div>
+<hr>
+<h2 id="单周期cpu"><a class="anchor" href="#单周期cpu">#</a>单周期CPU</h2>
+<h3 id="指令执行与数据通路"><a class="anchor" href="#指令执行与数据通路">#</a>指令执行与数据通路</h3>
+<p>以RISC-V的整数指令为例，其指令周期可以分成五个阶段：</p>
 <ol>
-<li><strong>运行平台</strong>: 把一个RISC-V程序跑起来、得出结果的工具或硬件，本项目有五个；</li>
-<li><strong>负载程序</strong>: 放到平台上跑的东西，分基准程序和测试程序两类；</li>
-<li><strong>test工具</strong>: 挂在某个平台上、用来判断结果对不对或者看清过程的手段。</li>
+<li><strong>取指</strong>（<span class="st-if">IF</span>，instruction fetch）：用程序计数器PC里的地址，从指令存储器里读出这条指令。</li>
+<li><strong>译码</strong>（<span class="st-id">ID</span>，instruction decode）：分析指令的各个字段，产生控制后面各步动作的控制信号；同时从寄存器堆里读出这条指令要用的两个源操作数rs1和rs2。</li>
+<li><strong>执行</strong>（<span class="st-ex">EX</span>，execute）：用ALU完成计算。对运算指令，ALU算出运算结果；对load和store，ALU算出要访问的存储器地址；对分支指令，ALU比较两个操作数，决定是否跳转，并算出跳转目标地址。</li>
+<li><strong>访存</strong>（<span class="st-mem">MEM</span>，memory access）：load指令从数据存储器读出数据，store指令把数据写进数据存储器。其他指令在这一步什么也不做。</li>
+<li><strong>写回</strong>（<span class="st-wb">WB</span>，write back）：把ALU的结果或者load读到的数据，写进寄存器堆的目的寄存器rd。</li>
 </ol>
-<p>五个平台按抽象层次从高到低排列，分别属于业界通用的几类工具：功能模拟器、性能模拟器、RTL仿真器、综合与实现工具、FPGA原型。越往下越接近真实电路，得到的数字越可信，但速度越慢。下图按这个顺序从上到下排列，画出每一层的输入、平台、test工具和输出。</p>
-<figure class="fig"><img src="img/ch1.00b/platforms.svg" alt="图1：五个运行平台"><figcaption>图1：五个运行平台</figcaption></figure>
-<h3 id="运行平台"><a class="anchor" href="#运行平台">#</a>运行平台</h3>
-<p><strong><span class="gloss" tabindex="0" role="button" data-t="Spike">Spike</span></strong>是RISC-V官方的<strong>功能模拟器</strong>，工作在ISA级。它按规范一条一条执行指令，工作方式类似单周期CPU：每拍完整执行一条指令，没有<span class="gloss" tabindex="0" role="button" data-t="流水线">流水线</span>，也没有各种冒险。它给出每条指令的执行结果，即规范上的正确答案。本项目用它当<strong>绝对正确参考模型</strong>，其他平台的执行结果都要和它对比。</p>
-<p><strong><span class="gloss" tabindex="0" role="button" data-t="qmodel">qmodel</span></strong>是本项目用C++写的<strong>性能模拟器</strong>，工作在微架构级，拍数是周期近似（cycle-approximate）的，下文简称<strong>模型</strong>。它底层调用<span class="gloss" tabindex="0" role="button" data-t="Spike">Spike</span>的库执行指令，Spike每执行完一条，就把这条指令的PC、指令字、源和目的寄存器、访存地址、分支结果交给qmodel。qmodel自己不实现任何指令，也不模拟<span class="gloss" tabindex="0" role="button" data-t="数据通路">数据通路</span>，只按配置文件里的<span class="gloss" tabindex="0" role="button" data-t="流水线">流水线</span>规则推算每条指令在哪一拍<span class="gloss" tabindex="0" role="button" data-t="发射">发射</span>，例如load-use要等2拍、分支预测错要作废3拍。最后输出近似的总拍数，并按<span class="gloss" tabindex="0" role="button" data-t="Top-Down">Top-Down</span>把每拍的<span class="gloss" tabindex="0" role="button" data-t="发射槽位">发射槽位</span>归类，得到<span class="gloss" tabindex="0" role="button" data-t="CPI">CPI</span>栈图的预测。配置项和RTL的参数一一对应，同名同含义。改一个流水线参数只要改配置里的一个数字，不用写RTL。</p>
-<p><strong><span class="gloss" tabindex="0" role="button" data-t="Verilator">Verilator</span></strong>是<strong>RTL仿真器</strong>，属于周期精确（cycle-accurate）的编译型仿真器。它把RTL编译成C++程序，每个时钟周期算一次所有寄存器的新值。所以它知道每一拍发生了什么：电路有bug，仿真结果就跟着出错；电路在哪里多停了几拍，仿真的拍数也就多几拍。但Verilator不模拟门延迟和布线，不知道电路能跑多高的频率。RTL里的<span class="gloss" tabindex="0" role="button" data-t="Top-Down">Top-Down</span>分类信号用<code>td_*</code>探针引出，仿真主程序每一拍去读这些探针统计槽位，得到实测的<span class="gloss" tabindex="0" role="button" data-t="CPI">CPI</span>栈图。</p>
-<p><strong><span class="gloss" tabindex="0" role="button" data-t="Vivado">Vivado</span></strong>是<strong>综合与实现工具</strong>，不属于模拟器。综合把RTL翻译成由FPGA上的LUT、触发器、<span class="gloss" tabindex="0" role="button" data-t="BRAM">BRAM</span>等单元组成的网表，实现再对这些单元做布局布线，算出每条路径的延迟。项目里分两种做法：整片实现接入FPGA顶层和板级外设，用于生成比特流、上板；<span class="gloss" tabindex="0" role="button" data-t="OOC实现">OOC实现</span>（out-of-context）只对一个模块单独做综合和实现，不带顶层和其他模块，用来得到这个模块的<span class="gloss" tabindex="0" role="button" data-t="时序余量">时序余量</span>、最差路径和资源用量。Vivado不跑程序。</p>
-<p><strong>开发板</strong>是<strong>FPGA原型</strong>，上面的FPGA是XC7A100T-2。<span class="gloss" tabindex="0" role="button" data-t="Vivado">Vivado</span>生成的比特流下载进去以后，程序在真实硬件上以100MHz运行，<span class="gloss" tabindex="0" role="button" data-t="CoreMark">CoreMark</span>的分数从串口打印出来。板上程序还能读<code>mcycle</code>、<code>minstret</code>和<code>mhpmcounter3</code>到<code>mhpmcounter9</code>这组性能计数器，其中<code>mhpmcounter3</code>到<code>mhpmcounter9</code>对应<span class="gloss" tabindex="0" role="button" data-t="Top-Down">Top-Down</span>第二层的七类<span class="gloss" tabindex="0" role="button" data-t="发射槽位">发射槽位</span>。</p>
+<p>并不是每条指令都要做完这五步。例如<em>add</em>不访问数据存储器，<em>store</em>不写回寄存器堆。但<em>load</em>指令五步全都要做，它占用的时间最长。</p>
+<p>把完成这五步所需的部件，例如PC、指令存储器、译码器、寄存器堆、ALU、数据存储器，按数据流动的方向连起来，就得到了CPU的<strong><span class="gloss" tabindex="0" role="button" data-t="数据通路">数据通路</span></strong>（datapath）。下图是一个简化的数据通路，红线是<em>load</em>指令经过的路径：</p>
+<figure class="fig"><img src="img/ch1.00b/datapath-single.svg" alt="图1：单周期CPU的数据通路"><figcaption>图1：单周期CPU的数据通路</figcaption></figure>
+<p>如果一条指令在一个时钟周期内走完图中的全部路径，时钟上升沿到来时，PC、寄存器堆和数据存储器同时更新成这条指令执行完以后的状态，这样的CPU就叫<strong>单周期CPU</strong>（single-cycle CPU）。本文把一个时钟周期简称为一拍。单周期CPU每拍完成一条指令，所以每条指令平均花的拍数为1，也就是<strong><span class="gloss" tabindex="0" role="button" data-t="CPI">CPI</span></strong>=1。</p>
+<h3 id="单周期cpu的局限"><a class="anchor" href="#单周期cpu的局限">#</a>单周期CPU的局限</h3>
+<p>单周期CPU每拍完成一条指令，<span class="gloss" tabindex="0" role="button" data-t="CPI">CPI</span>=1，但它仍然存在明显的缺陷：</p>
+<p>首先，时钟周期必须足够长，以保证最慢的指令能在一拍内走完全部路径。以<em>load</em>指令为例，它经过的路径是：</p>
+<figure class="code plain" data-lang="text"><div class="code-bar"><button class="code-toggle" type="button" aria-expanded="true" aria-label="折叠代码" title="折叠代码"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="code-tools"><span class="code-lang"></span><button class="copy" type="button" aria-label="复制代码" title="复制代码">复制</button></span></div><pre><code>PC → 指令存储器 → 寄存器堆 → ALU → 数据存储器 → 写回选择 → 寄存器堆写口</code></pre></figure>
+<p>这条路径从PC开始，到寄存器堆的写口结束，是图1中最长的一条路径。信号走完它需要一定的时间。如果时钟周期比这段时间短，寄存器堆就可能在数据还没有稳定时提前锁存，得到错误的值。</p>
+<p>电路里最长的那条<strong>reg2reg</strong>路径，叫<strong><span class="gloss" tabindex="0" role="button" data-t="关键路径">关键路径</span></strong>（critical path）。时钟周期不能比关键路径的延迟更短。由于<em>load</em>的路径最长，单周期CPU的时钟周期必须迁就<em>load</em>，即<strong>最高频率受限于关键路径</strong>。</p>
+<p>其次，单周期CPU一拍只处理一条指令。指令必须依次经过取指、译码、执行、访存和写回，后一阶段要等前一阶段的结果，不能让不同指令同时占用不同阶段。例如，当前指令处于访存阶段，正在使用读取数据存储器时，取指部件，译码器，运算器等都处于空闲状态，即使这些部件当前没有被这条指令使用，也不能用于处理其他指令。因此<strong>器件的利用率不高</strong>。</p>
+<p>此外，不同指令实际需要的路径也不同。<em>add</em>不访问数据存储器，<em>store</em>不写回寄存器堆，但它们仍然要占用和<em>load</em>一样长的时钟周期。短指令完成所需的工作以后，剩余时间不能用来提前处理下一条指令，因此<strong>周期内的时间利用率也不高</strong>。</p>
+<p>从性能指标看，CPU的吞吐率可以写成：</p>
+<figure class="code plain" data-lang="text"><div class="code-bar"><button class="code-toggle" type="button" aria-expanded="true" aria-label="折叠代码" title="折叠代码"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="code-tools"><span class="code-lang"></span><button class="copy" type="button" aria-label="复制代码" title="复制代码">复制</button></span></div><pre><code>IPS = IPC × Fmax</code></pre></figure>
+<ul>
+<li><strong><span class="gloss" tabindex="0" role="button" data-t="IPC">IPC</span></strong>（instructions per cycle）：平均每拍完成的指令数，等于<span class="gloss" tabindex="0" role="button" data-t="CPI">CPI</span>的倒数；</li>
+<li><strong><span class="gloss" tabindex="0" role="button" data-t="Fmax">Fmax</span></strong>：时钟能达到的最高频率；</li>
+<li><strong>IPS</strong>（instructions per second）：每秒完成的指令数，也就是吞吐率。</li>
+</ul>
+<p>单周期CPU的<span class="gloss" tabindex="0" role="button" data-t="IPC">IPC</span>固定为1，所以只能靠提高<span class="gloss" tabindex="0" role="button" data-t="Fmax">Fmax</span>来提高吞吐率，但Fmax受到最长<span class="gloss" tabindex="0" role="button" data-t="关键路径">关键路径</span>限制。而关键路径虽然可以通过优化组合逻辑缩短一些，比如换更快的加法器、减少选择器的级数，但缩短的幅度始终有限</p>
+<p>因此要同时提高频率和部件利用率，就要把一条指令拆成多个阶段，让不同指令的不同阶段在时间上重叠执行。这就是<strong>指令<span class="gloss" tabindex="0" role="button" data-t="流水线">流水线</span></strong>（instruction pipeline）。</p>
+<h2 id="流水线"><a class="anchor" href="#流水线">#</a>流水线</h2>
+<h3 id="基本原理"><a class="anchor" href="#基本原理">#</a>基本原理</h3>
+<p>指令<span class="gloss" tabindex="0" role="button" data-t="流水线">流水线</span>的基本原理是<strong>时间并行</strong>，也叫时间重叠：把一条指令的执行过程划分为若干个阶段，每个阶段由不同的硬件部件完成，使多条指令的不同阶段在时间上重叠执行。每个阶段叫流水线的一<strong>级</strong>（stage）。</p>
+<p>以经典的五级<span class="gloss" tabindex="0" role="button" data-t="流水线">流水线</span>为例：</p>
+<figure class="fig"><img src="img/ch1.00b/pipe-normal.svg" alt="图2：五级流水线执行五条指令的时空图"><figcaption>图2：五级流水线执行五条指令的时空图</figcaption></figure>
+<p>C5这一拍，五条指令分别处在五个不同的流水级。同一拍内，不同指令占用不同的流水级，各级的硬件同时在工作。这种横轴为时间、纵轴为指令的图叫<span class="gloss" tabindex="0" role="button" data-t="流水线时空图">流水线<strong>时空图</strong></span>，这是分析<span class="gloss" tabindex="0" role="button" data-t="流水线">流水线</span>的经典工具。</p>
+<p>为了让各级互不干扰地并行工作，要在相邻两级之间插入寄存器，寄存上一级的结果，供下一级在下一拍使用。这组寄存器叫<strong><span class="gloss" tabindex="0" role="button" data-t="级间寄存器">级间寄存器</span></strong>（pipeline register），用它两侧的级命名，如<strong>[IF/ID]</strong>、<strong>[ID/EX]</strong>。下图里橙色的竖条就是这些级间寄存器。</p>
+<figure class="fig"><img src="img/ch1.00b/datapath-pipe.svg" alt="图3：五级流水线的数据通路"><figcaption>图3：五级流水线的数据通路</figcaption></figure>
+<p>除时间并行之外，处理器里还有两种并行方式。<strong>空间并行是增加硬件资源，让多个任务同时处理，典型实现是多核和SIMD。时空并行</strong>同时利用时间和空间上的并行，典型实现是超标量<span class="gloss" tabindex="0" role="button" data-t="流水线">流水线</span>。后面&quot;加宽&quot;讲的双<span class="gloss" tabindex="0" role="button" data-t="发射">发射</span>，就是在流水线的基础上再加空间并行。</p>
+<h3 id="加速比"><a class="anchor" href="#加速比">#</a>加速比</h3>
+<p>设单周期CPU的时钟周期为T，切成五级后每拍约为T/5。执行n条指令：</p>
+<ul>
+<li>单周期：n拍，耗时n·T</li>
+<li>五级<span class="gloss" tabindex="0" role="button" data-t="流水线">流水线</span>：n + 4拍，耗时 (n + 4)·T/5</li>
+<li>加速比 = 5n / (n + 4)，n很大时趋近5</li>
+</ul>
+<p>多出来的4拍，是第一条指令走完五级之前<span class="gloss" tabindex="0" role="button" data-t="流水线">流水线</span>还没灌满（<strong>填充</strong>）、最后一条进去之后不再有新指令（<strong>排空</strong>）造成的。真实程序有几亿条指令，所以填充和排空可以忽略。</p>
+<p>要注意，<span class="gloss" tabindex="0" role="button" data-t="流水线">流水线</span>并没有缩短单条指令的执行时间，一条指令仍然要经过五级。它提高的是吞吐率：流水线充满以后，每拍完成一条，<span class="gloss" tabindex="0" role="button" data-t="IPC">IPC</span> = 1，而<span class="gloss" tabindex="0" role="button" data-t="Fmax">Fmax</span>提高到约5倍。</p>
+<h3 id="理想流水线"><a class="anchor" href="#理想流水线">#</a>理想流水线</h3>
+<p>理想的N级<span class="gloss" tabindex="0" role="button" data-t="流水线">流水线</span>有两个前提：一是<strong>每拍都能取进一条新指令</strong>，二是<strong>流水线里的指令互不干扰</strong>。满足这两点时，流水线充满以后每拍完成一条指令，<span class="gloss" tabindex="0" role="button" data-t="IPC">IPC</span> = 1。</p>
+<p>同时，指令执行的总逻辑延迟不变，只是被平均切成了N段，每拍只需走完其中一段，时钟周期缩短到单周期的1/N，<span class="gloss" tabindex="0" role="button" data-t="Fmax">Fmax</span> ≈ 单周期的N倍。</p>
+<p>但实际情况和理想有两点差距：</p>
+<ul>
+<li><strong><span class="gloss" tabindex="0" role="button" data-t="IPC">IPC</span>小于1</strong>。 后一条指令要用前一条的结果、分支方向还没确定、两条指令争用同一个部件，这些冒险会让<span class="gloss" tabindex="0" role="button" data-t="流水线">流水线</span>停顿或作废指令。如何高效地解决这些冒险，是流水线优化绕不开的问题。</li>
+<li><strong><span class="gloss" tabindex="0" role="button" data-t="Fmax">Fmax</span>达不到N倍</strong>。 每增加一级就要多插一组<span class="gloss" tabindex="0" role="button" data-t="级间寄存器">级间寄存器</span>，每一级都要额外付寄存器输出延迟和建立时间。而且各级的逻辑很难切得一样长，时钟周期由最长的那一级决定。级数越多，这些额外开销在一拍里占的比例越大。</li>
+</ul>
+<h2 id="流水线冒险"><a class="anchor" href="#流水线冒险">#</a>流水线冒险</h2>
+<p>指令在<span class="gloss" tabindex="0" role="button" data-t="流水线">流水线</span>里重叠执行之后，会出现一些在单周期CPU里不存在的问题：</p>
+<ul>
+<li>后一条指令要用的数据，前一条还没算完</li>
+<li>下一条该从哪里取，前面的分支指令还没决定</li>
+<li>两条指令在同一拍要用同一个部件</li>
+</ul>
+<p>这些让<span class="gloss" tabindex="0" role="button" data-t="流水线">流水线</span>没法每拍都顺利前进一步的情况，统称为<strong>冒险</strong>（hazard，也叫冲突）。冒险可分为三类：<span class="gloss" tabindex="0" role="button" data-t="数据冒险">数据冒险</span>、<span class="gloss" tabindex="0" role="button" data-t="控制冒险">控制冒险</span>和<span class="gloss" tabindex="0" role="button" data-t="结构冒险">结构冒险</span>。此外，执行时间超过一拍的指令也会让流水线停顿，例如访存。下面将逐一介绍这些冒险和对应的解决办法。</p>
+<h3 id="数据冒险"><a class="anchor" href="#数据冒险">#</a>数据冒险</h3>
+<p>先看一段只有三条指令的程序，后面的指令要用到前面指令的结果：</p>
+<figure class="code" data-lang="asm"><div class="code-bar"><button class="code-toggle" type="button" aria-expanded="true" aria-label="折叠代码" title="折叠代码"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="code-tools"><span class="code-lang">RISC-V</span><button class="copy" type="button" aria-label="复制代码" title="复制代码">复制</button></span></div><pre><code><span class="line"><span style="color:var(--shiki-token-function)">addi</span><span style="color:var(--shiki-foreground)"> x1, x0, </span><span style="color:var(--shiki-token-constant)">1</span><span style="color:var(--shiki-token-comment)">      # I1：x1 = 1</span></span>
+<span class="line"><span style="color:var(--shiki-token-function)">addi</span><span style="color:var(--shiki-foreground)"> x2, x1, </span><span style="color:var(--shiki-token-constant)">1</span><span style="color:var(--shiki-token-comment)">      # I2：要读 x1</span></span>
+<span class="line"><span style="color:var(--shiki-token-function)">add</span><span style="color:var(--shiki-foreground)">  x3, x2, x1     </span><span style="color:var(--shiki-token-comment)"># I3：要读 x2 和 x1</span></span></code></pre></figure>
+<p>I2在第二拍<span class="st-id">ID</span>就要读寄存器堆里的x1，但I1在第5拍<span class="st-wb">WB</span>才把x1新结果更新写回寄存器堆，所以I2指令在第二拍读到的x1得到的是旧值。即: 在<span class="gloss" tabindex="0" role="button" data-t="流水线">流水线</span>里，I2到达<span class="st-id">ID</span>的时候，I1才刚进入<span class="st-ex">EX</span>，还要再过两拍I1到<span class="st-wb">WB</span>级才将结果写回x1。</p>
+<p>后一条指令要读前一条指令写的寄存器，但前一条还没有把结果写回，这种情况叫<strong><span class="gloss" tabindex="0" role="button" data-t="数据冒险">数据冒险</span></strong>（data hazard）。因为是&quot;先<span class="gloss" tabindex="0" role="button" data-t="写后读">写后读</span>&quot;的顺序关系被<span class="gloss" tabindex="0" role="button" data-t="流水线">流水线</span>打乱了，这种相关也叫<strong>写后读相关</strong>（RAW，read after write）。</p>
+<p><strong>方法一：<span class="gloss" tabindex="0" role="button" data-t="冻结">冻结</span>，让后一条指令留在原地</strong>。 最直接的办法是让I2指令冻结在<span class="st-id">ID</span>级，不往下走，直到I1把x1写回寄存器堆，再读寄存器。这种做法叫<strong>冻结</strong>（stall）。冻结期间，<span class="st-id">ID</span>级的指令保持不动，它后面的取指也只能跟着冻结；而<span class="st-ex">EX</span>级在这几拍里没有指令可做，空转的这几拍叫<strong><span class="gloss" tabindex="0" role="button" data-t="气泡">气泡</span></strong>（bubble）。</p>
+<figure class="fig"><img src="img/ch1.00b/raw-stall.svg" alt="图4：数据冒险的冻结解法"><figcaption>图4：数据冒险的冻结解法</figcaption></figure>
+<p>图中红色虚线框表示指令<span class="gloss" tabindex="0" role="button" data-t="冻结">冻结</span>在原级。I2在第3拍进入<span class="st-id">ID</span>，发现x1还没写回，在<span class="st-id">ID</span>冻结了第3、4两拍；第5拍时I1正在写回，本设计的寄存器堆允许同一拍先<span class="gloss" tabindex="0" role="button" data-t="写后读">写后读</span>，因此I2在这一拍能读到新值，第6拍进入<span class="st-ex">EX</span>。I3依赖I2，进入<span class="st-id">ID</span>后同样要冻结2拍；在这之前，它还因为<span class="st-id">ID</span>被I2占着，在<span class="st-if">IF</span>多冻结了2拍。在<span class="gloss" tabindex="0" role="button" data-t="流水线实验台">流水线实验台</span>上打开 <a href="../lab/?case=raw&fwdMem=0&fwdWb=0">这个实验（关掉两路前递）</a>，五条串行相关的指令一共用了18拍，<span class="gloss" tabindex="0" role="button" data-t="CPI">CPI</span>是3.6，接近理想值的四倍。<strong>冻结一定能解决<span class="gloss" tabindex="0" role="button" data-t="数据冒险">数据冒险</span>，但冻结期间<span class="gloss" tabindex="0" role="button" data-t="流水线">流水线</span>停顿，导致CPI上升，代价很大</strong>。</p>
+<p><strong>方法二：<span class="gloss" tabindex="0" role="button" data-t="前递">前递</span>，也叫旁路转发</strong>。 不等指令在<span class="st-wb">WB</span>写回，而是直接把运算的结果从<span class="gloss" tabindex="0" role="button" data-t="级间寄存器">级间寄存器</span>通过旁路转发到需要的地方。再看具体的时序: I2进入<span class="st-ex">EX</span>的那一拍，I1算好的x1已经存在<strong>[EX/MEM]</strong>里，只是还没有写进寄存器堆。</p>
+<p>既然结果已经算出来了，就没有必要<span class="gloss" tabindex="0" role="button" data-t="冻结">冻结</span>到它写回。可以在ALU的两个输入端前面各加一个多路选择器，让ALU的操作数除了来自<span class="st-id">ID</span>级读出的寄存器值，还可以直接取自<span class="gloss" tabindex="0" role="button" data-t="级间寄存器">级间寄存器</span>里的结果。这种做法叫<strong><span class="gloss" tabindex="0" role="button" data-t="前递">前递</span></strong>（forwarding，也叫旁路，bypass）。按数据取自哪一级（哪组级间寄存器），前递可以分成两路：</p>
+<ul>
+<li><strong>MEM→EX<span class="gloss" tabindex="0" role="button" data-t="前递">前递</span></strong>：当前指令进入<span class="st-ex">EX</span>级时，它需要的数据正处在<span class="st-mem">MEM</span>级（寄存在<strong>[EX/MEM]</strong>里），直接从<strong>[EX/MEM]</strong>送进ALU。例如<span class="gloss" tabindex="0" role="button" data-t="流水线">流水线</span>没有停顿时，上一条运算指令的结果就会走这一路。</li>
+<li><strong>WB→EX<span class="gloss" tabindex="0" role="button" data-t="前递">前递</span></strong>：当前指令进入<span class="st-ex">EX</span>级时，它依赖的数据正处在<span class="st-wb">WB</span>级（存在<strong>[MEM/WB]</strong>里），直接从<strong>[MEM/WB]</strong>送进ALU。例如<span class="gloss" tabindex="0" role="button" data-t="流水线">流水线</span>没有停顿时，上上条指令的结果走这一路；如果中间插过<span class="gloss" tabindex="0" role="button" data-t="气泡">气泡</span>（比如后面的load-use），上一条指令的结果也会在这一级被前递。</li>
+</ul>
+<p>下图是加上<span class="gloss" tabindex="0" role="button" data-t="前递">前递</span>以后的<span class="gloss" tabindex="0" role="button" data-t="数据通路">数据通路</span>，两条橙色线是前递路径：</p>
+<figure class="fig"><img src="img/ch1.00b/datapath-forward.svg" alt="图5：加上前递以后的数据通路"><figcaption>图5：加上前递以后的数据通路</figcaption></figure>
+<p><span class="st-id">ID</span>级在译码时比较这条指令的源寄存器号rs1、rs2和<span class="st-ex">EX</span>、<span class="st-mem">MEM</span>两级里指令的目的寄存器号rd。和<span class="st-ex">EX</span>级的指令相同，下一拍就用<span class="st-mem">MEM</span>→<span class="st-ex">EX</span><span class="gloss" tabindex="0" role="button" data-t="前递">前递</span>，从<strong>[EX/MEM]</strong>取值；和<span class="st-mem">MEM</span>级的指令相同，下一拍就用<span class="st-wb">WB</span>→<span class="st-ex">EX</span>前递，从<strong>[MEM/WB]</strong>取值；两者都相同时取更新的那一个，也就是<strong>[EX/MEM]</strong>里的值。比较的结果存成多路选择器的选择信号，下一拍在<span class="st-ex">EX</span>级使用。</p>
+<p>下图是同一段程序加了<span class="gloss" tabindex="0" role="button" data-t="前递">前递</span>之后的<span class="gloss" tabindex="0" role="button" data-t="时空图">时空图</span>，橙色箭头表示一次前递：</p>
+<figure class="fig"><img src="img/ch1.00b/raw-forward.svg" alt="图6：数据冒险的前递解法"><figcaption>图6：数据冒险的前递解法</figcaption></figure>
+<p>在<span class="gloss" tabindex="0" role="button" data-t="流水线实验台">流水线实验台</span>上打开 <a href="../lab/?case=raw">同一个实验，两路前递都打开</a>，五条指令只用10拍。<a href="../lab/?case=raw&fwdMem=0&fwdWb=1">只打开WB→EX一路</a>是14拍，后四条指令各要在<span class="st-id">ID</span><span class="gloss" tabindex="0" role="button" data-t="冻结">冻结</span>1拍；<a href="../lab/?case=raw&fwdMem=1&fwdWb=0">只打开MEM→EX一路</a>是12拍，I3因为要等I1把x1写回寄存器堆，在<span class="st-id">ID</span>冻结了2拍。</p>
+<p><strong><span class="gloss" tabindex="0" role="button" data-t="前递">前递</span>不能完全解决的情况：load-use冒险</strong>。 前递能完全解决运算指令之间的<span class="gloss" tabindex="0" role="button" data-t="数据冒险">数据冒险</span>，但对load指令只能把损失压到1拍。看下面这段程序：</p>
+<figure class="code" data-lang="asm"><div class="code-bar"><button class="code-toggle" type="button" aria-expanded="true" aria-label="折叠代码" title="折叠代码"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="code-tools"><span class="code-lang">RISC-V</span><button class="copy" type="button" aria-label="复制代码" title="复制代码">复制</button></span></div><pre><code><span class="line"><span style="color:var(--shiki-token-function)">lw</span><span style="color:var(--shiki-foreground)">   x1, </span><span style="color:var(--shiki-token-constant)">0</span><span style="color:var(--shiki-foreground)">(x0)      </span><span style="color:var(--shiki-token-comment)"># I1：从存储器读出 x1</span></span>
+<span class="line"><span style="color:var(--shiki-token-function)">add</span><span style="color:var(--shiki-foreground)">  x2, x1, x1     </span><span style="color:var(--shiki-token-comment)"># I2：紧接着就要用 x1</span></span></code></pre></figure>
+<p>运算指令的结果在<span class="st-ex">EX</span>级末尾就已经算好，而load的数据要等到<span class="st-mem">MEM</span>级末尾才从数据存储器里读出来。I2想在I1进入<span class="st-mem">MEM</span>的同一拍开始<span class="st-ex">EX</span>，这时x1还在数据存储器里，<strong>[EX/MEM]</strong>里没有这个值，<span class="st-mem">MEM</span>→<span class="st-ex">EX</span><span class="gloss" tabindex="0" role="button" data-t="前递">前递</span>取不到；能取到它的地方只有<strong>[MEM/WB]</strong>，而那要再晚一拍。所以I2必须在<span class="st-id">ID</span><span class="gloss" tabindex="0" role="button" data-t="冻结">冻结</span>1拍，第4拍留在<span class="st-id">ID</span>，第5拍进入<span class="st-ex">EX</span>时I1正处在<span class="st-wb">WB</span>级，x1的值就在<strong>[MEM/WB]</strong>里，由<span class="st-wb">WB</span>→<span class="st-ex">EX</span>前递送进ALU。</p>
+<p><span class="gloss" tabindex="0" role="button" data-t="冻结">冻结</span>的拍数可以在<span class="gloss" tabindex="0" role="button" data-t="流水线实验台">流水线实验台</span>上量出来。这个实验一共四条指令，三种配置的结果如下：</p>
 <table>
 <thead>
-<tr class="tcap"><th colspan="5">运行平台对比</th></tr>
 <tr>
-<th>平台</th>
-<th>类型</th>
-<th>程序的执行结果怎么得到</th>
-<th>拍数怎么得到</th>
-<th>实测速度</th>
+<th><span class="gloss" tabindex="0" role="button" data-t="流水线实验台">流水线实验台</span>配置</th>
+<th>I2在<span class="st-id">ID</span><span class="gloss" tabindex="0" role="button" data-t="冻结">冻结</span></th>
+<th>四条指令总拍数</th>
 </tr>
 </thead>
 <tbody><tr>
-<td><span class="gloss" tabindex="0" role="button" data-t="Spike">Spike</span></td>
-<td>功能模拟器（ISA级）</td>
-<td>按RISC-V指令集规范执行</td>
-<td>无</td>
-<td>和<span class="gloss" tabindex="0" role="button" data-t="qmodel">qmodel</span>相同</td>
+<td><a href="../lab/?case=loaduse&fwdMem=0&fwdWb=0">关掉两路前递，只靠冻结</a></td>
+<td>2拍（第3、4拍）</td>
+<td>13拍</td>
 </tr>
 <tr>
-<td><span class="gloss" tabindex="0" role="button" data-t="qmodel">qmodel</span></td>
-<td>性能模拟器（周期近似）</td>
-<td>由<span class="gloss" tabindex="0" role="button" data-t="Spike">Spike</span>逐条执行</td>
-<td>按<span class="gloss" tabindex="0" role="button" data-t="流水线">流水线</span>规则推算</td>
-<td>约1500万到1650万条/秒</td>
+<td><a href="../lab/?case=loaduse">缺省配置，两路前递都开</a></td>
+<td>1拍（第3拍）</td>
+<td>10拍</td>
 </tr>
 <tr>
-<td><span class="gloss" tabindex="0" role="button" data-t="Verilator">Verilator</span></td>
-<td>RTL仿真器（周期精确）</td>
-<td>RTL逐拍算出</td>
-<td>RTL实际跑出的拍数</td>
-<td>约200万到350万拍/秒</td>
-</tr>
-<tr>
-<td><span class="gloss" tabindex="0" role="button" data-t="Vivado">Vivado</span></td>
-<td>综合与实现工具</td>
-<td>不跑程序</td>
-<td>不跑程序</td>
-<td>一次<span class="gloss" tabindex="0" role="button" data-t="OOC实现">OOC实现</span>约4到6分钟</td>
-</tr>
-<tr>
-<td>开发板</td>
-<td>FPGA原型</td>
-<td>板上CPU执行</td>
-<td>板上<code>mcycle</code>计数</td>
-<td>100MHz真实时钟</td>
+<td><a href="../lab/?case=loaduse&fwdMem=1&fwdWb=0">只打开MEM→EX前递</a></td>
+<td>2拍（第3、4拍）</td>
+<td>13拍</td>
 </tr>
 </tbody></table>
-<p>同一个30次迭代的<span class="gloss" tabindex="0" role="button" data-t="CoreMark">CoreMark</span>短版，<span class="gloss" tabindex="0" role="button" data-t="qmodel">qmodel</span>约1.3秒跑完，<span class="gloss" tabindex="0" role="button" data-t="Verilator">Verilator</span>要11到13秒，qmodel快8到10倍。</p>
-<p><span class="gloss" tabindex="0" role="button" data-t="qmodel">qmodel</span>、<span class="gloss" tabindex="0" role="button" data-t="Verilator">Verilator</span>和开发板都给出程序的拍数，但一致性程度不同。qmodel按规则推算，拍数是近似的，偏差靠后面的模型校准来纠正。</p>
-<p><span class="gloss" tabindex="0" role="button" data-t="Verilator">Verilator</span>和开发板之间可以做到逐拍一致，因为CPU是同步电路，每一拍的寄存器状态只由上一拍的状态和这一拍的输入决定，Verilator逐拍计算的就是这个关系；板上只要时序收敛，FPGA每一拍算出的状态也一样。所以只要两边从同一个复位状态出发，每一拍的输入相同，结果就逐拍相同。ch1.02上板时，板上读出的9个性能计数器和仿真逐位相等。</p>
-<p>反过来，输入不同就会导致两边不一致，例如DDR的应答时序和仿真模型不同、异步到来的中断信号、跨时钟域信号的采样时刻不确定。这时<span class="gloss" tabindex="0" role="button" data-t="Verilator">Verilator</span>只能保证执行结果和板子一致，拍数会有差别。ch1.10上板时，提交的指令数两边相等，<code>mcycle</code>板上多530拍，差别全在存储一侧。</p>
-<h3 id="负载程序"><a class="anchor" href="#负载程序">#</a>负载程序</h3>
-<p>基准程序回答跑得快不快，只给出拍数或分数：</p>
+<p>第三行说明load的结果只能走<span class="st-wb">WB</span>→<span class="st-ex">EX</span>这一路：只打开<span class="st-mem">MEM</span>→<span class="st-ex">EX</span><span class="gloss" tabindex="0" role="button" data-t="前递">前递</span>时，I2仍然要在<span class="st-id">ID</span><span class="gloss" tabindex="0" role="button" data-t="冻结">冻结</span>2拍。这种load后面紧跟着使用load结果的情况，叫<strong>load-use冒险</strong>，后一条要多冻结的拍数叫<strong><span class="gloss" tabindex="0" role="button" data-t="load-use延迟">load-use延迟</span></strong>。</p>
+<figure class="fig"><img src="img/ch1.00b/loaduse.svg" alt="图7：load-use冒险"><figcaption>图7：load-use冒险</figcaption></figure>
+<p>前面的<span class="gloss" tabindex="0" role="button" data-t="时空图">时空图</span>都是纵轴为指令。换一种画法，纵轴为流水级，可以更清楚地看到<span class="gloss" tabindex="0" role="button" data-t="气泡">气泡</span>是怎样产生、又怎样往后流动的：</p>
+<figure class="fig"><img src="img/ch1.00b/loaduse-stage.svg" alt="图8：同一段程序，纵轴改为流水级"><figcaption>图8：同一段程序，纵轴改为流水级</figcaption></figure>
+<p><span class="gloss" tabindex="0" role="button" data-t="气泡">气泡</span>本质上是一条什么也不做的空指令：它的控制信号全部为零，不写寄存器，不访问存储器，只是占着一级<span class="gloss" tabindex="0" role="button" data-t="流水线">流水线</span>往后走。<span class="gloss" tabindex="0" role="button" data-t="流水线实验台">流水线实验台</span>上打开 <a href="../lab/?case=loaduse">这个实验</a>，切到&quot;按流水级&quot;视图就能看到这张图。</p>
+<p>load-use冒险可以由编译器来减轻：如果在load和使用者之间，能找到一条和它们都不相关的指令挪进去，这条指令正好填掉那一拍<span class="gloss" tabindex="0" role="button" data-t="气泡">气泡</span>。这种做法叫<strong>指令调度</strong>（instruction scheduling）。</p>
+<h3 id="控制冒险"><a class="anchor" href="#控制冒险">#</a>控制冒险</h3>
+<p>再看分支指令。分支指令要在<span class="st-ex">EX</span>级比较两个操作数，才能知道是否跳转、跳到哪里。可是取指级每拍都要取一条新指令，在分支指令到达<span class="st-ex">EX</span>之前，取指级已经按照程序顺序继续取指的假设，取进了分支后面的两条指令。</p>
+<figure class="code" data-lang="asm"><div class="code-bar"><button class="code-toggle" type="button" aria-expanded="true" aria-label="折叠代码" title="折叠代码"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="code-tools"><span class="code-lang">RISC-V</span><button class="copy" type="button" aria-label="复制代码" title="复制代码">复制</button></span></div><pre><code><span class="line"><span style="color:var(--shiki-token-function)">addi</span><span style="color:var(--shiki-foreground)"> x1, x0, </span><span style="color:var(--shiki-token-constant)">1</span></span>
+<span class="line"><span style="color:var(--shiki-token-function)">beq</span><span style="color:var(--shiki-foreground)">  x0, x0, L      </span><span style="color:var(--shiki-token-comment)"># 一定跳转到 L</span></span>
+<span class="line"><span style="color:var(--shiki-token-function)">addi</span><span style="color:var(--shiki-foreground)"> x2, x0, </span><span style="color:var(--shiki-token-constant)">9</span><span style="color:var(--shiki-token-comment)">      # 不该执行</span></span>
+<span class="line"><span style="color:var(--shiki-token-function)">addi</span><span style="color:var(--shiki-foreground)"> x3, x0, </span><span style="color:var(--shiki-token-constant)">9</span><span style="color:var(--shiki-token-comment)">      # 不该执行</span></span>
+<span class="line"><span style="color:var(--shiki-token-function)">L</span><span style="color:var(--shiki-foreground)">: </span><span style="color:var(--shiki-token-function)">addi</span><span style="color:var(--shiki-foreground)"> x4, x0, </span><span style="color:var(--shiki-token-constant)">2</span></span>
+<span class="line"><span style="color:var(--shiki-token-function)">addi</span><span style="color:var(--shiki-foreground)"> x5, x4, </span><span style="color:var(--shiki-token-constant)">1</span></span></code></pre></figure>
+<p>如果分支实际跳转了，这两条已经进入<span class="gloss" tabindex="0" role="button" data-t="流水线">流水线</span>的指令就不应该执行，它们所在的路径叫<strong><span class="gloss" tabindex="0" role="button" data-t="错误路径">错误路径</span></strong>。此时必须把它们作废，然后从跳转目标重新取指，作废错误路径上的指令叫<strong><span class="gloss" tabindex="0" role="button" data-t="冲刷">冲刷</span></strong>（flush）。下一条指令的地址要等前面的分支指令执行以后才能确定，由此产生的问题叫<strong><span class="gloss" tabindex="0" role="button" data-t="控制冒险">控制冒险</span></strong>（control hazard）。</p>
+<figure class="fig"><img src="img/ch1.00b/branch-ex.svg" alt="图9：控制冒险"><figcaption>图9：控制冒险</figcaption></figure>
+<p>从图中可以数出，因为<span class="gloss" tabindex="0" role="button" data-t="冲刷">冲刷</span>，<span class="gloss" tabindex="0" role="button" data-t="流水线">流水线</span>浪费了2拍。在<span class="gloss" tabindex="0" role="button" data-t="流水线实验台">流水线实验台</span>上打开 <a href="../lab/?case=branch">这个实验</a>，六条指令里只有四条提交，一共用了11拍。减少这部分损失有两个方向：</p>
+<ol>
+<li><strong>更早地确定分支结果</strong>。 如果在<span class="st-id">ID</span>级就比较两个操作数，分支结果早一拍出来，<span class="gloss" tabindex="0" role="button" data-t="错误路径">错误路径</span>上就只有一条指令要<span class="gloss" tabindex="0" role="button" data-t="冲刷">冲刷</span>。在<span class="gloss" tabindex="0" role="button" data-t="流水线实验台">流水线实验台</span>上把&quot;分支解决于&quot;改成<span class="st-id">ID</span>，结果是10拍，见下图。代价是<span class="st-id">ID</span>级多了一个比较器，以及给比较器用的<span class="gloss" tabindex="0" role="button" data-t="前递">前递</span>，<span class="st-id">ID</span>级的逻辑变长了，可能成为新的<span class="gloss" tabindex="0" role="button" data-t="关键路径">关键路径</span>。</li>
+</ol>
+<figure class="fig"><img src="img/ch1.00b/branch-id.svg" alt="图10：把分支判断提前到ID级"><figcaption>图10：把分支判断提前到ID级</figcaption></figure>
+<ol start="2">
+<li><strong>在取指的时候就预测分支的结果</strong>。 取指级根据过去的执行历史，预测这条分支会不会跳转、跳到哪里，并按预测的方向继续取指，这叫<strong>分支预测</strong>（branch prediction，也叫转移预测）。预测对了，一拍都不浪费；预测错了，再<span class="gloss" tabindex="0" role="button" data-t="冲刷">冲刷</span>。在<span class="gloss" tabindex="0" role="button" data-t="流水线实验台">流水线实验台</span>上把&quot;分支预测&quot;改成&quot;理想&quot;，表示每次都猜对，这段程序只用9拍。真实的预测器做不到每次都猜对，猜错的次数乘以每次冲刷的拍数，就是分支带来的损失。</li>
+</ol>
+<h3 id="结构冒险"><a class="anchor" href="#结构冒险">#</a>结构冒险</h3>
+<p>如果两条指令在同一拍需要用到同一个硬件部件，而这个部件只有一份，其中一条就必须<span class="gloss" tabindex="0" role="button" data-t="冻结">冻结</span>，这叫<strong><span class="gloss" tabindex="0" role="button" data-t="结构冒险">结构冒险</span></strong>（structural hazard）。例如，如果指令和数据放在同一个只有一个读口的存储器里，<span class="st-if">IF</span>级取指和<span class="st-mem">MEM</span>级读数据就会在同一拍争用这个读口。</p>
+<p>单<span class="gloss" tabindex="0" role="button" data-t="发射">发射</span>的五级<span class="gloss" tabindex="0" role="button" data-t="流水线">流水线</span>通常会把指令存储器和数据存储器分开，寄存器堆做成两个读口、一个写口，所以一般不会出现<span class="gloss" tabindex="0" role="button" data-t="结构冒险">结构冒险</span>。到了一拍发射多条指令的流水线里，结构冒险会变得常见，后面讲&quot;加宽&quot;时再看。</p>
+<h3 id="长延迟指令"><a class="anchor" href="#长延迟指令">#</a>长延迟指令</h3>
+<p>乘法和除法很难在一拍里算完。乘法通常用FPGA里的DSP单元做几级<span class="gloss" tabindex="0" role="button" data-t="流水线">流水线</span>，除法通常一位一位地迭代，<span class="gloss" tabindex="0" role="button" data-t="流水线实验台">流水线实验台</span>里默认的除法延迟是8拍。在这几拍里，乘除法指令一直占着<span class="st-ex">EX</span>级，后面的指令只能在<span class="st-id">ID</span>级排队<span class="gloss" tabindex="0" role="button" data-t="冻结">冻结</span>。</p>
+<figure class="code" data-lang="asm"><div class="code-bar"><button class="code-toggle" type="button" aria-expanded="true" aria-label="折叠代码" title="折叠代码"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="code-tools"><span class="code-lang">RISC-V</span><button class="copy" type="button" aria-label="复制代码" title="复制代码">复制</button></span></div><pre><code><span class="line"><span style="color:var(--shiki-token-function)">div</span><span style="color:var(--shiki-foreground)">  x1, x2, x3     </span><span style="color:var(--shiki-token-comment)"># 除法，这里假设要 4 拍</span></span>
+<span class="line"><span style="color:var(--shiki-token-function)">addi</span><span style="color:var(--shiki-foreground)"> x4, x0, </span><span style="color:var(--shiki-token-constant)">1</span><span style="color:var(--shiki-token-comment)">      # 和 div 无关，但要排在它后面</span></span>
+<span class="line"><span style="color:var(--shiki-token-function)">mul</span><span style="color:var(--shiki-foreground)">  x5, x4, x4     </span><span style="color:var(--shiki-token-comment)"># 乘法，假设要 3 拍</span></span>
+<span class="line"><span style="color:var(--shiki-token-function)">add</span><span style="color:var(--shiki-foreground)">  x6, x5, x1     </span><span style="color:var(--shiki-token-comment)"># 要用 mul 和 div 的结果</span></span></code></pre></figure>
+<figure class="fig"><img src="img/ch1.00b/mdu.svg" alt="图11：长延迟指令"><figcaption>图11：长延迟指令</figcaption></figure>
+<p>在<span class="gloss" tabindex="0" role="button" data-t="流水线实验台">流水线实验台</span>上打开 <a href="../lab/?case=mdu">这个实验</a>，默认的除法延迟是8拍，四条指令用了18拍；把&quot;除法延迟&quot;调到20，变成30拍。</p>
+<h3 id="冒险损失与cpi"><a class="anchor" href="#冒险损失与cpi">#</a>冒险损失与CPI</h3>
+<p>上面每一种冒险，都会让<span class="gloss" tabindex="0" role="button" data-t="流水线">流水线</span>多花一些拍数。在一段很长的程序里，可以把这些损失加起来，折算成平均每条指令多花了多少拍：</p>
+<figure class="code plain" data-lang="text"><div class="code-bar"><button class="code-toggle" type="button" aria-expanded="true" aria-label="折叠代码" title="折叠代码"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="code-tools"><span class="code-lang"></span><button class="copy" type="button" aria-label="复制代码" title="复制代码">复制</button></span></div><pre><code>CPI = 1 + Σ（每条指令遇到这种情况的概率 × 每遇到一次损失的拍数）</code></pre></figure>
+<p>举一个例子。假设一段程序里，20%的指令是分支，其中一半实际跳转了，每次跳转要<span class="gloss" tabindex="0" role="button" data-t="冲刷">冲刷</span>2拍；25%的指令是load，其中40%后面紧跟着使用者，每次要<span class="gloss" tabindex="0" role="button" data-t="冻结">冻结</span>1拍。那么：</p>
 <ul>
-<li><span class="gloss" tabindex="0" role="button" data-t="CoreMark">CoreMark</span>、<span class="gloss" tabindex="0" role="button" data-t="Embench-IoT">Embench-IoT</span>: 见上面的“性能跑分”，两者都自带结果校验，校验通过才报分数；</li>
-<li><strong><span class="gloss" tabindex="0" role="button" data-t="微基准">微基准</span></strong>（microbenchmark）: 每个程序只考一个机制，例如分支模式、依赖链、load-use、乘法吞吐量。源文件开头写着每次迭代的指令数和期望拍数的手算方法。手算的拍数是确定的，所以<span class="gloss" tabindex="0" role="button" data-t="qmodel">qmodel</span>和RTL跑出的拍数都应该和手算的完全一致，用来检查模型和RTL有没有算错。</li>
+<li>分支带来的损失：0.20 × 0.5 × 2 = 0.20</li>
+<li>load-use带来的损失：0.25 × 0.4 × 1 = 0.10</li>
+<li><span class="gloss" tabindex="0" role="button" data-t="CPI">CPI</span> = 1 + 0.20 + 0.10 = 1.30</li>
 </ul>
-<p>测试程序回答功能对不对，结果是通过或失败：</p>
+<p>这个式子指出了优化的两个方向：一是降低某种情况发生的概率，例如让分支预测猜得更准，或者让编译器把load和使用者错开；二是降低每发生一次的损失，例如把分支判断提前、增加<span class="gloss" tabindex="0" role="button" data-t="前递">前递</span>路径。后面各节的优化，基本都可以归到这两个方向之一。</p>
+<h2 id="流水线优化"><a class="anchor" href="#流水线优化">#</a>流水线优化<span class="h-sub">加深</span></h2>
+<h3 id="加深流水线的动机"><a class="anchor" href="#加深流水线的动机">#</a>加深流水线的动机</h3>
+<p>到这里，五级<span class="gloss" tabindex="0" role="button" data-t="流水线">流水线</span>加上<span class="gloss" tabindex="0" role="button" data-t="前递">前递</span>和分支预测，<span class="gloss" tabindex="0" role="button" data-t="IPC">IPC</span>已经能接近1。单<span class="gloss" tabindex="0" role="button" data-t="发射">发射</span>流水线每拍最多只能发出一条指令，IPC不可能超过1，所以要继续提高IPS，一个办法是继续提高<span class="gloss" tabindex="0" role="button" data-t="Fmax">Fmax</span>：把流水线切得更细，例如把取指和访存各拆成两拍，五级变成七级。每一级要做的事情变少了，每一拍的路径变短，时钟周期就能缩短。</p>
+<h3 id="时钟周期的组成"><a class="anchor" href="#时钟周期的组成">#</a>时钟周期的组成</h3>
+<p>要判断能不能再切、切多细，先要知道一拍的时间具体花在哪里。一条从寄存器出发、经过组合逻辑、到达下一个寄存器的路径，时钟周期至少要容纳下面这几段时间：</p>
+<figure class="code plain" data-lang="text"><div class="code-bar"><button class="code-toggle" type="button" aria-expanded="true" aria-label="折叠代码" title="折叠代码"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="code-tools"><span class="code-lang"></span><button class="copy" type="button" aria-label="复制代码" title="复制代码">复制</button></span></div><pre><code>时钟周期 ≥ 寄存器输出延迟 + 组合逻辑延迟 + 布线延迟 + 建立时间</code></pre></figure>
 <ul>
-<li><strong><span class="gloss" tabindex="0" role="button" data-t="riscv-tests">riscv-tests</span></strong>: RISC-V官方的指令测试集，按指令类别分组，例如<code>rv32ui</code>是用户态整数指令，<code>rv32mi</code>是机器模式的<span class="gloss" tabindex="0" role="button" data-t="CSR">CSR</span>与异常；</li>
-<li><strong><span class="gloss" tabindex="0" role="button" data-t="定向测试">定向测试</span></strong>（directed test）: 针对<span class="gloss" tabindex="0" role="button" data-t="riscv-tests">riscv-tests</span>覆盖不到的场景手写的测试程序，每个测一种情况，例如<span class="gloss" tabindex="0" role="button" data-t="数据冒险">数据冒险</span>、中断到来的时机、store后紧跟load。</li>
+<li><strong>寄存器输出延迟</strong>：时钟沿到来以后，寄存器的输出端要过一小段时间才变成新值。</li>
+<li><strong>组合逻辑延迟</strong>：信号穿过加法器、比较器、多路选择器等逻辑所花的时间。在FPGA上，这些逻辑由查找表（LUT）和进位链实现，路径上经过的LUT越多，这一段越长。</li>
+<li><strong>布线延迟</strong>：信号在FPGA内部的连线上传播所花的时间。一个信号要接的负载越多（扇出越大）、两端隔得越远，这一段越长。在FPGA上，布线延迟经常比逻辑本身还要长。</li>
+<li><strong>建立时间</strong>：数据必须在时钟沿到来之前提前一小段时间稳定下来，寄存器才能正确锁存。</li>
 </ul>
-<h3 id="test工具"><a class="anchor" href="#test工具">#</a>test工具</h3>
-<p><strong><span class="gloss" tabindex="0" role="button" data-t="Difftest">Difftest</span></strong>用<span class="gloss" tabindex="0" role="button" data-t="Spike">Spike</span>检查RTL执行的每一条指令。同一个程序分别在<span class="gloss" tabindex="0" role="button" data-t="Verilator">Verilator</span>和Spike上运行，再把RTL的<strong><span class="gloss" tabindex="0" role="button" data-t="提交记录">提交记录</span></strong>（commit trace）和Spike的执行日志逐条对比，比较PC、指令、写回值、<span class="gloss" tabindex="0" role="button" data-t="特权级">特权级</span>，以及进入<span class="gloss" tabindex="0" role="button" data-t="trap">trap</span>的原因和地址。遇到第一处不一致就报出这条指令。<span class="gloss" tabindex="0" role="button" data-t="riscv-tests">riscv-tests</span>和<span class="gloss" tabindex="0" role="button" data-t="定向测试">定向测试</span>都要经过Difftest。</p>
-<p><span class="gloss" tabindex="0" role="button" data-t="Difftest">Difftest</span>有两种模式：</p>
-<p><strong>默认模式</strong>：<span class="gloss" tabindex="0" role="button" data-t="Spike">Spike</span>独立运行整个程序，再和RTL的<span class="gloss" tabindex="0" role="button" data-t="提交记录">提交记录</span>逐条对比。适用于大部分测试。</p>
-<p><strong><span class="gloss" tabindex="0" role="button" data-t="锁步模式">锁步模式</span></strong>（lockstep）：中断和<span class="gloss" tabindex="0" role="button" data-t="MMIO">MMIO</span>类的测试用这种模式。<span class="gloss" tabindex="0" role="button" data-t="Spike">Spike</span>自己运行时，进入中断的时刻和从外设读到的值都和RTL不同，没法逐条对比。锁步模式下，Spike按RTL的<span class="gloss" tabindex="0" role="button" data-t="提交记录">提交记录</span>一步一步执行：RTL在哪条指令处进入中断，Spike就在那里进入；MMIO读直接返回RTL读到的值。其余指令照常由Spike按规范执行，再按同样的规则对比。</p>
-<figure class="fig"><img src="img/ch1.00b/difftest.svg" alt="图2：Difftest的流程"><figcaption>图2：Difftest的流程</figcaption></figure>
-<p><strong>testbench</strong>指模块级testbench，也挂在<span class="gloss" tabindex="0" role="button" data-t="Verilator">Verilator</span>上，测的是单个模块，不经过整个CPU。仓库里是<code>sim/unit/tb_*.cpp</code>，用Verilator编译被测模块，C++程序给它随机激励，同时用C++写的参考模型算出期望值，逐拍比较，例如寄存器堆、取指单元、乘除法单元、AXI crossbar各有一个。模块里的错误在整核上往往要特定的指令序列才能触发，用testbench单独测更容易测全。</p>
-<p><strong><span class="gloss" tabindex="0" role="button" data-t="Konata">Konata</span></strong>是一个<span class="gloss" tabindex="0" role="button" data-t="流水线">流水线</span>可视化工具，按拍画出每条指令在哪一级、在哪里<span class="gloss" tabindex="0" role="button" data-t="冻结">冻结</span>、在哪里被<span class="gloss" tabindex="0" role="button" data-t="冲刷">冲刷</span>。<span class="gloss" tabindex="0" role="button" data-t="qmodel">qmodel</span>和<span class="gloss" tabindex="0" role="button" data-t="Verilator">Verilator</span>都能写出它读的日志。RTL一侧给每条指令在取指时分一个仿真用的序号，随流水线寄存器往下传，仿真主程序每拍读各级的序号写日志；这个序号不驱动任何功能逻辑，综合时被删掉，不占资源。两边的日志并排打开，能直接看出模型和RTL从哪一拍开始不同。</p>
-<figure class="fig"><img src="img/ch1.00b/konata.png" alt="图3：Konata的界面，打开的是QM2跑定向测试hazard时的日志"><figcaption>图3：Konata的界面，打开的是QM2跑定向测试hazard时的日志</figcaption></figure>
-<h2 id="开发流程"><a class="anchor" href="#开发流程">#</a>开发流程</h2>
-<p>任何一项微架构决定，例如<span class="gloss" tabindex="0" role="button" data-t="流水线">流水线</span>级数、分支预测器大小、双<span class="gloss" tabindex="0" role="button" data-t="发射">发射</span>的配对规则、Cache参数，都按下面五步走。五步分属两个层次：</p>
+<figure class="fig"><img src="img/ch1.00b/clock-budget.svg" alt="图12：一拍的时间分配（示意）"><figcaption>图12：一拍的时间分配（示意）</figcaption></figure>
+<p>时钟周期减去一条路径实际需要的时间，剩下的部分叫这条路径的<strong><span class="gloss" tabindex="0" role="button" data-t="时序余量">时序余量</span></strong>（slack）。所有路径中余量最小的那条，决定了整颗CPU能不能在这个频率下工作：最差的余量大于等于0，这个频率可以工作；小于0，就会有路径来不及，电路在这个频率下会出错。综合工具<span class="gloss" tabindex="0" role="button" data-t="Vivado">Vivado</span>在完成布局布线以后，会在时序报告里给出这个最差余量，报告里叫WNS（worst negative slack）。</p>
+<p><strong><span class="gloss" tabindex="0" role="button" data-t="时序余量">时序余量</span>是一把悬在头顶的刀</strong>。 每给CPU加一项功能，都可能让某一条路径变长，余量就少一点。功能一节一节地累加，余量一节一节地减少，到某一节突然变成负数，这一节的功能就放不进这一拍了，要么拆到两拍里做，要么降低频率。所以本教程从1.01开始，每一节都会报告时序余量，用它回答&quot;这项功能能不能放进这一拍&quot;。</p>
+<h3 id="加深流水线的代价"><a class="anchor" href="#加深流水线的代价">#</a>加深流水线的代价</h3>
+<p>把<span class="gloss" tabindex="0" role="button" data-t="流水线">流水线</span>切得更深，<span class="gloss" tabindex="0" role="button" data-t="Fmax">Fmax</span>会上升，但同时有三个代价：</p>
+<ol>
+<li><strong>冒险代价变大，<span class="gloss" tabindex="0" role="button" data-t="CPI">CPI</span>上升</strong>。 以分支为例，五级<span class="gloss" tabindex="0" role="button" data-t="流水线">流水线</span>在第3级（<span class="st-ex">EX</span>）判断分支，预测错时要<span class="gloss" tabindex="0" role="button" data-t="冲刷">冲刷</span>前面2级的指令；如果流水线加深后分支要到第4级才能判断，预测错时就要冲刷3条。load也一样，访存拆成两拍以后，load的数据要晚一拍才出来，<span class="gloss" tabindex="0" role="button" data-t="load-use延迟">load-use延迟</span>从1拍变成2拍。也就是CPI代价公式里，每一项的&quot;每次损失的拍数&quot;都变大了。</li>
+<li><strong><span class="gloss" tabindex="0" role="button" data-t="级间寄存器">级间寄存器</span>的开销不会随着级数减少</strong>。 寄存器输出延迟和建立时间，每一级都要付一次。级数越多，每一级的逻辑越少，但这部分固定开销在一拍中所占的比例越来越大，时钟周期不会和级数成反比地一直缩短下去。</li>
+<li><strong><span class="gloss" tabindex="0" role="button" data-t="前递">前递</span>和冒险检测变复杂，制约了<span class="gloss" tabindex="0" role="button" data-t="Fmax">Fmax</span></strong>。 能产生结果的级变多了，前递的来源随之变多，ALU前面的多路选择器要从更多的地方选数据，冒险检测要比较的寄存器号也更多。这些逻辑本身可能成为新的<span class="gloss" tabindex="0" role="button" data-t="关键路径">关键路径</span>，进而制约Fmax。</li>
+</ol>
+<h3 id="级数的权衡"><a class="anchor" href="#级数的权衡">#</a>级数的权衡</h3>
+<p>IPS可以写成：</p>
+<figure class="code plain" data-lang="text"><div class="code-bar"><button class="code-toggle" type="button" aria-expanded="true" aria-label="折叠代码" title="折叠代码"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="code-tools"><span class="code-lang"></span><button class="copy" type="button" aria-label="复制代码" title="复制代码">复制</button></span></div><pre><code>IPS = IPC × Fmax = Fmax ÷ CPI</code></pre></figure>
+<p>加深<span class="gloss" tabindex="0" role="button" data-t="流水线">流水线</span>让分子<span class="gloss" tabindex="0" role="button" data-t="Fmax">Fmax</span>变大，同时让分母<span class="gloss" tabindex="0" role="button" data-t="CPI">CPI</span>变大。只有Fmax增长得比CPI快，加深才划算。下图用一个假设的模型画出了这种关系：假设一条指令的全部逻辑和布线加起来要40ns，每多切一级要多付2ns的寄存器开销，每多一级CPI增加0.15。</p>
+<figure class="fig"><img src="img/ch1.00b/depth-curve.svg" alt="图13：IPS随流水线级数的变化（假设模型）"><figcaption>图13：IPS随流水线级数的变化（假设模型）</figcaption></figure>
+<p>在这个假设模型里，5级时<span class="gloss" tabindex="0" role="button" data-t="Fmax">Fmax</span>是100MHz，<span class="gloss" tabindex="0" role="button" data-t="CPI">CPI</span>是1.60，IPS是62.5 MIPS；增加到11级时IPS最高，约71 MIPS；再往后，<span class="gloss" tabindex="0" role="button" data-t="冲刷">冲刷</span>和load-use的损失增长得比频率快，IPS开始下降。真实的设计里，最好的级数落在哪里，取决于程序里分支和load的比例、分支预测能猜对多少、FPGA上布线到底占多少，没有通用的答案，只能用性能模型估算、用综合工具实测，两边对照着定。</p>
+<h2 id="流水线优化-1"><a class="anchor" href="#流水线优化-1">#</a>流水线优化<span class="h-sub">加宽</span></h2>
+<h3 id="双发射"><a class="anchor" href="#双发射">#</a>双发射</h3>
+<p>加深是从提高<span class="gloss" tabindex="0" role="button" data-t="Fmax">Fmax</span>一侧入手。加宽则是直接提高<span class="gloss" tabindex="0" role="button" data-t="IPC">IPC</span>：让<span class="gloss" tabindex="0" role="button" data-t="流水线">流水线</span>每一拍取进两条指令、译码两条、<span class="gloss" tabindex="0" role="button" data-t="发射">发射</span>两条，两条指令并排走过流水线的每一级。这种做法叫<strong>双发射</strong>（dual issue）；更一般地，一拍发射多条指令的处理器叫<strong>超标量处理器</strong>（superscalar）。双发射流水线的理论IPC是2。</p>
+<p>为了让两条指令能在同一拍执行，硬件也要相应加倍：取指一拍要读出两条指令，寄存器堆要能在一拍里读出四个操作数、写入两个结果，执行单元也要有两份。下图是六条互不相关的指令在双<span class="gloss" tabindex="0" role="button" data-t="发射">发射</span><span class="gloss" tabindex="0" role="button" data-t="流水线">流水线</span>里的<span class="gloss" tabindex="0" role="button" data-t="时空图">时空图</span>，两条一组并排前进，六条指令三拍就全部取出来了。</p>
+<figure class="fig"><img src="img/ch1.00b/dual-ok.svg" alt="图14：双发射流水线执行六条互不相关的指令"><figcaption>图14：双发射流水线执行六条互不相关的指令</figcaption></figure>
+<p>在<span class="gloss" tabindex="0" role="button" data-t="流水线实验台">流水线实验台</span>上，把取指宽度和<span class="gloss" tabindex="0" role="button" data-t="发射">发射</span>宽度都调成2，ALU调成2个，打开 <a href="../lab/?case=alu&fetchW=2&issueW=2&alu=2">这个实验</a>，用了8拍；如果<a href="../lab/?case=alu&fetchW=2&issueW=2&alu=1">ALU只有1个</a>，两条指令争用同一个ALU，这是一种<span class="gloss" tabindex="0" role="button" data-t="结构冒险">结构冒险</span>，每拍仍然只能发出一条，结果和单发射一样是11拍。</p>
+<h3 id="实际ipc的限制"><a class="anchor" href="#实际ipc的限制">#</a>实际IPC的限制</h3>
+<p>上面这个例子里，六条指令彼此没有任何关系，这在真实程序里很少见。实际运行时，有好几种原因让第二个<span class="gloss" tabindex="0" role="button" data-t="发射">发射</span>位置经常空着：</p>
 <ul>
-<li><strong>微架构层</strong>（第1到3步）：在写RTL之前，用模型和<span class="gloss" tabindex="0" role="button" data-t="时序预算">时序预算</span>决定做什么、做多大、放在<span class="gloss" tabindex="0" role="button" data-t="流水线">流水线</span>的哪一级；</li>
-<li><strong>RTL实现层</strong>（第4、5步）：把决定做成RTL，验证它是对的，测出实际的收益，再决定留不留。</li>
+<li><strong>数据相关</strong>。 如果第二条指令要用第一条的结果，两条就不能在同一拍执行，因为第一条的结果在这一拍结束时才算出来。下图是一串首尾相接的相关指令，每一条都要用上一条的结果，无论<span class="gloss" tabindex="0" role="button" data-t="发射">发射</span>宽度多大，每拍也只能发出一条，六条指令用了11拍，和单发射完全一样。在<span class="gloss" tabindex="0" role="button" data-t="流水线实验台">流水线实验台</span>上可以打开 <a href="../lab/?case=rawchain&fetchW=2&issueW=2&alu=2">这个实验</a>观察。</li>
 </ul>
-<figure class="fig"><img src="img/ch1.00b/design-flow.svg" alt="图4：设计决定的五个步骤"><figcaption>图4：设计决定的五个步骤</figcaption></figure>
-<p>两层之间有两条回路：第3步发现一拍放不下、需要拆拍时，回到第2步用新的延迟重算；第5步发现模型和RTL对不上时，修正模型，再重跑第2步受影响的结论。</p>
-<p>这样分层，是因为两边的速度差了两个数量级。<span class="gloss" tabindex="0" role="button" data-t="qmodel">qmodel</span>跑一次<span class="gloss" tabindex="0" role="button" data-t="CoreMark">CoreMark</span>约1秒，一轮<span class="gloss" tabindex="0" role="button" data-t="参数扫描">参数扫描</span>几分钟；RTL一侧要写代码、跑回归测试，一次<span class="gloss" tabindex="0" role="button" data-t="OOC实现">OOC实现</span>就要4到6分钟，一轮下来要几个小时。所以先在模型上筛掉收益小的方向，把理论收益大的做到RTL。</p>
-<h3 id="1.瓶颈定位"><a class="anchor" href="#1.瓶颈定位">#</a>1.瓶颈定位</h3>
-<p>根据<span class="gloss" tabindex="0" role="button" data-t="CPI">CPI</span>栈图，找出损失最大的那一类问题，假设优化它能带来收益。CPI栈图只说明损失属于哪一类，例如Core Bound里的load-use，但不能说明具体是什么样的load-use指令序列造成的。所以接着用<span class="gloss" tabindex="0" role="button" data-t="Konata">Konata</span>定位：打开日志，找到load-use<span class="gloss" tabindex="0" role="button" data-t="冻结">冻结</span>最集中的几条指令，看是哪种序列，例如load后面紧跟着用它结果的加法，或者一个跳转之后取指来不及。后面几步的理想化和参数，都针对这类指令序列来定。</p>
-<h3 id="2.方案评估"><a class="anchor" href="#2.方案评估">#</a>2.方案评估</h3>
-<p>先做<strong><span class="gloss" tabindex="0" role="button" data-t="上限分析">上限分析</span></strong>：在<span class="gloss" tabindex="0" role="button" data-t="qmodel">qmodel</span>里只把一个部件换成理想版本，其余不变，看<span class="gloss" tabindex="0" role="button" data-t="CPI">CPI</span>最多能降多少。这个数是任何真实设计的上限。可选的理想化项：</p>
+<figure class="fig"><img src="img/ch1.00b/dual-chain.svg" alt="图15：双发射流水线执行一串相关的指令"><figcaption>图15：双发射流水线执行一串相关的指令</figcaption></figure>
+<ul>
+<li><strong>执行单元不够</strong>。 如果两条load连着出现，但只有一个访存单元，第二条就要在<span class="st-id">ID</span><span class="gloss" tabindex="0" role="button" data-t="冻结">冻结</span>1拍。打开 <a href="../lab/?case=structural&fetchW=2&issueW=2&alu=2&lsu=1">这个实验</a>可以看到这种情况。要消除它，每种执行单元都要做两份，资源随之翻倍。</li>
+<li><strong>配对规则的限制</strong>。 为了控制硬件的复杂度，实际的双<span class="gloss" tabindex="0" role="button" data-t="发射">发射</span>设计往往规定哪些指令可以配对，例如两条访存指令不能同一拍发射，分支指令只能放在第一个位置。规则越严格，能凑成一对的机会越少。</li>
+<li><strong>前端取指跟不上</strong>。 取指一拍读出两条，但如果第一条是一条跳转的分支，第二条就在<span class="gloss" tabindex="0" role="button" data-t="错误路径">错误路径</span>上，这一拍实际只有一条有用的指令。</li>
+</ul>
+<h3 id="加宽对fmax的影响"><a class="anchor" href="#加宽对fmax的影响">#</a>加宽对Fmax的影响</h3>
+<p>加宽不只影响<span class="gloss" tabindex="0" role="button" data-t="IPC">IPC</span>，也会影响<span class="gloss" tabindex="0" role="button" data-t="Fmax">Fmax</span>，而且影响往往比加深更大：</p>
+<ul>
+<li><span class="gloss" tabindex="0" role="button" data-t="前递">前递</span>的来源翻倍。两个<span class="gloss" tabindex="0" role="button" data-t="发射">发射</span>位置的每一个操作数，都要能从两条执行通路的<strong>[EX/MEM]</strong>、<strong>[MEM/WB]</strong>等位置选值，ALU前面的多路选择器变宽了，<span class="st-ex">EX</span>级的路径变长。</li>
+<li>寄存器堆要4个读口、2个写口。FPGA上用来实现寄存器堆的分布式RAM读写口数量有限，通常要把寄存器堆复制几份来实现，占用的资源和布线都会增加。</li>
+<li><span class="st-id">ID</span>级要多做两件事：检查两条指令之间有没有相关，检查它们符不符合配对规则。<span class="st-id">ID</span>级的逻辑变长。</li>
+</ul>
+<p>所以双<span class="gloss" tabindex="0" role="button" data-t="发射">发射</span>值不值得做，同样要用IPS来算。举一个例子：如果加宽以后<span class="gloss" tabindex="0" role="button" data-t="IPC">IPC</span>从0.80涨到1.00，但<span class="gloss" tabindex="0" role="button" data-t="Fmax">Fmax</span>从100MHz降到了75MHz，IPS就从80 MIPS降到了75 MIPS，<strong>不升反降</strong>。加宽能不能带来收益，取决于能不能在提高IPC的同时守住频率。</p>
+<h2 id="流水线优化-2"><a class="anchor" href="#流水线优化-2">#</a>流水线优化<span class="h-sub">乱序执行</span></h2>
+<h3 id="顺序流水线的局限"><a class="anchor" href="#顺序流水线的局限">#</a>顺序流水线的局限</h3>
+<p>到目前为止讲的所有<span class="gloss" tabindex="0" role="button" data-t="流水线">流水线</span>，不论是单<span class="gloss" tabindex="0" role="button" data-t="发射">发射</span>还是双发射，都是<strong>顺序</strong>（in-order）流水线：指令严格按照程序中的顺序发射，前面一条指令<span class="gloss" tabindex="0" role="button" data-t="冻结">冻结</span>在流水线里，后面的指令都要跟着排队，哪怕它们和前面那条毫无关系。</p>
+<p>看下面这段程序。假设第1条load要访问的数据不在Cache里，要等6拍才能从内存里取回来：</p>
+<figure class="code" data-lang="asm"><div class="code-bar"><button class="code-toggle" type="button" aria-expanded="true" aria-label="折叠代码" title="折叠代码"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="code-tools"><span class="code-lang">RISC-V</span><button class="copy" type="button" aria-label="复制代码" title="复制代码">复制</button></span></div><pre><code><span class="line"><span style="color:var(--shiki-token-function)">lw</span><span style="color:var(--shiki-foreground)">   x1, </span><span style="color:var(--shiki-token-constant)">0</span><span style="color:var(--shiki-foreground)">(x2)      </span><span style="color:var(--shiki-token-comment)"># 访存缺失，要等 6 拍</span></span>
+<span class="line"><span style="color:var(--shiki-token-function)">add</span><span style="color:var(--shiki-foreground)">  x3, x1, x1     </span><span style="color:var(--shiki-token-comment)"># 要用 x1，只能冻结</span></span>
+<span class="line"><span style="color:var(--shiki-token-function)">addi</span><span style="color:var(--shiki-foreground)"> x4, x0, </span><span style="color:var(--shiki-token-constant)">5</span><span style="color:var(--shiki-token-comment)">      # 和前两条无关</span></span>
+<span class="line"><span style="color:var(--shiki-token-function)">addi</span><span style="color:var(--shiki-foreground)"> x5, x0, </span><span style="color:var(--shiki-token-constant)">6</span><span style="color:var(--shiki-token-comment)">      # 和前两条无关</span></span></code></pre></figure>
+<figure class="fig"><img src="img/ch1.00b/ooo-inorder.svg" alt="图16：顺序流水线中load缺失（示意）"><figcaption>图16：顺序流水线中load缺失（示意）</figcaption></figure>
+<p>第3、4两条指令和load没有任何关系，本来可以先执行，但在顺序<span class="gloss" tabindex="0" role="button" data-t="流水线">流水线</span>里，它们排在第2条后面，只能跟着一起<span class="gloss" tabindex="0" role="button" data-t="冻结">冻结</span>。load缺失的这6拍里，流水线里没有一条指令能前进。</p>
+<h3 id="乱序执行的原理"><a class="anchor" href="#乱序执行的原理">#</a>乱序执行的原理</h3>
+<p>如果允许和前面指令无关的指令先执行，等待的这段时间就能利用起来。这种做法叫<strong>乱序执行</strong>（out-of-order execution）。</p>
+<figure class="fig"><img src="img/ch1.00b/ooo-ooo.svg" alt="图17：乱序执行（示意）"><figcaption>图17：乱序执行（示意）</figcaption></figure>
+<p>图中第3、4两条在load等待期间就已经执行完了，但它们并没有马上改写寄存器，而是直到前面的指令都完成之后，再按程序顺序一条一条地<strong>提交</strong>（commit），也就是把结果正式写进寄存器堆。之所以要按顺序提交，是因为如果load在访存时发生了异常，程序看到的状态必须是&quot;load之前的指令都执行了、load之后的指令都没有执行&quot;，否则异常处理程序就没法正确地返回。</p>
+<p>实现乱序执行，需要增加几样新的硬件结构：</p>
+<ul>
+<li><strong>寄存器重命名</strong>（register renaming）：程序里只有32个架构寄存器，同一个寄存器名会被反复使用。如果后面一条指令要写的寄存器，前面一条指令还要读，乱序执行时就可能出错。重命名把每一次写寄存器都映射到一个新的物理寄存器上，消除这种只是因为寄存器名字相同而产生的假相关（写后写、读后写）。</li>
+<li><strong><span class="gloss" tabindex="0" role="button" data-t="发射">发射</span>队列</strong>（issue queue，也叫保留站）：译码后的指令先放进这个队列，每一拍从里面挑出操作数已经准备好、又有空闲执行单元的指令去执行，谁先准备好谁先执行。</li>
+<li><strong>重排序缓冲</strong>（ROB，re-order buffer）：按程序顺序记录所有已经<span class="gloss" tabindex="0" role="button" data-t="发射">发射</span>、还没有提交的指令，指令执行完后在这里排队，按顺序提交。</li>
+</ul>
+<p>这几样结构每一拍都要做查找和比较：<span class="gloss" tabindex="0" role="button" data-t="发射">发射</span>队列里的每条指令都要和刚算出来的结果比较寄存器号，看自己的操作数是否已经就绪。在FPGA上，这类逻辑既占LUT又拖慢频率，本项目因此不做乱序执行，止步于顺序双发射。之所以在这里介绍它，是为了说明顺序<span class="gloss" tabindex="0" role="button" data-t="流水线">流水线</span>的边界在哪里：遇到访存缺失、除法这类要等6拍以上的等待时，顺序流水线没有办法利用这段时间，这是它和乱序处理器在性能上最主要的差距。</p>
+<h2 id="top-down瓶颈分析"><a class="anchor" href="#top-down瓶颈分析">#</a>Top-Down瓶颈分析</h2>
+<h3 id="top-down是什么"><a class="anchor" href="#top-down是什么">#</a>Top-Down是什么</h3>
+<p><strong><span class="gloss" tabindex="0" role="button" data-t="Top-Down">Top-Down</span></strong>（全称Top-Down Microarchitecture Analysis Method，微架构自顶向下分析方法）是Intel在2014年提出的性能分析方法。它要回答的问题只有一个：一颗CPU的处理能力，到底浪费在了哪里。</p>
+<p><span class="gloss" tabindex="0" role="button" data-t="Top-Down">Top-Down</span>的思路是，先算出CPU一共提供了多少处理能力，再把浪费掉的每一份归到唯一的一个原因上，占比最大的那一类就是主要瓶颈，也就是最该优先优化的方向。</p>
+<p><span class="gloss" tabindex="0" role="button" data-t="Top-Down">Top-Down</span>把CPU简化成前端和后端两部分。<strong>前端</strong>的输入是指令：它从内存/缓存里取出指令，经过译码，翻译成后端可以直接执行的<strong>微操作（uop）。后端</strong>的输入是微操作：它执行这些微操作，完成运算、访存和写回，最后按程序顺序提交。</p>
+<p>如下图，左边是经典的五级<span class="gloss" tabindex="0" role="button" data-t="流水线">流水线</span>，前端是取指和译码两级，后端是执行、访存和写回三级，前后端之间每拍只有一个处理机会，让前端传递微操作给后端执行。右边是现代乱序CPU，前端在取指和译码之外多了分支预测，后端在执行和访存之外多了调度和提交，前后端之间每拍的处理机会从1个变成4个。</p>
+<figure class="fig"><img src="img/ch1.00b/topdown-fe-be.svg" alt="图18：经典五级流水线和现代乱序CPU的前端与后端"><figcaption>图18：经典五级流水线和现代乱序CPU的前端与后端</figcaption></figure>
+<p>前后端之间每拍的一次处理机会，叫做一个<strong><span class="gloss" tabindex="0" role="button" data-t="发射槽位">发射槽位</span></strong>（slot）。单<span class="gloss" tabindex="0" role="button" data-t="发射">发射</span><span class="gloss" tabindex="0" role="button" data-t="流水线">流水线</span>每拍有1个发射槽位，双发射每拍有2个，四发射每拍有4个；N拍下来，四发射一共提供4N个发射槽位。</p>
+<p>按槽位统计，可以把单<span class="gloss" tabindex="0" role="button" data-t="发射">发射</span>里的&quot;周期浪费&quot;推广成多发射里的&quot;处理能力浪费&quot;。下面这张图里，两种<span class="gloss" tabindex="0" role="button" data-t="流水线">流水线</span>都跑了4拍，浪费掉的处理能力一样多，都是25%，区别只是它表现形式不同：单发射浪费的是整整一拍，四发射没有哪一拍被完全浪费，浪费的是分散在各拍里的4个槽位。</p>
+<figure class="fig"><img src="img/ch1.00b/slot-waste.svg" alt="图19：单发射和多发射的浪费对比"><figcaption>图19：单发射和多发射的浪费对比</figcaption></figure>
+<p>一个槽位空着，原因只有两种：要么前端没准备好微操作，要么前端准备好了，后端接收不了。假设一个四<span class="gloss" tabindex="0" role="button" data-t="发射">发射</span>的CPU某一拍只送了2个微操作进后端，剩下2个槽位空着。如果前端这一拍只准备好了2个，空槽位就算前端瓶颈；如果前端准备好了4个，后端只接收了2个，空槽位就算后端瓶颈。</p>
+<h3 id="一级与二级分类"><a class="anchor" href="#一级与二级分类">#</a>一级与二级分类</h3>
+<p>后端接收了的微操作，也不一定做了有用的工作，还要看它最后有没有提交。前面讲乱序执行时说过，指令执行完以后不会马上改写寄存器，而是按程序顺序提交，提交以后结果才正式生效。执行完但还没提交的指令，可能因为分支预测错误或异常被<span class="gloss" tabindex="0" role="button" data-t="冲刷">冲刷</span>掉，结果就作废了。Intel的文档把提交叫做retire，下面第一类Retiring的名字就来自这里。</p>
+<p>每一拍，给每个<span class="gloss" tabindex="0" role="button" data-t="发射槽位">发射槽位</span>归到下面四类中的一类：</p>
 <table>
 <thead>
-<tr class="tcap"><th colspan="2">理想化选项</th></tr>
 <tr>
-<th>理想化项</th>
-<th>含义</th>
+<th>第一层分类</th>
+<th>这个<span class="gloss" tabindex="0" role="button" data-t="发射槽位">发射槽位</span>的情况</th>
+<th>典型的原因</th>
 </tr>
 </thead>
 <tbody><tr>
-<td>完美分支预测</td>
-<td>方向和目标都能猜对，没有分支纠正带来的<span class="gloss" tabindex="0" role="button" data-t="气泡">气泡</span></td>
+<td><strong>Retiring</strong></td>
+<td>发出了一条指令，并且这条指令最终提交了</td>
+<td>做了有用的工作</td>
 </tr>
 <tr>
-<td>零load-use</td>
-<td>load的结果下一拍就能被后面的指令使用</td>
+<td><strong>Bad Speculation</strong></td>
+<td>发出了一条指令，但它后来被<span class="gloss" tabindex="0" role="button" data-t="冲刷">冲刷</span>，没有提交</td>
+<td>分支预测错误、异常引起的<span class="gloss" tabindex="0" role="button" data-t="冲刷">冲刷</span></td>
 </tr>
 <tr>
-<td>单拍乘除</td>
-<td>乘除法都在1拍内出结果</td>
+<td><strong>Frontend Bound</strong></td>
+<td>空着，因为前端没有送来可以<span class="gloss" tabindex="0" role="button" data-t="发射">发射</span>的指令</td>
+<td>取指缺失、跳转以后取指来不及</td>
 </tr>
 <tr>
-<td>无配对限制</td>
-<td>任意两条指令都能同一拍<span class="gloss" tabindex="0" role="button" data-t="发射">发射</span>，只受真数据相关约束</td>
-</tr>
-<tr>
-<td>完美Cache</td>
-<td>I-Cache和D-Cache从不miss</td>
-</tr>
-<tr>
-<td>完美TLB</td>
-<td>ITLB和DTLB从不miss</td>
+<td><strong>Backend Bound</strong></td>
+<td>空着，前端有指令，但后端不让它<span class="gloss" tabindex="0" role="button" data-t="发射">发射</span></td>
+<td>数据相关、load-use、乘除法没算完、执行单元不够</td>
 </tr>
 </tbody></table>
-<p><span class="gloss" tabindex="0" role="button" data-t="CPI">CPI</span>降得越多，这个部件越值得改进。但如果上限本身就低，真实设计做得再好提升也不大，那就得换一个方向，回到第1步看其他类型的损失。</p>
-<p>对上限够高的部件，进行<strong><span class="gloss" tabindex="0" role="button" data-t="参数扫描">参数扫描</span></strong>（parameter sweep），例如<span class="gloss" tabindex="0" role="button" data-t="BTB">BTB</span>项数、方向表大小、<span class="gloss" tabindex="0" role="button" data-t="取指队列">取指队列</span>深度。每个候选点都在全部负载上跑一遍，画出<span class="gloss" tabindex="0" role="button" data-t="IPC">IPC</span>随参数变化的曲线，找到收益不再明显增长的拐点。</p>
-<p>有些选项会改变<span class="gloss" tabindex="0" role="button" data-t="Fmax">Fmax</span>，例如<span class="gloss" tabindex="0" role="button" data-t="流水线">流水线</span>级数、<span class="gloss" tabindex="0" role="button" data-t="前递">前递</span>路径。扫描这类选项时，同时用最小原型估Fmax：原型只搭出和这个选项相关的那几条寄存器到寄存器的路径，不是完整的CPU，单独做<span class="gloss" tabindex="0" role="button" data-t="OOC实现">OOC实现</span>，几分钟就能得出这几条路径能不能放进一拍。然后选<span class="gloss" tabindex="0" role="button" data-t="IPC">IPC</span>×Fmax最大的点，而不是IPC最大的点，因为IPC最大的点往往要在一拍里塞更多逻辑。</p>
-<h3 id="3.时序预估"><a class="anchor" href="#3.时序预估">#</a>3.时序预估</h3>
-<p>写RTL之前，先对照<span class="gloss" tabindex="0" role="button" data-t="时序预算">时序预算</span>，估计这项改动增加的逻辑能不能在一个时钟周期（100MHz下是10ns）内完成。做法是确定这项改动要放在<span class="gloss" tabindex="0" role="button" data-t="流水线">流水线</span>的哪一级、要在这一级再串多少级LUT，再对照后面“同步电路时序约束”中的规则。</p>
-<p>一拍如果放不下，就要拆成两拍，放到相邻的两个流水级。但拆拍有副作用，比如会让某个延迟多1拍（例如结果晚一拍才能用），这时要重新回到第2步，用新的延迟在模型里重跑一遍，确认这项改动仍然值得做。</p>
-<h3 id="4.rtl实现与功能验证"><a class="anchor" href="#4.rtl实现与功能验证">#</a>4.RTL实现与功能验证</h3>
-<p>按第2、3步定下的参数和级的划分写RTL。改动带参数开关，关掉开关就回到改动前的行为，方便后续回退和对比。需要统计的新事件，例如新的<span class="gloss" tabindex="0" role="button" data-t="冻结">冻结</span>原因、预测器的命中次数，在写RTL时一起加上<span class="gloss" tabindex="0" role="button" data-t="Top-Down">Top-Down</span>探针和性能计数器，否则第5步看不到这项改动省下的拍数落在哪一类里。</p>
-<p><strong>正确性优先</strong>，测性能之前要先保证结果是对的。验证手段和条件：</p>
-<ul>
-<li><span class="gloss" tabindex="0" role="button" data-t="riscv-tests">riscv-tests</span>和<span class="gloss" tabindex="0" role="button" data-t="定向测试">定向测试</span>都经过<span class="gloss" tabindex="0" role="button" data-t="Difftest">Difftest</span>；</li>
-<li>改动集中在某个模块时，跑对应的testbench；</li>
-<li>中断和<span class="gloss" tabindex="0" role="button" data-t="MMIO">MMIO</span>类测试用<span class="gloss" tabindex="0" role="button" data-t="锁步模式">锁步模式</span>（<code>spike_lockstep</code>）比对；</li>
-<li>回归测试在几种存储时序下各跑一遍：零延时；随机延时和反压；多笔请求在途、乱序返回。</li>
-</ul>
-<p>开关打开和关闭两种配置都要过一遍，关闭时的结果和拍数应该和改动前完全相同。</p>
-<h3 id="5.收益测量与模型校准"><a class="anchor" href="#5.收益测量与模型校准">#</a>5.收益测量与模型校准</h3>
-<p><span class="gloss" tabindex="0" role="button" data-t="Verilator">Verilator</span>跑全部负载，得到程序总拍数、<span class="gloss" tabindex="0" role="button" data-t="CoreMark/MHz">CoreMark/MHz</span>和<span class="gloss" tabindex="0" role="button" data-t="CPI">CPI</span>栈图。仿真平台每拍检查各类槽位个数之和等于<span class="gloss" tabindex="0" role="button" data-t="发射">发射</span>宽度，不成立就让仿真失败，保证CPI栈图里没有漏记或重复记的槽位。</p>
-<p><span class="gloss" tabindex="0" role="button" data-t="Vivado">Vivado</span>对<code>rv_cpu_top</code>在100MHz约束下做<span class="gloss" tabindex="0" role="button" data-t="OOC实现">OOC实现</span>，得到<span class="gloss" tabindex="0" role="button" data-t="时序余量">时序余量</span>、最差路径、逻辑级数、布线延迟占比和资源（LUT、FF、<span class="gloss" tabindex="0" role="button" data-t="BRAM">BRAM</span>、DSP）。<span class="gloss" tabindex="0" role="button" data-t="Fmax">Fmax</span>按时序余量换算：</p>
-<figure class="code plain" data-lang="text"><div class="code-bar"><button class="code-toggle" type="button" aria-expanded="true" aria-label="折叠代码" title="折叠代码"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="code-tools"><span class="code-lang"></span><button class="copy" type="button" aria-label="复制代码" title="复制代码">复制</button></span></div><pre><code>Fmax = 1000 / (10 - 时序余量)MHz      # 时序余量以ns为单位</code></pre></figure>
-<p>例如<span class="gloss" tabindex="0" role="button" data-t="时序余量">时序余量</span>+1.359ns，<span class="gloss" tabindex="0" role="button" data-t="Fmax">Fmax</span>=1000/8.641≈115.7MHz。Fmax以布局布线后的结果为准，不看“只综合”的估计结果。FPGA上布线占路径延迟的大头，只综合会低估它，具体原因见后面的“同步电路时序约束”。</p>
-<p>测完还要<strong>校准模型</strong>。第2步的决定都建立在<span class="gloss" tabindex="0" role="button" data-t="qmodel">qmodel</span>上。模型不准，前面的上限和拐点就可能是错的。所以每一节都用同一批负载在qmodel、<span class="gloss" tabindex="0" role="button" data-t="Verilator">Verilator</span>和开发板上各跑一遍。三方用同一套<span class="gloss" tabindex="0" role="button" data-t="Top-Down">Top-Down</span>计数，所以可以逐项相减。</p>
+<p>一个槽位具体归到哪一类，可以按下面的流程判断：</p>
+<figure class="fig"><img src="img/ch1.00b/topdown-decide.svg" alt="图20：一个发射槽位的归类流程"><figcaption>图20：一个发射槽位的归类流程</figcaption></figure>
+<p>一个<span class="gloss" tabindex="0" role="button" data-t="发射槽位">发射槽位</span>可能同时符合几类的条件，这时按固定的优先级归类：Bad Speculation最优先，其次是Backend Bound，最后是Frontend Bound。这样规定的原因是：被<span class="gloss" tabindex="0" role="button" data-t="冲刷">冲刷</span>的指令无论后端有没有停顿都不会提交，损失应该算在冲刷上；后端不让指令<span class="gloss" tabindex="0" role="button" data-t="发射">发射</span>的时候，前端有没有送来指令都发不出去，损失应该算在后端上。另外，每一拍各类发射槽位的个数加起来必须等于发射宽度，保证每个槽位都被归了类，不重复也不遗漏。</p>
+<p><span class="gloss" tabindex="0" role="button" data-t="流水线实验台">流水线实验台</span>的右下角就是<span class="gloss" tabindex="0" role="button" data-t="Top-Down">Top-Down</span>统计面板。下图是双<span class="gloss" tabindex="0" role="button" data-t="发射">发射</span><span class="gloss" tabindex="0" role="button" data-t="流水线">流水线</span>执行那串相关指令时，每一拍、每个<span class="gloss" tabindex="0" role="button" data-t="发射槽位">发射槽位</span>的归类：</p>
+<figure class="fig"><img src="img/ch1.00b/topdown-slots.svg" alt="图21：双发射执行相关指令链时，每个发射槽位的分类"><figcaption>图21：双发射执行相关指令链时，每个发射槽位的分类</figcaption></figure>
+<p>这正是<span class="gloss" tabindex="0" role="button" data-t="时空图">时空图</span>不容易说清楚的情况：六条指令全部提交了，看起来没有浪费，但实际上11个<span class="gloss" tabindex="0" role="button" data-t="发射槽位">发射槽位</span>里有5个空着，全部是因为数据相关。用同样的方法统计前面几个实验，可以得到下表：</p>
 <table>
 <thead>
-<tr class="tcap"><th colspan="2">模型校准允许的偏差</th></tr>
 <tr>
-<th>比较项</th>
-<th>允许的偏差</th>
+<th>实验</th>
+<th>Retiring</th>
+<th>Bad Speculation</th>
+<th>Frontend Bound</th>
+<th>Backend Bound</th>
 </tr>
 </thead>
 <tbody><tr>
-<td>总拍数</td>
-<td><span class="gloss" tabindex="0" role="button" data-t="CoreMark">CoreMark</span>≤3%；Embench每个程序≤5%</td>
+<td><a href="../lab/?case=raw&fwdMem=0&fwdWb=0">串行相关，关掉前递</a></td>
+<td>5</td>
+<td>0</td>
+<td>0</td>
+<td>8</td>
 </tr>
 <tr>
-<td><span class="gloss" tabindex="0" role="button" data-t="Top-Down">Top-Down</span>第一、二层各类占比</td>
-<td>≤2个百分点</td>
-</tr>
-<tr>
-<td>分支MPKI、Cache MPKI</td>
-<td>≤5%</td>
-</tr>
-<tr>
-<td><span class="gloss" tabindex="0" role="button" data-t="微基准">微基准</span>拍数</td>
-<td>模型与RTL完全相同</td>
-</tr>
-</tbody></table>
-<p>偏差超限时，用<span class="gloss" tabindex="0" role="button" data-t="Konata">Konata</span>把模型和RTL跑同一段指令的日志并排打开，找出两边分歧的那一拍，再判断原因属于哪一种：模型漏建了某个机制，RTL的行为和规格不符，还是仿真用的存储模型和板上的DDR不符。是模型的问题就修模型，修完重跑第2步受影响的结论。ch1.10的三方校准里，<span class="gloss" tabindex="0" role="button" data-t="CoreMark">CoreMark</span> 4000次迭代的<span class="gloss" tabindex="0" role="button" data-t="计分区段">计分区段</span>，<span class="gloss" tabindex="0" role="button" data-t="qmodel">qmodel</span>比板上多98295拍，偏差0.0082%。</p>
-<p>最后按绝对分数决定这项改动默认打开还是关闭：<span class="gloss" tabindex="0" role="button" data-t="IPC">IPC</span>上升但频率降得更多、乘积变小时，默认关闭。频率用哪一种来源，按性能指标里的规定写明。</p>
-<h3 id="总结"><a class="anchor" href="#总结">#</a>总结</h3>
-<p>从ch1.01开始，每一节结束时都给出下列结果：</p>
-<ul>
-<li>本节新功能的<span class="gloss" tabindex="0" role="button" data-t="上限分析">上限分析</span>和<span class="gloss" tabindex="0" role="button" data-t="参数扫描">参数扫描</span>结果，即第2步的数字；</li>
-<li>本节的<span class="gloss" tabindex="0" role="button" data-t="CPI">CPI</span>栈图，并和上一节的对比；</li>
-<li>模型校准的数字，即<span class="gloss" tabindex="0" role="button" data-t="qmodel">qmodel</span>、<span class="gloss" tabindex="0" role="button" data-t="Verilator">Verilator</span>、开发板三方的总拍数和各类槽位的偏差；</li>
-<li><span class="gloss" tabindex="0" role="button" data-t="OOC实现">OOC实现</span>的<span class="gloss" tabindex="0" role="button" data-t="Fmax">Fmax</span>、最差路径和资源；</li>
-<li>绝对分数，以及它相对上一节的变化。</li>
-</ul>
-<h2 id="qm2的微架构"><a class="anchor" href="#qm2的微架构">#</a>QM2的微架构</h2>
-<h3 id="qm1的关键路径"><a class="anchor" href="#qm1的关键路径">#</a>QM1的关键路径</h3>
-<p>上一代CPU <strong>QM1</strong>是一颗<strong>顺序双<span class="gloss" tabindex="0" role="button" data-t="发射">发射</span>五级<span class="gloss" tabindex="0" role="button" data-t="流水线">流水线</span>CPU</strong>，它通过双发射、分支预测、乘法流水线等设计提高<span class="gloss" tabindex="0" role="button" data-t="CoreMark/MHz">CoreMark/MHz</span>，最终能达到<strong>4.228CoreMark/MHz</strong>。</p>
-<p>但<span class="gloss" tabindex="0" role="button" data-t="CoreMark/MHz">CoreMark/MHz</span>高不等于CPU的绝对分数高。QM1的问题恰恰是设计时过于关注<span class="gloss" tabindex="0" role="button" data-t="IPC">IPC</span>而忽视了主频。CPU核在100MHz约束下做<span class="gloss" tabindex="0" role="button" data-t="OOC实现">OOC实现</span>时，最差<span class="gloss" tabindex="0" role="button" data-t="时序余量">时序余量</span>为−2.791ns，估算最高频率只有78.2MHz；接入SoC后，由于布局布线压力，开发板实际只能跑在50MHz，CPU绝对分数<strong><span class="gloss" tabindex="0" role="button" data-t="CoreMark">CoreMark</span>@50MHz</strong>也只有211.4。</p>
-<table>
-<thead>
-<tr class="tcap"><th colspan="6">QM1的关键路径统计</th></tr>
-<tr>
-<th>类别</th>
-<th><span class="gloss" tabindex="0" role="button" data-t="关键路径">关键路径</span></th>
-<th>逻辑级数</th>
-<th>最差<span class="gloss" tabindex="0" role="button" data-t="时序余量">时序余量</span></th>
-<th>布线延迟占比</th>
-<th>路径组数</th>
-</tr>
-</thead>
-<tbody><tr>
-<td>A</td>
-<td><span class="gloss" tabindex="0" role="button" data-t="前递">前递</span>→AGU加法→DTLB比较→<span class="gloss" tabindex="0" role="button" data-t="PMP">PMP</span></td>
-<td>23级</td>
-<td>−2.791ns</td>
-<td>70%</td>
-<td>10</td>
-</tr>
-<tr>
-<td>R</td>
-<td><code>EX/MEM</code>的<span class="gloss" tabindex="0" role="button" data-t="trap">trap</span>判定→<span class="gloss" tabindex="0" role="button" data-t="mtvec">mtvec</span>→取指PC</td>
-<td>27级</td>
-<td>−2.381ns</td>
-<td>70%</td>
-<td>16</td>
-</tr>
-<tr>
-<td>F</td>
-<td><span class="gloss" tabindex="0" role="button" data-t="BTB">BTB</span>查表+ITLB握手→下一PC</td>
-<td>15级</td>
-<td>−2.166ns</td>
-<td>78%</td>
-<td>10</td>
-</tr>
-<tr>
-<td>P</td>
-<td>D-Cache读出→TLB回填</td>
-<td>15级</td>
-<td>−1.957ns</td>
-<td>75%</td>
+<td><a href="../lab/?case=branch">一条跳转的</a><a href="../lab/?case=branch">beq</a></td>
 <td>4</td>
+<td>2</td>
+<td>0</td>
+<td>0</td>
 </tr>
 <tr>
-<td>Q</td>
-<td><span class="gloss" tabindex="0" role="button" data-t="取指队列">取指队列</span>→配对判定→队列计数</td>
-<td>11级</td>
-<td>−1.921ns</td>
-<td>87%</td>
-<td>3</td>
+<td><a href="../lab/?case=frontend">第三条取指缺失</a></td>
+<td>5</td>
+<td>0</td>
+<td>4</td>
+<td>0</td>
 </tr>
 <tr>
-<td>D</td>
-<td>D-Cache标签比较→状态/<span class="gloss" tabindex="0" role="button" data-t="BRAM">BRAM</span>地址</td>
-<td>16级</td>
-<td>−1.916ns</td>
-<td>68%</td>
-<td>16</td>
-</tr>
-<tr>
-<td>U</td>
-<td><span class="st-ex">EX</span>分支结果/<span class="gloss" tabindex="0" role="button" data-t="CSR">CSR</span>→<span class="gloss" tabindex="0" role="button" data-t="BTB">BTB</span>/<span class="gloss" tabindex="0" role="button" data-t="RAS">RAS</span>更新使能</td>
-<td>17级</td>
-<td>−1.898ns</td>
-<td>81%</td>
-<td>3</td>
-</tr>
-<tr>
-<td>W</td>
-<td><span class="gloss" tabindex="0" role="button" data-t="前递">前递</span>MUX→ALU→<code>ex_mem_q</code></td>
-<td>8级</td>
-<td>−0.515ns</td>
-<td>88%</td>
-<td>1</td>
+<td><a href="../lab/?case=rawchain&fetchW=2&issueW=2&alu=2">双发射执行相关指令链</a></td>
+<td>6</td>
+<td>0</td>
+<td>0</td>
+<td>5</td>
 </tr>
 </tbody></table>
-<p>这些路径表面上分布在取指、访存、异常、<span class="gloss" tabindex="0" role="button" data-t="前递">前递</span>和队列几个部分，但共同点都是<strong>同一个时钟周期里连续做了多件事，且中间结果还要驱动很多负载</strong>。逻辑延迟和布线延迟叠加以后，<span class="gloss" tabindex="0" role="button" data-t="IPC">IPC</span>带来的收益被频率损失抵消了。</p>
-<p>以A类的访存路径为例：上一条指令刚算出基址，<em>lw</em>在<span class="st-ex">EX</span>级先通过<span class="gloss" tabindex="0" role="button" data-t="前递">前递</span>MUL取得基址，再加上<span class="gloss" tabindex="0" role="button" data-t="立即数">立即数</span>得到虚拟地址，接着查DTLB得到物理地址，最后做<span class="gloss" tabindex="0" role="button" data-t="PMP">PMP</span>权限检查。这些工作都被放在同一拍里，共23级逻辑，100MHz下倒欠了2.791ns。</p>
-<figure class="fig"><img src="img/ch1.00b/qm1-memory.svg" alt="图5：QM1与QM2的访存关键路径对比"><figcaption>图5：QM1与QM2的访存关键路径对比</figcaption></figure>
-<p><span class="gloss" tabindex="0" role="button" data-t="QM2">QM2</span>则把这条路径拆开：<span class="st-ex">EX</span>只算出虚拟地址并寄存到<code>EX/MEM1</code>，由下一拍在<span class="st-mem">MEM1</span>查DTLB。<span class="gloss" tabindex="0" role="button" data-t="PMP">PMP</span>权限在DTLB回填时提前检查，并连同地址映射一起存进表项；<span class="st-mem">MEM1</span>命中时直接取出物理地址和权限，不再把DTLB比较和PMP检查串在同一条路径上。如果一页跨越不同的PMP区域，就不能用一份权限代表整页，QM2不缓存这类映射。</p>
-<p>其他几类路径也按同样的思路处理：<span class="gloss" tabindex="0" role="button" data-t="trap">trap</span>判定和取指PC选择分开，<span class="gloss" tabindex="0" role="button" data-t="BTB">BTB</span>查询和<code>next_pc</code>选择分开，Cache标签比较结果先寄存再驱动状态机，<span class="gloss" tabindex="0" role="button" data-t="取指队列">取指队列</span>的配对判定和计数更新分开。<span class="gloss" tabindex="0" role="button" data-t="QM2">QM2</span>因此采用七级<span class="gloss" tabindex="0" role="button" data-t="流水线">流水线</span>，把QM1中同一拍内连续完成的工作拆到相邻流水级。</p>
-<h3 id="双发射七级流水线"><a class="anchor" href="#双发射七级流水线">#</a>双发射七级流水线</h3>
-<p><span class="gloss" tabindex="0" role="button" data-t="QM2">QM2</span>的设计则以<strong>绝对分数<span class="gloss" tabindex="0" role="button" data-t="CoreMark/MHz">CoreMark/MHz</span>×<span class="gloss" tabindex="0" role="button" data-t="Fmax">Fmax</span></strong>为标准，在XC7A100T-2上以100MHz运行，并尽量提高<span class="gloss" tabindex="0" role="button" data-t="IPC">IPC</span>。与QM1相比，取指由IF拆成<span class="st-if">IF1</span>和<span class="st-if">IF2</span>，访存由MEM拆成<span class="st-mem">MEM1</span>和<span class="st-mem">MEM2</span>，五级<span class="gloss" tabindex="0" role="button" data-t="流水线">流水线</span>变成了七级，<span class="st-if">IF2</span>取回的指令先进入<span class="gloss" tabindex="0" role="button" data-t="取指队列">取指队列</span>，<span class="st-id">ID</span>再从队列中取出指令译码，如下图所示：</p>
-<figure class="fig"><img src="img/ch1.00b/pipeline7.svg" alt="图6：QM2的七级流水线"><figcaption>图6：QM2的七级流水线</figcaption></figure>
+<p>每一行损失最大的那一类，直接指出了这段程序的瓶颈在哪里，也就指出了该从哪个方向优化。第一行该加<span class="gloss" tabindex="0" role="button" data-t="前递">前递</span>，第二行该加分支预测，第三行该改进取指，第四行说明这段程序本身的并行度不够，加宽<span class="gloss" tabindex="0" role="button" data-t="流水线">流水线</span>也没有用。</p>
+<p>这四类只是第一层，每一类都能继续往下细分：Bad Speculation分成分支预测错误和其他<span class="gloss" tabindex="0" role="button" data-t="冲刷">冲刷</span>，Frontend Bound分成取指缺失和取指带宽，Backend Bound分成Core Bound和Memory Bound，Memory Bound还能再分到各级存储。把各类损失换算成拍数叠成一根柱子，就是<strong><span class="gloss" tabindex="0" role="button" data-t="CPI">CPI</span>栈图</strong>（CPI stack），哪一段最大就先优化哪一类。下面举一个例子：</p>
+<figure class="fig"><img src="img/ch1.00b/topdown-l2.svg" alt="图22：两级分类和CPI栈图（假设数据）"><figcaption>图22：两级分类和CPI栈图（假设数据）</figcaption></figure>
+<h3 id="槽位统计的硬件基础"><a class="anchor" href="#槽位统计的硬件基础">#</a>槽位统计的硬件基础</h3>
+<p>上面这套分类不是软件实时盯着每个槽位数出来的，而是CPU硬件提供的统计数据。CPU里有一组<strong>性能监控单元</strong>（PMU，Performance Monitoring Unit），内部是一些硬件计数器，每个计数器统计一类事件，常见的几个如下：</p>
 <table>
 <thead>
-<tr class="tcap"><th colspan="2">七级流水线中每一级的功能</th></tr>
 <tr>
-<th>流水级</th>
-<th>主要功能</th>
+<th>硬件事件</th>
+<th>统计的内容</th>
 </tr>
 </thead>
 <tbody><tr>
-<td><span class="st-if">IF1</span></td>
-<td>选择下一条取指地址，发起取指和分支预测表的读取</td>
+<td>CPU Cycles</td>
+<td>运行了多少拍</td>
 </tr>
 <tr>
-<td><span class="st-if">IF2</span></td>
-<td>比较I-Cache标签，判断分支预测表是否命中，将指令送入<span class="gloss" tabindex="0" role="button" data-t="取指队列">取指队列</span></td>
+<td>Uops Retired</td>
+<td>提交了多少个微操作</td>
 </tr>
 <tr>
-<td><span class="st-id">ID</span></td>
-<td>译码、读寄存器堆、检查<span class="gloss" tabindex="0" role="button" data-t="数据冒险">数据冒险</span>和取指权限，确定<span class="gloss" tabindex="0" role="button" data-t="前递">前递</span>来源</td>
+<td>Uops Issued</td>
+<td><span class="gloss" tabindex="0" role="button" data-t="发射">发射</span>了多少个微操作</td>
 </tr>
 <tr>
-<td><span class="st-ex">EX</span></td>
-<td>选择<span class="gloss" tabindex="0" role="button" data-t="前递">前递</span>数据，执行算术逻辑运算，计算访存地址，判断分支预测是否正确</td>
+<td>IDQ Uops Not Delivered</td>
+<td>前端没能提供的微操作</td>
 </tr>
 <tr>
-<td><span class="st-mem">MEM1</span></td>
-<td>检查D-Cache是否命中，预判<span class="gloss" tabindex="0" role="button" data-t="CSR">CSR</span>访问是否合法，完成乘法的第二级运算</td>
-</tr>
-<tr>
-<td><span class="st-mem">MEM2</span></td>
-<td>选择并对齐load数据，处理store和<span class="gloss" tabindex="0" role="button" data-t="CSR">CSR</span>读改写，汇总异常和中断</td>
-</tr>
-<tr>
-<td><span class="st-wb">WB</span></td>
-<td>结果写回通用寄存器，提交指令</td>
+<td>Recovery Cycles</td>
+<td><span class="gloss" tabindex="0" role="button" data-t="流水线">流水线</span>恢复消耗的拍数</td>
 </tr>
 </tbody></table>
-<p>两条相邻的指令有数据相关时，后一条指令要等几拍，取决于前一条指令在哪一级产生结果。例如，<em>add</em>在<span class="st-ex">EX</span>结束时就能把结果写入<span class="gloss" tabindex="0" role="button" data-t="流水线">流水线</span>寄存器，下一拍就可以<span class="gloss" tabindex="0" role="button" data-t="前递">前递</span>给紧跟着的指令。<em>lw</em>的结果要到<span class="st-mem">MEM2</span>结束时才可用，紧跟着使用这个结果的指令就得在<span class="st-id">ID</span>多等2拍。</p>
-<p>分支预测错误时，损失的拍数取决于<span class="gloss" tabindex="0" role="button" data-t="流水线">流水线</span>在哪一级纠正预测。<span class="gloss" tabindex="0" role="button" data-t="QM2">QM2</span>在<span class="st-ex">EX</span>级判定分支是否跳转，下一拍<span class="st-if">IF1</span>才从正确的地址取指。此时<span class="st-if">IF1</span>、<span class="st-if">IF2</span>和<span class="st-id">ID</span>里沿<span class="gloss" tabindex="0" role="button" data-t="错误路径">错误路径</span>取到的指令都要<span class="gloss" tabindex="0" role="button" data-t="冲刷">冲刷</span>，单<span class="gloss" tabindex="0" role="button" data-t="发射">发射</span>时损失3拍。</p>
-<table>
-<thead>
-<tr class="tcap"><th colspan="3">七级流水线的延迟与损失（单发射）</th></tr>
-<tr>
-<th>事件</th>
-<th>额外拍数</th>
-<th>原因</th>
-</tr>
-</thead>
-<tbody><tr>
-<td>load-use</td>
-<td>2拍</td>
-<td>load结果在<span class="st-mem">MEM2</span>末尾寄存后才能<span class="gloss" tabindex="0" role="button" data-t="前递">前递</span>到<span class="st-ex">EX</span></td>
-</tr>
-<tr>
-<td>ALU结果相邻使用</td>
-<td>0拍</td>
-<td><span class="st-ex">EX</span>结果寄存后<span class="gloss" tabindex="0" role="button" data-t="前递">前递</span></td>
-</tr>
-<tr>
-<td>乘法结果使用</td>
-<td>1拍</td>
-<td>乘法用DSP分两级，在<span class="st-mem">MEM1</span>末尾寄存后<span class="gloss" tabindex="0" role="button" data-t="前递">前递</span></td>
-</tr>
-<tr>
-<td><span class="gloss" tabindex="0" role="button" data-t="CSR">CSR</span>读结果使用</td>
-<td>2拍</td>
-<td><span class="st-mem">MEM2</span>读<span class="gloss" tabindex="0" role="button" data-t="CSR">CSR</span>，同load</td>
-</tr>
-<tr>
-<td>分支纠正</td>
-<td>3拍</td>
-<td><span class="st-ex">EX</span>判定后寄存，下一拍<span class="st-if">IF1</span>发新PC，<span class="st-if">IF1</span>、<span class="st-if">IF2</span>、<span class="st-id">ID</span>里的指令作废</td>
-</tr>
-<tr>
-<td><span class="st-id">ID</span>级<span class="gloss" tabindex="0" role="button" data-t="重定向">重定向</span></td>
-<td>2拍</td>
-<td><span class="st-id">ID</span>判定后寄存，下一拍<span class="st-if">IF1</span>发目标，<span class="st-if">IF1</span>、<span class="st-if">IF2</span>里的指令作废</td>
-</tr>
-<tr>
-<td>预测跳转（<span class="gloss" tabindex="0" role="button" data-t="BTB">BTB</span>命中）</td>
-<td>1拍</td>
-<td><span class="st-if">IF2</span>生效，下一拍<span class="st-if">IF1</span>发目标</td>
-</tr>
-<tr>
-<td><span class="gloss" tabindex="0" role="button" data-t="trap">trap</span>、xret</td>
-<td>5拍</td>
-<td><span class="st-mem">MEM2</span>判定后寄存，再改<span class="st-if">IF1</span>的PC</td>
-</tr>
-</tbody></table>
-<p>load-use的2拍和分支纠正3拍都比QM1多1拍，这是七级<span class="gloss" tabindex="0" role="button" data-t="流水线">流水线</span>换取更高主频的代价。</p>
-<p><span class="gloss" tabindex="0" role="button" data-t="QM2">QM2</span>在ch1.10加入双<span class="gloss" tabindex="0" role="button" data-t="发射">发射</span>后，<span class="gloss" tabindex="0" role="button" data-t="qmodel">qmodel</span>的<span class="gloss" tabindex="0" role="button" data-t="CoreMark/MHz">CoreMark/MHz</span>约3.317，绝对分数<strong><span class="gloss" tabindex="0" role="button" data-t="CoreMark">CoreMark</span>@100MHz</strong>约为331.8，相比QM1提高了约57%。</p>
-<h3 id="同步电路时序约束"><a class="anchor" href="#同步电路时序约束">#</a>同步电路时序约束</h3>
-<p><span class="gloss" tabindex="0" role="button" data-t="QM2">QM2</span>的目标时钟是100MHz，也就是每个时钟周期只有10ns。同步电路在时钟沿更新寄存器，寄存器之间由组合逻辑和布线连接。数据必须在下一个时钟沿到来之前，从起点寄存器经过这段路径到达终点寄存器；只要路径超过一个周期，电路就无法稳定工作。</p>
-<p>因此，设计<span class="gloss" tabindex="0" role="button" data-t="流水线">流水线</span>时不能只看功能是否正确，还要约束每条寄存器到寄存器路径的长度。路径可能因为组合逻辑太深、查表后还要继续比较和决策、扇出太大导致布线过长，或者把两段运算直接串在同一拍而超时。下面这些规则，旨在让每条路径都能在一个时钟周期内走完，便于时序收敛。</p>
-<h4 id="一拍里放多少逻辑"><a class="anchor" href="#一拍里放多少逻辑">#</a>一拍里放多少逻辑</h4>
-<p>统计QM1未达到100MHz的路径时，发现布线延迟占数据路径延迟的66%到91%。按起点寄存器分组，</p>
-<ul>
-<li>逻辑不超过7级的路径共305组，其中只有2组超时，且这2组都是一个寄存器驱动几百个负载导致超时（高扇出超时）；</li>
-<li>10到12级的33组里，就有高达18组超时。</li>
-</ul>
-<figure class="fig"><img src="img/ch1.00b/logic-depth.svg" alt="图7：逻辑深度和一个时钟周期的关系"><figcaption>图7：逻辑深度和一个时钟周期的关系</figcaption></figure>
-<p>可见7级路径是较为合适的路径，超过7级之后，超时的可能性会大大提升，因此普通路径以7级为界，再留1级余量给布线。按<span class="gloss" tabindex="0" role="button" data-t="OOC实现">OOC实现</span>后的逻辑级数，每拍的设计上限如下：</p>
-<table>
-<thead>
-<tr class="tcap"><th colspan="3">每拍的逻辑级数上限</th></tr>
-<tr>
-<th>路径类型</th>
-<th>上限</th>
-<th>原因</th>
-</tr>
-</thead>
-<tbody><tr>
-<td>普通LUT路径</td>
-<td>6级</td>
-<td>实测≤7级基本都能过，留1级给布线</td>
-</tr>
-<tr>
-<td>含32位进位链（加法、比较）</td>
-<td>4级LUT加1段进位链</td>
-<td>进位链本身要占时间，LUT部分收紧</td>
-</tr>
-<tr>
-<td><span class="gloss" tabindex="0" role="button" data-t="BRAM">BRAM</span>输出到寄存器</td>
-<td>3级</td>
-<td><span class="gloss" tabindex="0" role="button" data-t="BRAM">BRAM</span>从时钟沿到数据输出约2.1ns</td>
-</tr>
-<tr>
-<td>寄存器到<span class="gloss" tabindex="0" role="button" data-t="BRAM">BRAM</span>地址和写使能</td>
-<td>3级</td>
-<td><span class="gloss" tabindex="0" role="button" data-t="BRAM">BRAM</span>建立时间约0.5ns，扇出大</td>
-</tr>
-<tr>
-<td>全局控制信号（<span class="gloss" tabindex="0" role="button" data-t="冻结">冻结</span>、<span class="gloss" tabindex="0" role="button" data-t="冲刷">冲刷</span>）</td>
-<td>2级</td>
-<td>从寄存器出发，扇出大时复制源寄存器</td>
-</tr>
-<tr>
-<td>扇出超过64的信号</td>
-<td>复制源头</td>
-<td>在RTL里复制源寄存器，不靠综合属性</td>
-</tr>
-</tbody></table>
-<p>表中最后两行是扇出的问题。QM1摸底里有一条路径，逻辑只有5级，却还是超时了：BIU的状态寄存器要驱动D-Cache全部标签寄存器的使能端，一共5120个触发器。信号从一处走到芯片各处，走线很长，布线延迟占了这条路径的91%。</p>
-<figure class="fig"><img src="img/ch1.00b/fanout.svg" alt="图8：高扇出路径"><figcaption>图8：高扇出路径</figcaption></figure>
-<p>所以扇出超过64的信号不能只依赖综合工具自动处理，而要在RTL中主动复制源寄存器，让信号从更近的位置出发，缩短布线距离。</p>
-<h4 id="本拍寄存，下拍使用"><a class="anchor" href="#本拍寄存，下拍使用">#</a>本拍寄存，下拍使用</h4>
-<p>TLB、<span class="gloss" tabindex="0" role="button" data-t="BTB">BTB</span>、Cache标签和<span class="gloss" tabindex="0" role="button" data-t="PMP">PMP</span>这类结构，不能在同一拍里完成“发起读取、比较结果、根据结果做决定”。<span class="gloss" tabindex="0" role="button" data-t="冻结">冻结</span>、<span class="gloss" tabindex="0" role="button" data-t="冲刷">冲刷</span>、<span class="gloss" tabindex="0" role="button" data-t="重定向">重定向</span>PC这些控制信号，以及ALU、load算出的数据，也是同样的道理：本拍刚算出的结果不能直接交给后面的使用者，要先写进寄存器。</p>
-<figure class="fig"><img src="img/ch1.00b/control-register.svg" alt="图9：控制信号先寄存再分发"><figcaption>图9：控制信号先寄存再分发</figcaption></figure>
-<p>以Cache缺失为例：比较结果先写入<code>miss_q</code>，下一拍才用寄存器输出<span class="gloss" tabindex="0" role="button" data-t="冻结">冻结</span>前级。这样会晚一拍响应，但不会让一条组合路径同时承担逻辑计算和大范围布线。分支判定和中断判定也采用同样的方式：分支结果先写入<code>ex_redirect_q</code>，再<span class="gloss" tabindex="0" role="button" data-t="冲刷">冲刷</span>前级并<span class="gloss" tabindex="0" role="button" data-t="重定向">重定向</span>PC；<span class="gloss" tabindex="0" role="button" data-t="trap">trap</span>结果先写入<code>trap_q</code>，再冲刷<span class="gloss" tabindex="0" role="button" data-t="流水线">流水线</span>。取指和访存各安排两拍，也是因为查表结果要先寄存：第一拍发起<span class="gloss" tabindex="0" role="button" data-t="BRAM">BRAM</span>或表项读取，第二拍比较标签或得到地址，结果寄存后再交给后续逻辑。</p>
-<figure class="fig"><img src="img/ch1.00b/forward-register.svg" alt="图10：前递数据经过流水线寄存器"><figcaption>图10：前递数据经过流水线寄存器</figcaption></figure>
-<p><span class="gloss" tabindex="0" role="button" data-t="前递">前递</span>数据也一样。图10上面把上一条指令的运算和下一条指令的运算串在同一个时钟周期里；下面把ALU结果先写入<code>EX/MEM</code>寄存器，下一拍再通过前递MUX送给下一条指令，组合路径在寄存器处被截断。<span class="gloss" tabindex="0" role="button" data-t="QM2">QM2</span>中，<span class="gloss" tabindex="0" role="button" data-t="冻结">冻结</span>、<span class="gloss" tabindex="0" role="button" data-t="冲刷">冲刷</span>、<span class="gloss" tabindex="0" role="button" data-t="重定向">重定向</span>PC、前递源、中断挂起与开放，都遵守“组合结果先寄存，下一拍再使用”的原则。</p>
+<p>拿到这些计数值以后，按微架构对应的公式换算，就能得到<span class="gloss" tabindex="0" role="button" data-t="Top-Down">Top-Down</span>各项的占比。较新的CPU还会直接提供一部分Top-Down指标，不用自己换算。在Linux下可以用perf工具读取这些计数器，例如<code>perf stat --topdown ./app</code>会直接打印四项一级分类的占比；具体支持哪些指标，取决于CPU的微架构和内核的PMU驱动。</p>
+<p>直接读PMU事件，常常得不到结论。假设一段程序运行期间发生了100万次Cache缺失，单看这个数字很难判断它是不是主要瓶颈：乱序执行可能把其中一部分访存延迟掩盖掉了，程序照样跑得很快。<span class="gloss" tabindex="0" role="button" data-t="Top-Down">Top-Down</span>给的是比例和方向。它如果指出40%的<span class="gloss" tabindex="0" role="button" data-t="发射槽位">发射槽位</span>浪费在访存瓶颈上，排查方向就明确了：去看程序的数据布局、Cache命中率和访存的局部性。传统的PMU事件统计关注&quot;发生了什么&quot;，Top-Down进一步关注&quot;这些事件造成了多少<span class="gloss" tabindex="0" role="button" data-t="流水线">流水线</span>处理能力的损失&quot;。</p>
 
       </article>
-      <nav class="pager"><a class="prev" href="ch1.00a.html"><small>← 上一节</small><strong>1.00a RISC-V指令集基础</strong></a><a class="next" href="ch1.01.html"><small>下一节 →</small><strong>1.01 最小可运行CPU</strong></a></nav>
+      <nav class="pager"><a class="prev" href="ch1.00a.html"><small>← 上一节</small><strong>1.00a RISC-V指令集基础</strong></a><a class="next" href="ch1.00c.html"><small>下一节 →</small><strong>1.00c CPU微架构设计流程</strong></a></nav>
     </main>
     <aside class="toc" aria-label="本页内容">
       <div class="toc-h">本页内容</div>
-      <ul><li class="d2"><a href="#性能跑分">性能跑分</a></li><li class="d2"><a href="#工具和平台">工具和平台</a></li><li class="d3"><a href="#运行平台">运行平台</a></li><li class="d3"><a href="#负载程序">负载程序</a></li><li class="d3"><a href="#test工具">test工具</a></li><li class="d2"><a href="#开发流程">开发流程</a></li><li class="d3"><a href="#1.瓶颈定位">1.瓶颈定位</a></li><li class="d3"><a href="#2.方案评估">2.方案评估</a></li><li class="d3"><a href="#3.时序预估">3.时序预估</a></li><li class="d3"><a href="#4.rtl实现与功能验证">4.RTL实现与功能验证</a></li><li class="d3"><a href="#5.收益测量与模型校准">5.收益测量与模型校准</a></li><li class="d3"><a href="#总结">总结</a></li><li class="d2"><a href="#qm2的微架构">QM2的微架构</a></li><li class="d3"><a href="#qm1的关键路径">QM1的关键路径</a></li><li class="d3"><a href="#双发射七级流水线">双发射七级流水线</a></li><li class="d3"><a href="#同步电路时序约束">同步电路时序约束</a></li><li class="d4"><a href="#一拍里放多少逻辑">一拍里放多少逻辑</a></li><li class="d4"><a href="#本拍寄存，下拍使用">本拍寄存，下拍使用</a></li></ul>
+      <ul><li class="d2"><a href="#流水线实验台">流水线实验台</a></li><li class="d2"><a href="#单周期cpu">单周期CPU</a></li><li class="d3"><a href="#指令执行与数据通路">指令执行与数据通路</a></li><li class="d3"><a href="#单周期cpu的局限">单周期CPU的局限</a></li><li class="d2"><a href="#流水线">流水线</a></li><li class="d3"><a href="#基本原理">基本原理</a></li><li class="d3"><a href="#加速比">加速比</a></li><li class="d3"><a href="#理想流水线">理想流水线</a></li><li class="d2"><a href="#流水线冒险">流水线冒险</a></li><li class="d3"><a href="#数据冒险">数据冒险</a></li><li class="d3"><a href="#控制冒险">控制冒险</a></li><li class="d3"><a href="#结构冒险">结构冒险</a></li><li class="d3"><a href="#长延迟指令">长延迟指令</a></li><li class="d3"><a href="#冒险损失与cpi">冒险损失与CPI</a></li><li class="d2"><a href="#流水线优化">流水线优化：加深</a></li><li class="d3"><a href="#加深流水线的动机">加深流水线的动机</a></li><li class="d3"><a href="#时钟周期的组成">时钟周期的组成</a></li><li class="d3"><a href="#加深流水线的代价">加深流水线的代价</a></li><li class="d3"><a href="#级数的权衡">级数的权衡</a></li><li class="d2"><a href="#流水线优化-1">流水线优化：加宽</a></li><li class="d3"><a href="#双发射">双发射</a></li><li class="d3"><a href="#实际ipc的限制">实际IPC的限制</a></li><li class="d3"><a href="#加宽对fmax的影响">加宽对Fmax的影响</a></li><li class="d2"><a href="#流水线优化-2">流水线优化：乱序执行</a></li><li class="d3"><a href="#顺序流水线的局限">顺序流水线的局限</a></li><li class="d3"><a href="#乱序执行的原理">乱序执行的原理</a></li><li class="d2"><a href="#top-down瓶颈分析">Top-Down瓶颈分析</a></li><li class="d3"><a href="#top-down是什么">Top-Down是什么</a></li><li class="d3"><a href="#一级与二级分类">一级与二级分类</a></li><li class="d3"><a href="#槽位统计的硬件基础">槽位统计的硬件基础</a></li></ul>
       <div class="toc-note">每节对应一个 Git 标签，<br>checkout 后即可复现本页输出。</div>
     </aside>
   </div>

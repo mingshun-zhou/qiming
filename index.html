@@ -346,7 +346,7 @@ body.booting{overflow:hidden}
   <nav class="nav-links">
     <a href="#intro">项目介绍</a>
     <a href="#arch">系统架构</a>
-    <a href="docs/ch1.00.html">开始学习</a>
+    <a href="docs/ch1.00a.html">开始学习</a>
   </nav>
   <div class="nav-actions">
     <a class="btn-ghost" href="https://github.com/mingshun-zhou" target="_blank" rel="noreferrer">GitHub</a>
@@ -367,7 +367,7 @@ body.booting{overflow:hidden}
     <div class="hero-actions">
       <a class="btn-warm hero-cta" href="#intro">项目介绍</a>
       <a class="btn-ghost hero-ghost" href="#arch">系统架构</a>
-      <a class="btn-ghost hero-ghost" href="docs/ch1.00.html">开始学习</a>
+      <a class="btn-ghost hero-ghost" href="docs/ch1.00a.html">开始学习</a>
     </div>
   </div>
 </section>
@@ -379,7 +379,7 @@ body.booting{overflow:hidden}
       <p class="vision-desc">Qiming-SoC 是一个从零开始手搓的 RISC-V 软核 SoC，使用 SystemVerilog 编写，运行在 Xilinx Artix-7 FPGA 上。SoC 集成双发射 RISC-V CPU、AXI/APB 分层总线互联、一组低速外设和一个 Tiny-GPU，可从 BootROM 经 OpenSBI 启动 Linux。开发环境包含 Verilator 仿真平台，以及 Vivado + 正点原子达芬奇 Pro（XC7A100T）上板平台。</p>
       <ul class="intro-list">
         <li><b>CPU</b>手搓顺序双发射七级流水线，支持 RV32IMA 指令集与 M/S/U 三级特权；片内集成分支预测单元（BTB / BHT / RAS）、Sv32 MMU、L1 I-Cache / D-Cache。</li>
-        <li><b>片上互联</b>手搓分层总线拓扑：2 主 4 从的高速 AXI4 交叉开关，经 AXI-APB 桥接入低速 APB 总线，经异步 CDC 跨时钟域接入 DDR 通路。</li>
+        <li><b>总线互联</b>手搓分层总线拓扑：CPU 经异步 CDC 跨到 SoC 时钟域，2 主 4 从的 AXI4 交叉开关，经 AXI-APB 桥接入低速 APB 总线，并接入 DDR 通路。</li>
         <li><b>低速外设</b>手搓 CLINT、PLIC、UART 16550、GPIO、SPI、QSPI、SYSCON 等低速外设，寄存器布局兼容 Linux 上游驱动。</li>
         <li><b>高速外设</b>Tiny-GPU（2 core × 4 线程 SIMT），作为 AXI 主设备直接访问 DDR，基于开源项目 <a href="https://github.com/adam-maj/tiny-gpu" target="_blank" rel="noreferrer">tiny-gpu</a> 改造。</li>
         <li><b>启动与软件</b>BootROM → OpenSBI v1.6 → Linux 6.18.7，仿真与上板均可启动到 shell。</li>
