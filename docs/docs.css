@@ -103,14 +103,13 @@ body.side-off .page{max-width:1440px;grid-template-columns:minmax(0,1fr);margin:
 
 /* ---------------- 正文 ---------------- */
 .prose{font-size:16px;line-height:1.75;color:var(--ink)}
-.prose h2{font-size:26px;line-height:1.4;font-weight:650;margin:40px 0 14px;letter-spacing:-.3px;position:relative}
+.prose h2{font-size:26px;line-height:1.4;font-weight:650;margin:72px 0 16px;letter-spacing:-.3px;position:relative}
 .prose h2 .h-sub{font-weight:400;color:var(--muted);font-size:15px;margin-left:12px}
-.prose h3{font-size:20px;line-height:1.45;font-weight:650;margin:28px 0 10px;position:relative}
-.prose h4{font-size:16px;line-height:1.5;font-weight:650;margin:20px 0 8px;position:relative}
+.prose h3{font-size:20px;line-height:1.45;font-weight:650;margin:56px 0 12px;position:relative}
+.prose h4{font-size:16px;line-height:1.5;font-weight:650;margin:44px 0 10px;position:relative}
 .prose .anchor{position:absolute;left:-20px;color:var(--faint);opacity:0;font-weight:400}
 .prose h2:hover .anchor,.prose h3:hover .anchor,.prose h4:hover .anchor{opacity:1;text-decoration:none}
-.prose p{margin:22px 0}
-.prose h2+p,.prose h3+p,.prose h4+p{margin-top:10px}
+.prose p{margin:16px 0}
 .prose strong{font-weight:650}
 .prose .st-if{color:var(--st-fe)}
 .prose .st-id{color:var(--st-id)}
@@ -132,20 +131,20 @@ body.side-off .page{max-width:1440px;grid-template-columns:minmax(0,1fr);margin:
 .prose ul,.prose ol{margin:16px 0;padding-left:1.6em}
 .prose li{margin:6px 0}
 .prose li::marker{color:var(--faint)}
-.prose hr{border:0;border-top:1px solid var(--line);margin:44px 0}
+.prose hr{border:0;border-top:1px solid var(--line);margin:64px 0}
 .prose :not(pre)>code{font-family:var(--mono);font-size:.88em;color:var(--ink);background:var(--code-bg);padding:2px 6px;border-radius:5px;margin:0 2px;overflow-wrap:anywhere}
 .prose p.ref{font-size:12px;color:var(--muted);margin-top:20px}
 .prose p.ref::before{content:"参考";font-size:10px;letter-spacing:1px;color:var(--faint);border:1px solid var(--line);border-radius:3px;padding:1px 5px;margin-right:8px}
 .prose p.ref strong,.prose p.ref em{color:var(--ink-2);font-weight:600}
 .prose p.aside{font-size:13px;color:var(--muted)}
-.prose table{border-collapse:collapse;margin:20px 0;font-size:14px;width:100%}
+.prose table{border-collapse:collapse;margin:36px 0;font-size:14px;width:100%}
 .prose th,.prose td{border:1px solid var(--line);padding:8px 12px;text-align:left}
 .prose th{background:var(--surface);font-weight:600}
 .prose tr.tcap th{text-align:center;font-weight:700}
 .prose td code,.prose th code{background:none;padding:0 1px;margin:0;border-radius:0;font-size:.92em}
 
 /* 提示块：左侧竖线 + 浅底，和 cs336.wiki 的「关于这个版本」「练习」框一致 */
-.callout{margin:24px 0;padding:16px 20px;border-left:2px solid var(--line);font-size:14px;line-height:1.85;color:var(--ink-2)}
+.callout{margin:36px 0;padding:16px 20px;border-left:2px solid var(--line);font-size:14px;line-height:1.85;color:var(--ink-2)}
 .callout p{margin:4px 0}
 .callout.meta{border-left:3px solid var(--accent);background:var(--surface);border-radius:0 6px 6px 0}
 .callout.meta strong{color:var(--ink)}
@@ -153,7 +152,7 @@ body.side-off .page{max-width:1440px;grid-template-columns:minmax(0,1fr);margin:
 :root[data-theme=dark] .callout.source{background:#202f34}
 
 /* 飞书高亮块：圆角底色 + 边框 + emoji；颜色取自飞书 callout 本身 */
-.callout.hl{display:flex;gap:12px;align-items:flex-start;margin:24px 0;padding:18px 22px;
+.callout.hl{display:flex;gap:12px;align-items:flex-start;margin:36px 0;padding:18px 22px;
   border:1px solid var(--callout-border,#fed4a4);border-radius:10px;
   background:var(--callout-bg,#fff5eb);font-size:15px;line-height:1.85;color:var(--ink)}
 .callout.hl .callout-emoji{flex:none;font-size:20px;line-height:1.5}
@@ -165,12 +164,12 @@ body.side-off .page{max-width:1440px;grid-template-columns:minmax(0,1fr);margin:
   border-color:color-mix(in srgb,var(--callout-border,#fed4a4) 50%,var(--line))}
 
 /* 插图 */
-.prose figure.fig{margin:26px 0 30px;text-align:center}
+.prose figure.fig{margin:40px 0 44px;text-align:center}
 .prose figure.fig img{max-width:100%;height:auto;border:1px solid var(--line);border-radius:6px;background:#fff}
 .prose figure.fig figcaption{margin-top:10px;font-size:13px;line-height:1.7;color:var(--muted);text-align:center}
 
 /* 代码块：浅灰圆角卡片；头部左侧折叠按钮 + 标题，右侧语言名 + 复制文字按钮，无边框与分隔线 */
-figure.code{margin:20px 0;border:0;border-radius:9px;background:var(--pre-bg);overflow:hidden}
+figure.code{margin:36px 0;border:0;border-radius:9px;background:var(--pre-bg);overflow:hidden}
 figure.code .code-bar{display:flex;align-items:center;gap:4px;height:36px;padding:0 8px 0 7px;font-family:var(--mono);font-size:11px;color:var(--faint);background:inherit}
 figure.code .code-toggle{flex:none;width:26px;height:26px;display:flex;align-items:center;justify-content:center;background:none;border:0;padding:0;cursor:pointer;color:var(--muted);border-radius:5px;transition:color .15s,background .15s}
 figure.code .code-toggle:hover{color:var(--ink);background:var(--surface-2)}

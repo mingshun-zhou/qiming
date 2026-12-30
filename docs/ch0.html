@@ -6,7 +6,7 @@
 <title>0 开始之前 · QIMING 教程</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230c0b0a'/%3E%3Ccircle cx='16' cy='12' r='4' fill='%23e07a2b'/%3E%3Cline x1='6' y1='20' x2='26' y2='20' stroke='%23f4f1ea' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
 <script>try{if(localStorage.getItem('qm-theme')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}</script>
-<link rel="stylesheet" href="docs.css?v=9ab691a2">
+<link rel="stylesheet" href="docs.css?v=534d49ab">
 </head>
 <body>
 
@@ -38,7 +38,7 @@
   <div class="page">
     <main>
       <div class="eyebrow">CHAPTER 00<i>/</i><b>0</b></div>
-      <h1>0 开始之前</h1>
+      <h1>开始之前</h1>
       <div class="meta-row"><div><span>项目与环境</span><span>Docker + Verilator + Spike</span></div></div>
       <article class="prose">
 <p>本节说明这个项目是什么、面向哪些读者、需要什么基础，最后给出开发环境的配置方法。</p>
@@ -86,6 +86,7 @@
 </tr>
 </tbody></table>
 <p>另外需要会C语言，会基本的Linux命令行和Git。不需要提前用过Docker、<span class="gloss" tabindex="0" role="button" data-t="Verilator">Verilator</span>、<span class="gloss" tabindex="0" role="button" data-t="Spike">Spike</span>和<span class="gloss" tabindex="0" role="button" data-t="Vivado">Vivado</span>。</p>
+<p>0.1节介绍数字电路和SystemVerilog的基础，0.2节介绍RISC-V指令集的基础，可以当作复习或补课。</p>
 <h2 id="开发环境"><a class="anchor" href="#开发环境">#</a>开发环境</h2>
 <p>本仓库的仿真、编译和回归在Docker镜像<code>riscv-dev</code>中执行。主机上运行<code>make</code>，Makefile经<code>./dev.sh</code>调用容器内的命令。</p>
 <h3 id="前置条件"><a class="anchor" href="#前置条件">#</a>前置条件</h3>
