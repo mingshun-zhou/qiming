@@ -109,7 +109,8 @@ body.side-off .page{max-width:1440px;grid-template-columns:minmax(0,1fr);margin:
 .prose h4{font-size:16px;line-height:1.5;font-weight:650;margin:20px 0 8px;position:relative}
 .prose .anchor{position:absolute;left:-20px;color:var(--faint);opacity:0;font-weight:400}
 .prose h2:hover .anchor,.prose h3:hover .anchor,.prose h4:hover .anchor{opacity:1;text-decoration:none}
-.prose p{margin:16px 0}
+.prose p{margin:22px 0}
+.prose h2+p,.prose h3+p,.prose h4+p{margin-top:10px}
 .prose strong{font-weight:650}
 .prose .st-if{color:var(--st-fe)}
 .prose .st-id{color:var(--st-id)}
