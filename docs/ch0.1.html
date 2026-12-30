@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>0.1 数字电路与SystemVerilog基础 · QIMING 教程</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230c0b0a'/%3E%3Ccircle cx='16' cy='12' r='4' fill='%23e07a2b'/%3E%3Cline x1='6' y1='20' x2='26' y2='20' stroke='%23f4f1ea' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
+<script>try{if(localStorage.getItem('qm-theme')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}</script>
+<link rel="stylesheet" href="docs.css?v=d503dc4d">
+</head>
+<body>
+
+<aside class="sidebar" id="sidebar">
+  <a class="brand" href="../index.html" aria-label="QIMING 首页">
+    <svg viewBox="0 0 38 22" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="19" cy="8.5" r="4" fill="#e07a2b"/>
+      <line x1="2" y1="16.5" x2="36" y2="16.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <span><b>QIMING</b><small>从零手搓 RISC-V SoC</small></span>
+  </a>
+  <nav><details class="nav-group" data-g="导览"><summary>导览<i class="chev"></i></summary><a href="ch0.html">开始之前</a></details><details class="nav-group" data-g="00" open><summary><span>00</span>前置<i class="chev"></i></summary><a href="ch0.1.html" class="active"><em>0.1</em>数字电路与SystemVerilog基础</a><ul class="ptree"><li class="p2 has" data-sec="数字电路"><div class="prow"><button class="ptog" type="button" aria-label="展开或收起"></button><a href="#数字电路" data-h="数字电路">数字电路</a></div><ul class="ptree3"><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#组合逻辑" data-h="组合逻辑">组合逻辑</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#寄存器、时钟和同步电路" data-h="寄存器、时钟和同步电路">寄存器、时钟和同步电路</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#一个例子" data-h="一个例子">一个例子：计数器</a></div></li></ul></li><li class="p2 has" data-sec="systemverilog"><div class="prow"><button class="ptog" type="button" aria-label="展开或收起"></button><a href="#systemverilog" data-h="systemverilog">SystemVerilog</a></div><ul class="ptree3"><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#模块和端口" data-h="模块和端口">模块和端口</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#组合逻辑-1" data-h="组合逻辑-1">组合逻辑：assign 和 always_comb</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#时序逻辑" data-h="时序逻辑">时序逻辑：always_ff</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#位宽、位段和拼接" data-h="位宽、位段和拼接">位宽、位段和拼接</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#结构体、枚举和-package" data-h="结构体、枚举和-package">结构体、枚举和 package</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#仿真和综合" data-h="仿真和综合">仿真和综合</a></div></li></ul></li></ul><a href="ch0.2.html"><em>0.2</em>RISC-V指令集基础</a></details><details class="nav-group" data-g="01"><summary><span>01</span>CPU<i class="chev"></i></summary><a href="ch1.00a.html"><em>1.00a</em>CPU微架构基础</a><a href="ch1.00b.html"><em>1.00b</em>CPU微架构设计流程</a><a href="ch1.01.html"><em>1.01</em>最小可运行CPU</a><a href="ch1.02.html"><em>1.02</em>M模式CSR、中断与性能计数器</a><span class="todo"><em>1.03</em>M 扩展：乘除法</span><a href="ch1.04.html"><em>1.04</em>分支预测</a><span class="todo"><em>1.05</em>S/U 特权级与 PMP</span><span class="todo"><em>1.06</em>Sv32 地址转换</span><span class="todo"><em>1.07</em>L1 Cache 与 AXI</span><span class="todo"><em>1.08</em>总线接口 BIU</span><span class="todo"><em>1.09</em>A 扩展：原子指令</span><span class="todo"><em>1.10</em>顺序双发射</span><span class="todo"><em>1.11</em>性能优化</span></details><details class="nav-group" data-g="02"><summary><span>02</span>SoC 集成与外设<i class="chev"></i></summary><span class="todo"><em>2.01</em>最小 SoC 与仿真平台</span><span class="todo"><em>2.02</em>地址映射与 AXI crossbar</span><span class="todo"><em>2.03</em>APB 总线、SYSCON 与 GPIO</span><span class="todo"><em>2.04</em>UART 串口</span><span class="todo"><em>2.05</em>中断：CLINT 与 PLIC</span><span class="todo"><em>2.06</em>跨时钟域与 DDR3</span><span class="todo"><em>2.07</em>SPI：QSPI Flash 与 SD 卡</span></details><details class="nav-group" data-g="03"><summary><span>03</span>软件栈与Linux移植<i class="chev"></i></summary><span class="todo"><em>3.01</em>BootROM</span><span class="todo"><em>3.02</em>OpenSBI 与设备树</span><span class="todo"><em>3.03</em>内核与根文件系统</span><span class="todo"><em>3.04</em>RTL 仿真启动 Linux</span><span class="todo"><em>3.05</em>JTAG 加载</span><span class="todo"><em>3.06</em>从 QSPI Flash 启动</span><span class="todo"><em>3.07</em>SD 卡驱动、关机与重启</span></details><details class="nav-group" data-g="04"><summary><span>04</span>Tiny-GPU<i class="chev"></i></summary><span class="todo"><em>4.01</em>SIMT 核与指令集</span><span class="todo"><em>4.02</em>GPU 访存</span><span class="todo"><em>4.03</em>GPU 接入 SoC</span><span class="todo"><em>4.04</em>GPU 驱动与用户程序</span></details></nav>
+  <div class="side-foot">
+    <a href="../index.html">↗ 项目首页</a>
+    <a href="https://github.com/mingshun-zhou" target="_blank" rel="noreferrer">↗ GitHub</a>
+    <p>Qiming-SoC · Apache-2.0</p>
+  </div>
+</aside>
+
+<header class="topbar">
+  <div class="crumb"><button class="menu-btn" id="menuBtn" type="button" aria-label="收起目录" title="收起目录"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="8.5,4 4.5,8 8.5,12"/><polyline points="12.5,4 8.5,8 12.5,12"/></svg></button><a href="../index.html">QIMING 教程</a><i>/</i>前置</div>
+  <div class="top-actions">
+    <a href="https://github.com/mingshun-zhou" target="_blank" rel="noreferrer">反馈与讨论</a>
+    <button type="button" id="themeBtn"><span class="theme-dot"></span>阅读外观</button>
+  </div>
+</header>
+
+<div class="shell">
+  <div class="page">
+    <main>
+      <div class="eyebrow">CHAPTER 00<i>/</i><b>0.1</b></div>
+      <h1>0.1 数字电路与SystemVerilog基础</h1>
+      <div class="meta-row"><div><span>通用方法，本节没有代码标签</span><span><a href="../lab/" target="_blank" rel="noreferrer">打开流水线实验台 ↗</a></span></div></div>
+      <article class="prose">
+<p>从这一节到0.2是读后面RTL之前的基础：0.1讲数字电路和SystemVerilog的写法，0.2讲RISC-V指令集。已经学过数字电路和Verilog的读者可以跳过0.1，直接从1.00a开始。</p>
+<h2 id="数字电路"><a class="anchor" href="#数字电路">#</a>数字电路</h2>
+<h3 id="组合逻辑"><a class="anchor" href="#组合逻辑">#</a>组合逻辑</h3>
+<p>数字电路里，每根信号线在任一时刻只有0或1两种状态。最基本的运算是与、或、非、异或：与门两个输入都是1时输出1；或门有一个输入是1输出就是1；非门把输入取反；异或门两个输入不同时输出1。把若干个门接在一起，输出只由当前的输入决定，这样的电路叫<strong>组合逻辑</strong>。</p>
+<p>组合逻辑里常用的部件有：</p>
+<ul>
+<li><strong>多路选择器</strong>（MUX）：有若干路输入和一组选择信号，按选择信号输出其中一路；</li>
+<li><strong>加法器</strong>：算两个数的和；</li>
+<li><strong>比较器</strong>：比较两个数的大小或是否相等；</li>
+<li><strong>译码器</strong>：把输入的一组位翻译成几路控制信号。</li>
+</ul>
+<p>CPU里的ALU、指令译码器、地址加法器、<span class="gloss" tabindex="0" role="button" data-t="前递">前递</span>选择都是组合逻辑。它们的输出在输入变化后经过一段传播延迟就会变，输入不变时输出也不会记住任何东西。</p>
+<h3 id="寄存器、时钟和同步电路"><a class="anchor" href="#寄存器、时钟和同步电路">#</a>寄存器、时钟和同步电路</h3>
+<p>要存住数据，需要<strong>时序逻辑</strong>。最基本的单元是D触发器：在时钟信号的上升沿，把输入D的值存进输出Q，其余时间Q保持不变。几个触发器并排放在一起就是<strong>寄存器</strong>，一次存一个多位数。寄存器可以带使能端，只在使能为1的时钟沿更新；复位时把值清零。</p>
+<p>寄存器和组合逻辑交替连接，构成<strong>同步电路</strong>：这一拍寄存器里存的是上一步的结果，经过组合逻辑算出下一步的值，在下一个时钟上升沿写回寄存器。CPU的每一级<span class="gloss" tabindex="0" role="button" data-t="流水线">流水线</span>、计数器、状态机，都是这样一拍一拍地推进的。</p>
+<p>信号从源寄存器出发，穿过组合逻辑，到达目的寄存器需要一段时间。时钟上升沿到来之前，数据必须在目的寄存器输入端稳定一小段时间，这叫<strong>建立时间</strong>；上升沿之后还要保持一小段时间，这叫<strong>保持时间</strong>。一个时钟周期内的组合逻辑延迟加上寄存器自身的开销，不能超过时钟周期。电路里最长的一条从寄存器到寄存器的路径叫<strong><span class="gloss" tabindex="0" role="button" data-t="关键路径">关键路径</span></strong>，它决定时钟周期最短能到多少，也就是最高频率<span class="gloss" tabindex="0" role="button" data-t="Fmax">Fmax</span>。1.00b会把这个概念用到CPU上。</p>
+<h3 id="一个例子"><a class="anchor" href="#一个例子">#</a>一个例子：计数器</h3>
+<p>下面是一个4位计数器的完整写法，后面读RTL时最常遇到的模块结构就是这种：</p>
+<figure class="code" data-lang="systemverilog"><div class="code-bar"><button class="code-toggle" type="button" aria-expanded="true" aria-label="折叠代码" title="折叠代码"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="code-title">计数器</span><span class="code-tools"><span class="code-lang">SystemVerilog</span><button class="copy" type="button" aria-label="复制代码" title="复制代码">复制</button></span></div><pre><code><span class="line"><span style="color:var(--shiki-token-keyword)">module</span><span style="color:var(--shiki-token-function)"> counter</span><span style="color:var(--shiki-foreground)"> (</span></span>
+<span class="line"><span style="color:var(--shiki-token-constant)">    input</span><span style="color:var(--shiki-token-keyword)">  logic</span><span style="color:var(--shiki-foreground)">       clk_i,      </span><span style="color:var(--shiki-token-comment)">// 时钟</span></span>
+<span class="line"><span style="color:var(--shiki-token-constant)">    input</span><span style="color:var(--shiki-token-keyword)">  logic</span><span style="color:var(--shiki-foreground)">       rst_n_i,    </span><span style="color:var(--shiki-token-comment)">// 同步复位，低有效</span></span>
+<span class="line"><span style="color:var(--shiki-token-constant)">    input</span><span style="color:var(--shiki-token-keyword)">  logic</span><span style="color:var(--shiki-foreground)">       en_i,       </span><span style="color:var(--shiki-token-comment)">// 计数使能</span></span>
+<span class="line"><span style="color:var(--shiki-token-constant)">    output</span><span style="color:var(--shiki-token-keyword)"> logic</span><span style="color:var(--shiki-foreground)"> [</span><span style="color:var(--shiki-token-constant)">3</span><span style="color:var(--shiki-token-keyword)">:</span><span style="color:var(--shiki-token-constant)">0</span><span style="color:var(--shiki-foreground)">] cnt_o       </span><span style="color:var(--shiki-token-comment)">// 计数值</span></span>
+<span class="line"><span style="color:var(--shiki-foreground)">);</span></span>
+<span class="line"><span style="color:var(--shiki-token-keyword)">    always_ff</span><span style="color:var(--shiki-token-keyword)"> @</span><span style="color:var(--shiki-foreground)">(</span><span style="color:var(--shiki-token-keyword)">posedge</span><span style="color:var(--shiki-foreground)"> clk_i) </span><span style="color:var(--shiki-token-keyword)">begin</span></span>
+<span class="line"><span style="color:var(--shiki-token-keyword)">        if</span><span style="color:var(--shiki-foreground)"> (</span><span style="color:var(--shiki-token-keyword)">!</span><span style="color:var(--shiki-foreground)">rst_n_i)   cnt_o </span><span style="color:var(--shiki-token-keyword)">&#x3C;=</span><span style="color:var(--shiki-token-constant)"> 4'd0</span><span style="color:var(--shiki-foreground)">;          </span><span style="color:var(--shiki-token-comment)">// 复位清零</span></span>
+<span class="line"><span style="color:var(--shiki-token-keyword)">        else</span><span style="color:var(--shiki-token-keyword)"> if</span><span style="color:var(--shiki-foreground)"> (en_i)  cnt_o </span><span style="color:var(--shiki-token-keyword)">&#x3C;=</span><span style="color:var(--shiki-foreground)"> cnt_o </span><span style="color:var(--shiki-token-keyword)">+</span><span style="color:var(--shiki-token-constant)"> 4'd1</span><span style="color:var(--shiki-foreground)">;  </span><span style="color:var(--shiki-token-comment)">// 使能时加 1</span></span>
+<span class="line"><span style="color:var(--shiki-token-keyword)">    end</span></span>
+<span class="line"><span style="color:var(--shiki-token-keyword)">endmodule</span></span></code></pre></figure>
+<p>这段代码描述一个4位计数器：<code>cnt_o</code>是4个触发器，<code>clk_i</code>的上升沿到来时，如果<code>rst_n_i</code>为0就清零，否则<code>en_i</code>为1就加1。加1是组合逻辑，寄存器是时序逻辑，两者在时钟沿的配合就是上面说的同步电路。</p>
+<h2 id="systemverilog"><a class="anchor" href="#systemverilog">#</a>SystemVerilog</h2>
+<p>SystemVerilog是Verilog的扩展，用来描述数字电路。一段SystemVerilog可以交给仿真器逐拍运行，也可以交给综合工具变成真实的电路。本教程使用的只是其中可综合的一个子集：模块、<code>assign</code>、<code>always_comb</code>、<code>always_ff</code>。</p>
+<h3 id="模块和端口"><a class="anchor" href="#模块和端口">#</a>模块和端口</h3>
+<p><code>module</code>是硬件设计的基本单元。模块有名字，声明一组输入和输出端口，内部写逻辑或例化别的模块。端口声明里，<code>input</code>和<code>output</code>是方向，<code>logic</code>是信号类型，<code>[N:0]</code>是位宽；名字后面的<code>_i</code>、<code>_o</code>是本教程的习惯，分别表示输入和输出：</p>
+<figure class="code" data-lang="systemverilog"><div class="code-bar"><button class="code-toggle" type="button" aria-expanded="true" aria-label="折叠代码" title="折叠代码"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="code-title">mux2：一个二选一多路选择器</span><span class="code-tools"><span class="code-lang">SystemVerilog</span><button class="copy" type="button" aria-label="复制代码" title="复制代码">复制</button></span></div><pre><code><span class="line"><span style="color:var(--shiki-token-keyword)">module</span><span style="color:var(--shiki-token-function)"> mux2</span><span style="color:var(--shiki-token-keyword)"> #</span><span style="color:var(--shiki-foreground)">(</span></span>
+<span class="line"><span style="color:var(--shiki-token-keyword)">    parameter</span><span style="color:var(--shiki-token-keyword)"> int</span><span style="color:var(--shiki-token-keyword)"> unsigned</span><span style="color:var(--shiki-foreground)"> W </span><span style="color:var(--shiki-token-keyword)">=</span><span style="color:var(--shiki-token-constant)"> 32</span><span style="color:var(--shiki-token-comment)">        // 位宽，默认 32</span></span>
+<span class="line"><span style="color:var(--shiki-foreground)">) (</span></span>
+<span class="line"><span style="color:var(--shiki-token-constant)">    input</span><span style="color:var(--shiki-token-keyword)">  logic</span><span style="color:var(--shiki-foreground)">          sel_i,         </span><span style="color:var(--shiki-token-comment)">// 选择信号</span></span>
+<span class="line"><span style="color:var(--shiki-token-constant)">    input</span><span style="color:var(--shiki-token-keyword)">  logic</span><span style="color:var(--shiki-foreground)"> [W</span><span style="color:var(--shiki-token-keyword)">-</span><span style="color:var(--shiki-token-constant)">1</span><span style="color:var(--shiki-token-keyword)">:</span><span style="color:var(--shiki-token-constant)">0</span><span style="color:var(--shiki-foreground)">]  a_i, b_i,      </span><span style="color:var(--shiki-token-comment)">// 两路输入</span></span>
+<span class="line"><span style="color:var(--shiki-token-constant)">    output</span><span style="color:var(--shiki-token-keyword)"> logic</span><span style="color:var(--shiki-foreground)"> [W</span><span style="color:var(--shiki-token-keyword)">-</span><span style="color:var(--shiki-token-constant)">1</span><span style="color:var(--shiki-token-keyword)">:</span><span style="color:var(--shiki-token-constant)">0</span><span style="color:var(--shiki-foreground)">]  y_o            </span><span style="color:var(--shiki-token-comment)">// 选中的一路</span></span>
+<span class="line"><span style="color:var(--shiki-foreground)">);</span></span>
+<span class="line"><span style="color:var(--shiki-token-keyword)">    assign</span><span style="color:var(--shiki-foreground)"> y_o </span><span style="color:var(--shiki-token-keyword)">=</span><span style="color:var(--shiki-foreground)"> sel_i </span><span style="color:var(--shiki-token-keyword)">?</span><span style="color:var(--shiki-foreground)"> b_i </span><span style="color:var(--shiki-token-keyword)">:</span><span style="color:var(--shiki-foreground)"> a_i;      </span><span style="color:var(--shiki-token-comment)">// sel_i 为 1 选 b，否则选 a</span></span>
+<span class="line"><span style="color:var(--shiki-token-keyword)">endmodule</span></span></code></pre></figure>
+<p><code>#(...)</code>里是参数，例化时可以改。例化一个模块，用<code>.端口名(信号名)</code>把端口和外面的信号接起来：</p>
+<figure class="code" data-lang="systemverilog"><div class="code-bar"><button class="code-toggle" type="button" aria-expanded="true" aria-label="折叠代码" title="折叠代码"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="code-title">例化 mux2</span><span class="code-tools"><span class="code-lang">SystemVerilog</span><button class="copy" type="button" aria-label="复制代码" title="复制代码">复制</button></span></div><pre><code><span class="line"><span style="color:var(--shiki-token-function)">mux2</span><span style="color:var(--shiki-token-keyword)"> #</span><span style="color:var(--shiki-foreground)">(.</span><span style="color:var(--shiki-token-function)">W</span><span style="color:var(--shiki-foreground)">(</span><span style="color:var(--shiki-token-constant)">8</span><span style="color:var(--shiki-foreground)">)) u_mux (</span></span>
+<span class="line"><span style="color:var(--shiki-foreground)">    .</span><span style="color:var(--shiki-token-function)">sel_i</span><span style="color:var(--shiki-foreground)"> (sel),</span></span>
+<span class="line"><span style="color:var(--shiki-foreground)">    .</span><span style="color:var(--shiki-token-function)">a_i</span><span style="color:var(--shiki-foreground)">   (a),</span></span>
+<span class="line"><span style="color:var(--shiki-foreground)">    .</span><span style="color:var(--shiki-token-function)">b_i</span><span style="color:var(--shiki-foreground)">   (b),</span></span>
+<span class="line"><span style="color:var(--shiki-foreground)">    .</span><span style="color:var(--shiki-token-function)">y_o</span><span style="color:var(--shiki-foreground)">   (y)</span></span>
+<span class="line"><span style="color:var(--shiki-foreground)">);</span></span></code></pre></figure>
+<p><code>u_mux</code>是例化名。例化时没列出的端口悬空，输出端口可以不接。位宽不匹配（比如把8位信号接到32位端口）综合工具会报警告，应当避免。</p>
+<h3 id="组合逻辑-1"><a class="anchor" href="#组合逻辑-1">#</a>组合逻辑：assign 和 always_comb</h3>
+<p>最简单的组合逻辑用<code>assign</code>写一条连续赋值：<code>assign y = a &amp; b;</code>。有<code>if</code>、<code>case</code>等分支时，用<code>always_comb</code>块：</p>
+<figure class="code" data-lang="systemverilog"><div class="code-bar"><button class="code-toggle" type="button" aria-expanded="true" aria-label="折叠代码" title="折叠代码"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="code-title">always_comb 写的一个二选一运算</span><span class="code-tools"><span class="code-lang">SystemVerilog</span><button class="copy" type="button" aria-label="复制代码" title="复制代码">复制</button></span></div><pre><code><span class="line"><span style="color:var(--shiki-token-keyword)">always_comb</span><span style="color:var(--shiki-token-keyword)"> begin</span></span>
+<span class="line"><span style="color:var(--shiki-foreground)">    y </span><span style="color:var(--shiki-token-keyword)">=</span><span style="color:var(--shiki-token-constant)"> '0</span><span style="color:var(--shiki-foreground)">;                       </span><span style="color:var(--shiki-token-comment)">// 先给默认值</span></span>
+<span class="line"><span style="color:var(--shiki-token-keyword)">    case</span><span style="color:var(--shiki-foreground)"> (op_i)</span></span>
+<span class="line"><span style="color:var(--shiki-token-constant)">        2'd0</span><span style="color:var(--shiki-token-keyword)">:</span><span style="color:var(--shiki-foreground)">    y </span><span style="color:var(--shiki-token-keyword)">=</span><span style="color:var(--shiki-foreground)"> a_i </span><span style="color:var(--shiki-token-keyword)">+</span><span style="color:var(--shiki-foreground)"> b_i;   </span><span style="color:var(--shiki-token-comment)">// 加</span></span>
+<span class="line"><span style="color:var(--shiki-token-constant)">        2'd1</span><span style="color:var(--shiki-token-keyword)">:</span><span style="color:var(--shiki-foreground)">    y </span><span style="color:var(--shiki-token-keyword)">=</span><span style="color:var(--shiki-foreground)"> a_i </span><span style="color:var(--shiki-token-keyword)">-</span><span style="color:var(--shiki-foreground)"> b_i;   </span><span style="color:var(--shiki-token-comment)">// 减</span></span>
+<span class="line"><span style="color:var(--shiki-token-keyword)">        default:</span><span style="color:var(--shiki-foreground)"> y </span><span style="color:var(--shiki-token-keyword)">=</span><span style="color:var(--shiki-foreground)"> a_i;         </span><span style="color:var(--shiki-token-comment)">// 其他</span></span>
+<span class="line"><span style="color:var(--shiki-token-keyword)">    endcase</span></span>
+<span class="line"><span style="color:var(--shiki-token-keyword)">end</span></span></code></pre></figure>
+<p><code>always_comb</code>块里的语句在任一输入变化时重新执行，块里用阻塞赋值<code>=</code>。块里的每个输出在每条执行路径上都要被赋值：<code>case</code>要有<code>default</code>，<code>if</code>要有<code>else</code>，或者开头先给默认值，后面再覆盖。漏掉的组合逻辑会综合出<strong>锁存器</strong>（latch）：条件不满足时输出要保持上一次的值，多出了本来不想要的存储单元，时序和面积都不好，还可能引入毛刺。</p>
+<h3 id="时序逻辑"><a class="anchor" href="#时序逻辑">#</a>时序逻辑：always_ff</h3>
+<p>寄存器用<code>always_ff @(posedge clk_i)</code>写：块里的赋值只在<code>clk_i</code>的上升沿生效，用非阻塞赋值<code>&lt;=</code>，<code>&lt;=</code>右边的值在时钟沿前算好，上升沿同时写进左边的寄存器：</p>
+<figure class="code" data-lang="systemverilog"><div class="code-bar"><button class="code-toggle" type="button" aria-expanded="true" aria-label="折叠代码" title="折叠代码"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="code-title">always_ff 写的一个 4 位寄存器</span><span class="code-tools"><span class="code-lang">SystemVerilog</span><button class="copy" type="button" aria-label="复制代码" title="复制代码">复制</button></span></div><pre><code><span class="line"><span style="color:var(--shiki-token-keyword)">always_ff</span><span style="color:var(--shiki-token-keyword)"> @</span><span style="color:var(--shiki-foreground)">(</span><span style="color:var(--shiki-token-keyword)">posedge</span><span style="color:var(--shiki-foreground)"> clk_i) </span><span style="color:var(--shiki-token-keyword)">begin</span></span>
+<span class="line"><span style="color:var(--shiki-token-keyword)">    if</span><span style="color:var(--shiki-foreground)"> (</span><span style="color:var(--shiki-token-keyword)">!</span><span style="color:var(--shiki-foreground)">rst_n_i)   cnt_q </span><span style="color:var(--shiki-token-keyword)">&#x3C;=</span><span style="color:var(--shiki-token-constant)"> 4'd0</span><span style="color:var(--shiki-foreground)">;           </span><span style="color:var(--shiki-token-comment)">// 同步复位</span></span>
+<span class="line"><span style="color:var(--shiki-token-keyword)">    else</span><span style="color:var(--shiki-token-keyword)"> if</span><span style="color:var(--shiki-foreground)"> (en_i)  cnt_q </span><span style="color:var(--shiki-token-keyword)">&#x3C;=</span><span style="color:var(--shiki-foreground)"> cnt_q </span><span style="color:var(--shiki-token-keyword)">+</span><span style="color:var(--shiki-token-constant)"> 4'd1</span><span style="color:var(--shiki-foreground)">;   </span><span style="color:var(--shiki-token-comment)">// 使能时更新</span></span>
+<span class="line"><span style="color:var(--shiki-token-keyword)">end</span></span></code></pre></figure>
+<p>这里的<code>if</code>和<code>always_comb</code>里的<code>if</code>不同：条件在时钟上升沿那一刻判断。<code>always_ff</code>里用<code>&lt;=</code>，<code>always_comb</code>里用<code>=</code>，不要混用。<code>&lt;=</code>让所有寄存器用更新前的旧值一起算新值；写成<code>=</code>会让后面的语句马上看到新值，仿真结果和综合出来的电路对不上。</p>
+<h3 id="位宽、位段和拼接"><a class="anchor" href="#位宽、位段和拼接">#</a>位宽、位段和拼接</h3>
+<p><code>logic [31:0]</code>表示32位，位号从31到0。<code>x[7:4]</code>取出其中4位，<code>x[3]</code>取1位，<code>x[31:20]</code>这类写法在译码时经常用来切指令的位段。<code>{a, b}</code>把两个信号拼接起来，<code>{4{1&#39;b0}}</code>把<code>1&#39;b0</code>重复4次；<code>1&#39;b0</code>、<code>4&#39;d10</code>、<code>32&#39;h8000_0000</code>分别是1位二进制、4位十进制、32位十六进制常数。常数和信号都带位宽，运算结果按最高位宽决定，位宽不一致时会被截断或补零。</p>
+<p>默认的加减法和比较按无符号数处理。要按有符号数比较，写<code>$signed(a) &lt; $signed(b)</code>。移位、加减的结果是32位还是33位，是写RTL时常见的出错点，1.01里会碰到。</p>
+<h3 id="结构体、枚举和-package"><a class="anchor" href="#结构体、枚举和-package">#</a>结构体、枚举和 package</h3>
+<p>多组相关的信号可以打包成<code>struct</code>，例如本教程的译码结果<code>dec_t</code>把ALU操作、<span class="gloss" tabindex="0" role="button" data-t="立即数">立即数</span>、寄存器号、访存类型放在一起，访问时写<code>dec.alu_op</code>。<code>typedef enum</code>定义只有几个取值的类型，例如ALU操作类型<code>alu_op_e</code>，比用数字常量可读。<code>package</code>把公共的类型和常量放在一个文件里，其他文件用<code>import rv32_pkg::*;</code>引用。本教程的<code>rv32_pkg.sv</code>就定义了包<code>rv32_pkg</code>。</p>
+<h3 id="仿真和综合"><a class="anchor" href="#仿真和综合">#</a>仿真和综合</h3>
+<p>同一段SystemVerilog有两类用途：</p>
+<ul>
+<li><strong>仿真</strong>：<span class="gloss" tabindex="0" role="button" data-t="Verilator">Verilator</span>把它编译成C++，逐拍算出每个信号的值，用来验证功能和统计拍数；</li>
+<li><strong>综合</strong>：<span class="gloss" tabindex="0" role="button" data-t="Vivado">Vivado</span>把它翻译成FPGA的查找表、触发器和存储块，得到真实的电路、时序和资源占用。</li>
+</ul>
+<p><code>initial</code>、<code>$display</code>、<code>#延时</code>这类语句只在仿真里有意义，RTL里一般不用。写RTL时，<code>always_comb</code>描述的是组合逻辑，<code>always_ff</code>描述的是寄存器，<code>assign</code>描述的是连线。这几样东西写出什么电路是确定的，综合工具不会替你改变它们的含义。</p>
+
+      </article>
+      <nav class="pager"><a class="prev" href="ch0.html"><small>← 上一节</small><strong>开始之前</strong></a><a class="next" href="ch0.2.html"><small>下一节 →</small><strong>0.2 RISC-V指令集基础</strong></a></nav>
+    </main>
+    <aside class="toc" aria-label="本页内容">
+      <div class="toc-h">本页内容</div>
+      <ul><li class="d2"><a href="#数字电路">数字电路</a></li><li class="d3"><a href="#组合逻辑">组合逻辑</a></li><li class="d3"><a href="#寄存器、时钟和同步电路">寄存器、时钟和同步电路</a></li><li class="d3"><a href="#一个例子">一个例子：计数器</a></li><li class="d2"><a href="#systemverilog">SystemVerilog</a></li><li class="d3"><a href="#模块和端口">模块和端口</a></li><li class="d3"><a href="#组合逻辑-1">组合逻辑：assign 和 always_comb</a></li><li class="d3"><a href="#时序逻辑">时序逻辑：always_ff</a></li><li class="d3"><a href="#位宽、位段和拼接">位宽、位段和拼接</a></li><li class="d3"><a href="#结构体、枚举和-package">结构体、枚举和 package</a></li><li class="d3"><a href="#仿真和综合">仿真和综合</a></li></ul>
+      <div class="toc-note">每节对应一个 Git 标签，<br>checkout 后即可复现本页输出。</div>
+    </aside>
+  </div>
+</div>
+
+<footer class="footer"><span>QIMING · 开源 RISC-V SoC 教程</span><span><a href="../index.html">项目首页</a> · Apache-2.0</span></footer>
+
+<script id="qm-terms" type="application/json">{"RV32I":{"en":"RV32I Base Integer Instruction Set","def":"RISC-V指令集里最基础的一档：32位宽的整数指令，能做加减、逻辑运算、读写内存、分支跳转和系统调用。任何RISC-V处理器至少都要支持这一档，本教程的CPU从它开始做。"},"x0":{"en":"zero register","def":"CPU里32个通用寄存器中的第0个，也叫zero。它被硬件固定为0：往里写任何数都被忽略，读出来永远是0。常用来当“零”用，或者丢弃不需要的运算结果。"},"ABI名":{"en":"ABI name","def":"汇编语言和C编译器给CPU寄存器起的别名，比如ra（返回地址）、sp（栈指针）、a0（第一个参数）。这些名字只是软件约定，CPU硬件只认x0到x31这样的编号。"},"立即数":{"en":"immediate","def":"直接写在指令里的常数，不是从寄存器或内存里取的值。例如addi x1, x2, 5里的5，或者lw指令里表示地址偏移的数。"},"RISC-V指令格式":{"en":"instruction format","def":"RISC-V每条指令都是32位。这32位里哪些位放寄存器号、哪些位放操作码、哪些位放立即数，有六种固定排法：R、I、S、B、U、J型。寄存器号的位置固定，是为了让CPU译码时直接从固定位置取寄存器号，电路更简单。"},"opcode":{"en":"operation code","def":"指令最低的7位，告诉CPU这条指令是哪一类：是加载、存储、加法还是跳转。CPU译码的第一步就是看它。"},"funct3":{"en":"function field","def":"指令里第12到14位的3位，用来在同一类指令里再细分具体操作。比如load这一类的指令，funct3区分它是读1字节、2字节还是4字节，以及要不要做符号扩展。"},"funct7":{"en":"function field","def":"指令里第25到31位的7位，和funct3一起进一步区分具体操作。比如add和sub的opcode、funct3都一样，靠funct7区分；逻辑右移和算术右移也是。"},"特权级":{"en":"privilege level","def":"CPU规定程序能做什么的等级。RISC-V分三级：M（机器模式，最高，启动代码和底层系统代码在这里跑）、S（监管模式，普通操作系统内核在这里跑）、U（用户模式，应用程序在这里跑）。级别低的程序不能执行某些特权指令，也不能随便读写系统寄存器。"},"PMP":{"en":"physical memory protection","def":"物理内存保护。一种硬件权限检查：由最高特权级M模式的代码设置，最多划出16段物理内存，每段规定可读、可写、可执行的权限。低特权级的程序一旦访问被禁止的地址，CPU就报访问异常，从而把应用程序挡在操作系统之外。"},"Sv32":{"en":"Sv32 address translation","def":"RISC-V的32位虚拟内存方案。程序用虚拟地址，硬件根据两级页表把它翻译成真正的物理地址，页大小4KiB，也支持4MiB大页。这样不同程序各自看到一份互相隔离的地址空间。"},"小端":{"en":"little-endian","def":"多字节的整数在内存里的存放顺序：低位字节放在低地址。比如0x1234_5678存在地址A，则A里是0x78、A+1是0x56、A+2是0x34、A+3是0x12。"},"CSR":{"en":"control and status register","def":"控制和状态寄存器。CPU里另一组寄存器，不存普通运算数据，而是管配置和状态：当前特权级、中断开关、异常入口地址、性能计数器等。程序用专门的CSR指令读写它们，一共可编址4096个。"},"CSR指令":{"en":"CSR instructions","def":"专门读写CSR的6条指令：csrrw（读旧值并写入新值）、csrrs（读旧值并按位把某些位置1）、csrrc（读旧值并按位把某些位清0），以及末尾带i、用5位立即数代替寄存器的版本。csrr和csrw是常用的简写。"},"trap":{"en":"trap","def":"CPU遇到异常或中断时，暂停当前程序、转去执行处理程序的过程。硬件把现场（返回地址、原因等）存进CSR，再跳到固定的入口；处理完用mret返回。"},"同步异常":{"en":"synchronous exception","def":"由当前正在执行的指令直接引起的异常，比如执行了非法指令、访问了未对齐的地址、执行了ecall请求系统调用。它和当前指令一一对应。"},"异步中断":{"en":"asynchronous interrupt","def":"由CPU外部设备（定时器、串口等）发来的请求，和当前正在执行的指令无关，随时可能到来。CPU在一条指令的边界上响应，保存被中断的指令地址，处理完再回去继续执行。"},"mstatus":{"en":"machine status register","def":"M模式的状态寄存器，记录CPU当前的关键状态：中断总开关（MIE）、进入trap前的特权级（MPP）和中断开关（MPIE），以及S模式的相关位和内存访问权限控制位（MPRV、SUM、MXR等）。"},"mtvec":{"en":"machine trap-vector base-address register","def":"M模式的trap入口地址寄存器。BASE放处理程序的入口，MODE选模式：直接模式下所有异常和中断都跳到BASE；向量模式下不同中断跳到BASE+4×原因码。"},"mepc":{"en":"machine exception program counter","def":"M模式的异常返回地址寄存器。发生trap时，硬件把要回来的那条指令地址存进来：同步异常存出错指令的地址，中断存被中断指令的地址。执行mret时硬件把mepc写回PC，从那里继续。"},"mcause":{"en":"machine cause register","def":"M模式的原因寄存器。最高位bit31为1表示是中断、0表示是异常，低31位是原因码（比如2是非法指令、11是M模式下的ecall）。软件靠它判断该调哪个处理分支。"},"mtval":{"en":"machine trap value register","def":"M模式的附加信息寄存器。非法指令异常时存出错指令的指令字，地址不对齐或访问出错时存出错的地址，其他异常写0。"},"misa":{"en":"machine ISA register","def":"M模式的指令集信息寄存器。记录CPU支持哪些指令集扩展（I、M、A等）和哪些特权级（S、U等），最高两位表示位宽（1代表32位）。软件可以读它来判断这颗CPU有什么能力。"},"Zicsr":{"en":"standard extension for CSR instructions","def":"RISC-V的一个标准扩展名，定义读写CSR的6条指令（csrrw、csrrs、csrrc及立即数形式）。"},"Zifencei":{"en":"standard extension for instruction-fetch fence","def":"RISC-V的一个标准扩展名，定义fence.i指令：清空流水线和指令缓存，让CPU之后取到刚改写过的新指令。"},"Zicntr":{"en":"standard extension for base counters and timers","def":"RISC-V的一个标准扩展名，定义三个基础计数器：cycle数CPU走了多少个时钟周期，time记录时间，instret数执行完多少条指令。"},"Zicbom":{"en":"standard extension for cache-block management","def":"RISC-V的一个标准扩展名，定义三条Cache块操作指令：cbo.clean把修改过的Cache行写回内存，cbo.flush写回并作废，cbo.inval直接作废。用于让软件主动管理Cache。"},"RV32IMA":{"en":"ISA string","def":"RISC-V的指令集写法：RV32表示32位地址空间，I是基础整数指令集，M是乘除法扩展，A是原子操作扩展。本教程的CPU最终实现RV32IMA。"},"数据通路":{"en":"datapath","def":"CPU里完成一条指令所需的各个部件（取指令、译码、读寄存器、算结果、读写内存）和它们之间的连线，数据沿着这条通路流过去。"},"流水线":{"en":"pipeline","def":"把执行一条指令的过程拆成几个阶段（取指、译码、执行、访存、写回），让多条指令像工厂流水线一样分处不同阶段、同时推进。这样每个时钟周期都有一条指令完成，整体快很多。"},"级间寄存器":{"en":"pipeline register","def":"流水线相邻两级之间的寄存器，保存上一级算出的中间结果，比如取到的指令、译出的控制信号、操作数。上一级在每个时钟沿写进去，下一级下一拍从它读。"},"气泡":{"en":"bubble","def":"流水线某一级在这一拍没有有效指令要做，这一拍就空过去，相当于往流水线里塞了一个空操作，不改变任何寄存器。"},"数据冒险":{"en":"data hazard","def":"后一条指令要用的数据，前面一条指令还没算出来或没写回寄存器，叫数据冒险。需要停顿或加旁路来解决。"},"控制冒险":{"en":"control hazard","def":"分支、跳转能不能跳、要跳到哪，要到流水线后段才能确定，可CPU已经按顺序把后面的指令取进来了。如果方向不对，这些指令要作废，这种问题叫控制冒险。"},"结构冒险":{"en":"structural hazard","def":"两条指令在同一拍都要用同一个硬件部件（比如同一个存储器口），硬件不够用，只能让一条先等，这叫结构冒险。"},"写后读":{"en":"read after write","def":"缩写RAW（read after write）。后一条指令要读的寄存器，正好是前一条指令要写的，必须等前一条的结果。这是顺序流水线里最常见的数据冒险。"},"前递":{"en":"bypass, forwarding","def":"也叫旁路、转发。后一条指令要用的前一条的结果其实已经算出来了，只是还没写回寄存器，前递就在中途把结果直接送过去，省去等待。"},"冻结":{"en":"stall","def":"机器的某一级或整条流水线暂时停住不动，里面的指令和控制信号保持原样，后面的级注入气泡。流水线遇到冒险、缓存缺失或慢速设备时都会冻结。"},"冲刷":{"en":"flush","def":"把流水线里已经取进来、但不该执行的指令作废。比如分支预测错了、发生了异常，就从正确的地方重新取指，原来那些指令被丢掉。"},"重定向":{"en":"redirect","def":"改变CPU下一条要取的指令的地址。分支跳转、异常返回等都会改变执行方向，这时就要重定向取指。"},"错误路径":{"en":"wrong path","def":"分支预测猜错了方向后，CPU已经沿着错误的方向提前取进来、但最终不该执行的那些指令。它们会被冲刷作废，不会提交。"},"load-use延迟":{"en":"load-use latency","def":"一条load指令刚把数据从内存读出来，紧接着的下一条指令就要用这个数据；因为load的数据出来得晚，后一条必须多等几拍。这个等待的拍数叫load-use延迟，本教程CPU里是2拍。"},"store-load冒险":{"en":"store-load hazard","def":"一条store要把数据写进内存，紧接着的一条load又要读同一个地址；如果load读得太早，store还没写进去，就会读到旧值。这叫store-load冒险。"},"精确异常":{"en":"precise exception","def":"出现异常时CPU必须能交代清楚：出错指令之前的所有指令都已经执行完，出错指令之后的一条都还没执行。满足这一点叫精确异常，否则异常返回后程序会乱。"},"发射":{"en":"issue","def":"把已译码的指令正式送进执行级开始执行，这叫发射。"},"发射槽位":{"en":"issue slot","def":"性能分析里按“每个时钟周期每条发射通道能发一条指令”来计数：单发射CPU一拍有1个槽位，双发射有2个。统计这些槽位这一拍有没有发出指令、没发出是因为什么，就是Top-Down分析的基础。"},"Top-Down":{"en":"Top-Down analysis","def":"Intel提出的一种CPU性能分析法。把每个时钟周期能发射的指令槽位归类：真正完成指令的（retiring）、因预测错误白干的（bad speculation）、前端取指跟不上的（frontend bound）、后端执行或访存等资源限制的（backend bound），再逐层细分，画出CPI栈图，看损失都花在哪。"},"CPI":{"en":"cycles per instruction","def":"平均每条指令花几个时钟周期。CPI=1表示每周期完成一条指令；小于1说明一拍能完成多于一条（双发射等）；越大越慢。"},"IPC":{"en":"instructions per cycle","def":"每个时钟周期能完成几条指令，是CPI的倒数。比如CPI=1.5，IPC就是0.67。"},"关键路径":{"en":"critical path","def":"数字电路里延迟最长的那条组合逻辑路径（从一个寄存器出发，经过若干逻辑，到达下一个寄存器）。时钟周期必须比它长，否则数据来不及稳定。所以它决定了CPU最高能跑多快。"},"时序余量":{"en":"slack","def":"时钟周期减去某条路径的实际延迟后剩下的时间。余量为正表示来得及，余量越大越容易提高频率；为负表示这条路径来不及，时序不达标。"},"时序预算":{"en":"timing budget","def":"设计CPU时事先给每一级流水线规定好：一拍10ns里，允许串多少级逻辑、哪些信号必须直接来自寄存器、哪些路径不能经过。照这个预算做设计，100MHz才能收敛。"},"取指队列":{"en":"fetch queue","def":"一个先进先出的小队列，放在取指部件和译码级之间，保存已经取到、还没送进译码的指令。前端取得比后端用得快要靠它缓冲，后端堵住时它也不会丢指令。"},"中断检查点":{"en":"interrupt check point","def":"流水线里选定的某一级，外来的中断只在指令到达这一级时被检查、响应。这样能保证：它之前的指令都已完成，它和它之后的指令还没改过状态，返回后能正确接上。"},"向量模式":{"en":"vectored mode","def":"CPU处理多种中断的一种方式：每种中断原因有自己固定的入口，入口地址是BASE加上4×中断原因码。相比直接模式（所有trap都跳同一个BASE），省去软件判断中断来源的步骤。"},"锁步模式":{"en":"lockstep","def":"验证CPU时的一种比对方式：参考模拟器Spike不自己跑，而是跟着硬件仿真器交上来的每条执行记录，一条一条照着做。这样中断、外设读到的值这些不好预料的输入也能逐条对齐，用来查RTL和Spike是否一致。"},"硬件性能计数器":{"en":"hardware performance counter, HPM","def":"简称HPM。CPU里的一组计数器，按事件累加，比如执行了多少条指令、花了多少周期、某类停顿发生了多少次。本教程CPU用它统计Top-Down的各分类，软件读CSR就能在真实硬件上得到性能数据。"},"Spike":{"en":"RISC-V ISA simulator","def":"RISC-V官方的指令集模拟器：按规范一条一条执行程序，不管流水线细节，只给出指令执行结果，因此被当作标准答案。本教程把所有RTL仿真和开发板程序的结果都拿来和Spike比对。"},"qmodel":{"en":"performance model","def":"本教程自己写的性能模型（用C++），不需要RTL，只按流水线规则（比如load后面要等2拍、分支预测错丢3拍）来估算程序要跑多少周期，还能按原因分类。用它在动手写RTL之前快速评估各种设计能带来多少收益。"},"Verilator":{"en":"RTL simulator","def":"一个开源的硬件仿真工具：把Verilog或SystemVerilog写的电路翻译成C++程序，逐时钟周期精确地算出每个寄存器的新值。用它可以在电脑上跑CPU并准确数出每拍发生了什么，但不考虑真实电路的延迟。"},"Vivado":{"en":"synthesis and implementation tool","def":"Xilinx的FPGA开发工具，用来把电路描述综合成FPGA上真实的查找表、触发器、存储块，再做布局布线，算出电路实际能跑多快、占了多少资源。本教程用它测量CPU能否在100MHz下工作。"},"Difftest":{"en":"differential testing","def":"“差分测试”的缩写。把待测CPU每条执行完的指令记录下来，和标准答案（Spike）逐条比对寄存器值和内存访问，一旦发现不同就立刻报错。用它能在大量指令里精确定位第一处出错的地方。"},"riscv-tests":{"en":"RISC-V official tests","def":"RISC-V官方维护的一套指令测试集，每个测试自己检查结果对不对，按指令类别分成rv32ui（用户态整数）、rv32mi（机器模式）等套件。"},"CoreMark":{"en":"CoreMark","def":"一个常用的嵌入式CPU性能测试程序，做列表处理、矩阵操作等小计算，结果要校验正确。本教程用它来测CPU的性能，分数越高越快。"},"Embench-IoT":{"en":"Embench-IoT","def":"一组面向嵌入式小处理器的基准程序（19个），用来交叉验证：防止程序只对CoreMark做针对性的优化，换个程序就不行了。看的是执行这些程序总共花多少周期。"},"Konata":{"en":"Konata","def":"一个把流水线执行过程画成时间图的工具：每条指令在哪一拍在哪个阶段、停在哪里、为什么被冲刷都一目了然。用于调试和性能分析。"},"OOC实现":{"en":"out-of-context","def":"脱离上下文，可以理解为“单独编译某一个模块”。只把CPU核这个模块单独拿去做综合布局布线，不带外面的SoC，用来测量它自身的速度和资源，也能更快得到结果。"},"微基准":{"en":"microbenchmark","def":"专门为测试CPU某个特定行为（比如依赖链、load-use延迟、分支预测命中率）写的小程序，一般只有几十条指令，拍数是手动算得清的，用来验证硬件仿真器和性能模型算得对不对。"},"定向测试":{"en":"directed test","def":"针对特定场景专门写的测试程序，用来补riscv-tests覆盖不到的地方，例如某种冒险、某种异常发生的时机。每个用例只测一种情况。"},"上限分析":{"en":"limit analysis","def":"评估优化空间的方法：在性能模型里把某一个部件（比如分支预测器）换成“理想完美”的版本，其他都不动，看性能最多能提升多少。提升的上限越高，说明这个部件越值得优化。"},"参数扫描":{"en":"parameter sweep","def":"把某个设计参数（比如分支预测表的大小、缓冲队列的深度）从小到大取一系列值，分别跑一遍性能测试，画出性能随参数变化的曲线，找到一个性能提升开始变小的拐点，避免盲目加大硬件。"},"计分区段":{"en":"timed region","def":"基准程序里真正用来计分的部分。性能测试程序往往先做初始化，再开始计时，只统计这段循环或区域里跑了多少周期。"},"提交记录":{"en":"commit trace","def":"仿真或真实CPU每执行完、确认一条指令（提交）就输出一行日志，记下这条指令的编号、结果、改了哪个寄存器，作为和参考模型逐条比对的依据。"},"QM2":{"en":"启明2","def":"“启明2”，本教程正在设计并讲解的这颗RISC-V处理器。代码在qiming-soc2仓库里，教程中各章节的数据、代码和时序都以它为准。"},"TCM":{"en":"tightly coupled memory","def":"紧耦合存储器。直接贴在CPU流水线旁边的片上存储器，读写固定1个时钟周期就能完成，不经过缓存和总线。本教程的CPU前期用它存程序和数据，这样先把CPU核做出来，不必过早引入缓存和总线。"},"BRAM":{"en":"block RAM","def":"带随机访问能力的片上存储块，是FPGA芯片里内置的固定大小存储单元。TCM就是用BRAM搭的。"},"MMIO":{"en":"memory-mapped I/O","def":"内存映射输入输出。把外设（串口、定时器、GPIO等）的寄存器当成存储器地址来访问，CPU用普通的load/store指令读写这些地址就能控制外设。访问落在片上存储器范围外的地址时走这个口。"},"Fmax":{"en":"maximum frequency","def":"CPU能稳定运行的最高时钟频率。时钟周期不能短于最关键路径的延迟，所以Fmax=1/关键路径延迟。"},"CoreMark/MHz":{"en":"CoreMark per MHz","def":"衡量CPU每MHz频率能得多少CoreMark分数，也就是每个时钟周期干了多少活，和IPC是同类指标。拿它乘以实际时钟频率，就是CPU的实际得分。"},"流水线实验台":{"en":"pipeline lab","def":"网站上的一个交互式小工具：可以选一段程序、调整流水线的各种配置（比如能不能前递、分支怎么预测），一拍一拍地看每条指令在哪一级、为什么停住，帮助理解正文提到的流水线概念。"},"BTB":{"en":"branch target buffer","def":"分支目标缓冲，CPU分支预测的一部分。很多分支和跳转每次都跳到同一个目标，CPU就把最近跳转指令的地址和目标地址记在这张表里；下次取指时按PC一查，就能提前猜出下一条该取哪儿。"},"BHT":{"en":"branch history table","def":"分支历史表，CPU分支预测的一部分（文中也叫方向表）。它记住每条分支最近几次是“跳”还是“不跳”，据此猜下一次的方向。最简单的是每项一个2位计数器，连续猜错两次才翻转。"},"RAS":{"en":"return address stack","def":"返回地址栈，CPU分支预测的一部分，专门预测函数返回该回到哪里。函数被调用时，把返回地址压到这个栈里；执行返回指令时，硬件直接取栈顶作为预测的下一条地址，因为函数通常从哪儿调用就回哪儿去。"},"流水线时空图":{"en":"pipeline space-time diagram","def":"把多条指令在流水线各阶段的推进过程画在同一张图上：横轴是时间（拍），纵轴是指令或流水级。能看清每条指令每一拍在哪一级、在哪里停顿，是分析流水线气泡和性能的经典工具。"},"时空图":{"en":"space-time diagram","def":"把指令在流水线各时钟周期里的位置画成的一张图：横轴是时间，纵轴是指令或流水级。用来直观地看气泡、停顿和前递等；画流水线时也叫流水线时空图。"}}</script>
+<script>
+// 实验台：卡片可展开到全屏；正文里的实验链接在当前页弹出全屏实验台，载入对应的实验。
+// Esc 或"收起"回到原来的阅读位置。实验台在 iframe 里按 Esc 时，会通过 postMessage 通知这里。
+(() => {
+  let cur = null;
+  const lock = on => { document.documentElement.classList.toggle('lab-lock', on); };
+  const collapse = () => {
+    if (!cur) return;
+    if (cur.classList.contains('lab-pop')) { ro && ro.unobserve(cur.querySelector('.lab-view')); cur.remove(); }
+    else { cur.classList.remove('lab-full'); cur.querySelector('.lab-exp').textContent = '展开'; fit(cur.querySelector('.lab-view')); }
+    cur = null; lock(false);
+  };
+  const expand = card => {
+    collapse();
+    card.classList.add('lab-full'); card.querySelector('.lab-exp').textContent = '收起';
+    cur = card; lock(true); fit(card.querySelector('.lab-view'));
+  };
+  // 缩放比只看外层尺寸，不依赖 iframe 里的内容。设计宽是 CSS 变量 --lab-w。
+  // 未展开：--lab-s = 卡片宽 / 设计宽；全屏：--lab-fs = min(1, 视口宽 / 设计宽)，窄屏也保持三栏
+  const fit = view => {
+    const card = view.closest('.lab-card');
+    const w = parseFloat(getComputedStyle(card).getPropertyValue('--lab-w')) || 1280;
+    if (!view.clientWidth) return;
+    if (card.classList.contains('lab-full')) card.style.setProperty('--lab-fs', Math.min(1, view.clientWidth / w).toFixed(4));
+    else card.style.setProperty('--lab-s', (view.clientWidth / w).toFixed(4));
+  };
+  const ro = 'ResizeObserver' in window ? new ResizeObserver(es => es.forEach(e => fit(e.target))) : null;
+  document.querySelectorAll('.lab-card .lab-view').forEach(v => { fit(v); ro && ro.observe(v); });
+  document.querySelectorAll('.lab-card .lab-exp').forEach(b => b.addEventListener('click', () => {
+    const card = b.closest('.lab-card');
+    card === cur ? collapse() : expand(card);
+  }));
+  document.querySelectorAll('.prose a[href^="../lab/"]:not(.lab-acts a)').forEach(a => {
+    a.classList.add('lab-link');
+    a.addEventListener('click', e => {
+      if (e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;   // 想开新标签页的照旧
+      e.preventDefault();
+      const href = a.getAttribute('href');
+      const src = href + (href.includes('?') ? '&' : '?') + 'embed=1';
+      const card = document.createElement('div');
+      card.className = 'lab-card lab-pop';
+      card.innerHTML = '<div class="lab-bar"><span class="lab-title"></span><span class="lab-acts">'
+        + '<button class="lab-exp" type="button">收起</button><a target="_blank" rel="noreferrer">新窗口 ↗</a></span></div><div class="lab-view"><iframe></iframe></div>';
+      card.querySelector('.lab-title').textContent = '实验：' + a.textContent.trim();
+      card.querySelector('.lab-acts a').href = href;
+      card.querySelector('.lab-exp').addEventListener('click', collapse);
+      card.querySelector('iframe').src = src;
+      document.body.append(card);
+      ro && ro.observe(card.querySelector('.lab-view'));
+      expand(card);
+    });
+  });
+  addEventListener('keydown', e => { if (e.key === 'Escape') collapse(); });
+  addEventListener('message', e => { if (e.data === 'qm-lab-close') collapse(); });
+})();
+(() => {
+  document.querySelectorAll('figure.code').forEach(fig => {
+    const toggle = fig.querySelector('.code-toggle');
+    if (toggle) toggle.addEventListener('click', () => {
+      const collapsed = fig.classList.toggle('collapsed');
+      toggle.setAttribute('aria-expanded', String(!collapsed));
+      toggle.setAttribute('aria-label', collapsed ? '展开代码' : '折叠代码');
+      toggle.title = collapsed ? '展开代码' : '折叠代码';
+    });
+    const copy = fig.querySelector('.copy');
+    if (copy) copy.addEventListener('click', () => {
+      const text = fig.querySelector('code').innerText.replace(/^\$ /gm, '');
+      let timer = 0;
+      const done = () => {
+        copy.classList.add('copied');
+        copy.textContent = '已复制';
+        copy.setAttribute('aria-label', '已复制');
+        copy.title = '已复制';
+        clearTimeout(timer);
+        timer = setTimeout(() => {
+          copy.classList.remove('copied');
+          copy.textContent = '复制';
+          copy.setAttribute('aria-label', '复制代码');
+          copy.title = '复制代码';
+        }, 1200);
+      };
+      if (navigator.clipboard) navigator.clipboard.writeText(text).then(done, () => {});
+    });
+  });
+})();
+// 滚动高亮：右栏目录和浮动面板里指向同一小节的条目一起亮起
+const links = [...document.querySelectorAll('.toc a')];
+const map = new Map(), all = [];
+const track = a => { const k = decodeURIComponent(a.getAttribute('href').slice(1)); all.push(a); if (!map.has(k)) map.set(k, []); map.get(k).push(a); };
+links.forEach(track);
+let onMark = null;
+const mark = id => { all.forEach(a => a.classList.remove('on')); (map.get(id) || []).forEach(a => a.classList.add('on')); if (onMark) onMark(id); };
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) mark(e.target.id); }), { rootMargin: '-80px 0px -70% 0px' });
+document.querySelectorAll('.prose h2[id], .prose h3[id], .prose h4[id]').forEach(h => io.observe(h));
+document.getElementById('themeBtn').addEventListener('click', () => {
+  const d = document.documentElement, dark = d.dataset.theme !== 'dark';
+  if (dark) d.dataset.theme = 'dark'; else delete d.dataset.theme;
+  try { localStorage.setItem('qm-theme', dark ? 'dark' : 'light'); } catch (e) {}
+});
+// 左栏章节分组：展开/收起状态记在浏览器里；当前章节总是展开
+(() => {
+  let st = {}; try { st = JSON.parse(localStorage.getItem('qm-nav') || '{}'); } catch (e) {}
+  document.querySelectorAll('.nav-group').forEach(d => {
+    const g = d.dataset.g, cur = !!d.querySelector('a.active');
+    if (!cur && g in st) d.open = st[g];
+    d.addEventListener('toggle', () => { st[g] = d.open; try { localStorage.setItem('qm-nav', JSON.stringify(st)); } catch (e) {} });
+  });
+})();
+// 左栏本页标题树：点箭头展开或收起；滚动时高亮当前小节，并自动展开它所在的上层标题
+(() => {
+  const tree = document.querySelector('.ptree'); if (!tree) return;
+  tree.querySelectorAll('.ptog:not(.none)').forEach(b => b.addEventListener('click', e => { e.preventDefault(); b.closest('li').classList.toggle('open'); }));
+  const links = [...tree.querySelectorAll('a[data-h]')];
+  const byId = new Map(links.map(a => [a.dataset.h, a]));
+  const mark = id => {
+    const a = byId.get(id); if (!a) return;
+    links.forEach(x => x.classList.toggle('on', x === a));
+    for (let li = a.closest('li'); li; li = li.parentElement.closest('li')) {
+      if (li.classList.contains('has')) li.classList.add('open');
+    }
+  };
+  const hs = [...document.querySelectorAll('.prose h2[id], .prose h3[id], .prose h4[id]')];
+  const io2 = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) mark(e.target.id); }), { rootMargin: '-80px 0px -70% 0px' });
+  hs.forEach(h => io2.observe(h));
+})();
+// 目录栏开关：宽屏收起/展开整栏并记住状态；窄屏作为抽屉弹出
+(() => {
+  const btn = document.getElementById('menuBtn'), side = document.getElementById('sidebar');
+  const narrow = () => matchMedia('(max-width:900px)').matches;
+  try { if (localStorage.getItem('qm-side') === 'off') document.body.classList.add('side-off'); } catch (e) {}
+  const label = () => {
+    const shown = narrow() ? side.classList.contains('open') : !document.body.classList.contains('side-off');
+    const t = shown ? '收起目录' : '展开目录';
+    btn.title = t; btn.setAttribute('aria-label', t);
+  };
+  btn.addEventListener('click', () => {
+    if (narrow()) {
+      document.body.classList.toggle('drawer-open', side.classList.toggle('open'));
+    } else {
+      const off = document.body.classList.toggle('side-off');
+      try { localStorage.setItem('qm-side', off ? 'off' : 'on'); } catch (e) {}
+    }
+    label();
+  });
+  // 窄屏抽屉打开时：点抽屉外面或按 Esc 收起
+  document.addEventListener('click', e => {
+    if (!narrow() || !side.classList.contains('open')) return;
+    if (side.contains(e.target) || btn.contains(e.target)) return;
+    side.classList.remove('open');
+    document.body.classList.remove('drawer-open');
+    label();
+  });
+  addEventListener('keydown', e => {
+    if (e.key === 'Escape' && narrow() && side.classList.contains('open')) {
+      side.classList.remove('open');
+      document.body.classList.remove('drawer-open');
+      label();
+    }
+  });
+  addEventListener('resize', label);
+  label();
+})();
+// 层次（本页大纲）：按钮放在左上角目录开关旁边，只在左栏收起时出现；点开后占住左侧一栏并一直显示，
+// 展开目录树时收起。列表从右栏 .toc 克隆，接上同一套滚动高亮
+(() => {
+  const src = document.querySelector('.toc ul');
+  const menuBtn = document.getElementById('menuBtn');
+  if (!src || !src.querySelector('a') || !menuBtn) return;
+  const btn = document.createElement('button');
+  btn.type = 'button'; btn.id = 'outlineBtn'; btn.className = 'outline-fab';
+  btn.title = '本页内容'; btn.setAttribute('aria-label', '本页内容'); btn.setAttribute('aria-expanded', 'false'); btn.setAttribute('aria-controls', 'outlinePanel');
+  btn.innerHTML = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><circle cx="3" cy="4" r=".9" fill="currentColor" stroke="none"/><line x1="5.5" y1="4" x2="13.5" y2="4"/><circle cx="5" cy="8" r=".9" fill="currentColor" stroke="none"/><line x1="7.5" y1="8" x2="13.5" y2="8"/><circle cx="7" cy="12" r=".9" fill="currentColor" stroke="none"/><line x1="9.5" y1="12" x2="13.5" y2="12"/></svg>';
+  const panel = document.createElement('nav');
+  panel.id = 'outlinePanel'; panel.className = 'outline-panel'; panel.hidden = true; panel.setAttribute('aria-label', '本页内容');
+  const head = document.createElement('div'); head.className = 'outline-h'; head.textContent = '本页内容';
+  panel.append(head, src.cloneNode(true));
+  menuBtn.after(btn);
+  document.body.append(panel);
+  const links = [...panel.querySelectorAll('a')];
+  links.forEach(track);
+  // 让当前小节的条目留在面板可见范围内（只滚动面板，不动页面）
+  const reveal = () => {
+    const on = panel.querySelector('a.on'); if (!on) return;
+    const top = on.offsetTop, bot = top + on.offsetHeight;
+    if (top < panel.scrollTop + 4) panel.scrollTop = Math.max(0, top - 4);
+    else if (bot > panel.scrollTop + panel.clientHeight - 4) panel.scrollTop = bot - panel.clientHeight + 4;
+  };
+  const set = open => {
+    panel.hidden = !open;
+    document.body.classList.toggle('outline-open', open);
+    btn.classList.toggle('on', open); btn.setAttribute('aria-expanded', String(open));
+    if (!open) return;
+    const cur = document.querySelector('.toc a.on');
+    if (cur) { const h = cur.getAttribute('href'); links.forEach(a => a.classList.toggle('on', a.getAttribute('href') === h)); }
+    else if (!panel.querySelector('a.on')) links[0].classList.add('on'); // 还没滚到任何小节：先亮第一项
+    reveal();
+  };
+  onMark = () => { if (!panel.hidden) reveal(); };
+  // 按钮常显：点一下，左边就是本页大纲。目录树开着时先收起目录树再显示大纲；再点一次收起大纲。
+  btn.addEventListener('click', () => {
+    if (!panel.hidden) { set(false); return; }
+    const side = document.getElementById('sidebar');
+    const drawerOpen = matchMedia('(max-width:900px)').matches && side.classList.contains('open');
+    if (drawerOpen || !document.body.classList.contains('side-off')) menuBtn.click();
+    set(true);
+  });
+  // 展开目录树时收起层次面板；点面板里的条目只跳转，不收起
+  menuBtn.addEventListener('click', () => set(false));
+})();
+// 阅读进度条：页面顶部一条细线，按滚动进度变长
+(() => {
+  const bar = document.createElement('div'); bar.className = 'progress'; bar.setAttribute('aria-hidden', 'true');
+  document.body.append(bar);
+  const upd = () => {
+    const max = document.documentElement.scrollHeight - innerHeight;
+    bar.style.width = (max > 0 ? Math.min(1, Math.max(0, scrollY / max)) : 0) * 100 + '%';
+  };
+  addEventListener('scroll', upd, { passive: true });
+  addEventListener('resize', upd);
+  upd();
+})();
+// 术语提示：点击正文里带虚线下划线的词条，弹出完整解释；再点一次、点空白或按 Esc 关闭
+(() => {
+  const pop = document.createElement('div');
+  pop.className = 'term-pop'; pop.hidden = true; pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-label', '术语解释');
+  pop.innerHTML = '<div class="term-pop-head"><b class="term-pop-name"></b><span class="term-pop-en"></span></div><p class="term-pop-def"></p>';
+  document.body.append(pop);
+  let cur = null;
+  const close = () => {
+    if (!cur) return;
+    pop.hidden = true; cur.setAttribute('aria-expanded', 'false'); cur = null;
+  };
+  const place = () => {
+    if (!cur) return;
+    const r = cur.getBoundingClientRect();
+    if (r.bottom < 0 || r.top > innerHeight) { close(); return; }
+    const pw = pop.offsetWidth, ph = pop.offsetHeight;
+    const x = Math.min(Math.max(8, r.left + r.width / 2 - pw / 2), innerWidth - pw - 8);
+    let y = r.bottom + 8;
+    if (y + ph > innerHeight - 8) y = Math.max(8, r.top - ph - 8);
+    pop.style.left = x + 'px'; pop.style.top = y + 'px';
+  };
+  const TERMS = (() => {
+    try { return JSON.parse(document.getElementById('qm-terms').textContent); } catch (e) { return {}; }
+  })();
+  const open = el => {
+    cur = el;
+    const info = TERMS[el.dataset.t] || {};
+    pop.querySelector('.term-pop-name').textContent = el.textContent;
+    const en = info.en || '';
+    const enEl = pop.querySelector('.term-pop-en');
+    enEl.textContent = en; enEl.hidden = !en;
+    pop.querySelector('.term-pop-def').textContent = info.def || '';
+    pop.hidden = false; el.setAttribute('aria-expanded', 'true');
+    place();
+  };
+  document.addEventListener('click', e => {
+    const t = e.target.closest && e.target.closest('.gloss');
+    if (t) { e.preventDefault(); t === cur ? close() : open(t); return; }
+    if (cur && !pop.contains(e.target)) close();
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { close(); return; }
+    const t = e.target.closest && e.target.closest('.gloss');
+    if (t && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); t === cur ? close() : open(t); }
+  });
+  addEventListener('scroll', place, { passive: true });
+  addEventListener('resize', place);
+})();
+</script>
+</body>
+</html>
