@@ -18,7 +18,7 @@
     </svg>
     <span><b>QIMING</b><small>从零手搓 RISC-V SoC</small></span>
   </a>
-  <nav><details class="nav-group" data-g="导览"><summary>导览<i class="chev"></i></summary><a href="ch0.html">开始之前</a></details><details class="nav-group" data-g="00"><summary><span>00</span>前置<i class="chev"></i></summary><a href="ch0.1.html"><em>0.1</em>数字电路与Verilog基础</a><a href="ch0.2.html"><em>0.2</em>RISC-V指令集基础</a></details><details class="nav-group" data-g="01" open><summary><span>01</span>CPU<i class="chev"></i></summary><a href="ch1.00a.html"><em>1.00a</em>CPU微架构基础</a><a href="ch1.00b.html"><em>1.00b</em>CPU微架构设计流程</a><a href="ch1.01.html"><em>1.01</em>最小可运行CPU</a><a href="ch1.02.html"><em>1.02</em>M模式CSR、中断与性能计数器</a><a href="ch1.03.html" class="active"><em>1.03</em>M扩展：硬件乘除法</a><ul class="ptree"><li class="p2 has" data-sec="乘除法指令"><div class="prow"><button class="ptog" type="button" aria-label="展开或收起"></button><a href="#乘除法指令" data-h="乘除法指令">乘除法指令</a></div><ul class="ptree3"><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#为什么需要硬件乘除法" data-h="为什么需要硬件乘除法">为什么需要硬件乘除法</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#本节补齐的指令" data-h="本节补齐的指令">本节补齐的指令</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#改动文件清单" data-h="改动文件清单">改动文件清单</a></div></li></ul></li><li class="p2 has" data-sec="乘法器"><div class="prow"><button class="ptog" type="button" aria-label="展开或收起"></button><a href="#乘法器" data-h="乘法器">乘法器</a></div><ul class="ptree3"><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#部分积" data-h="部分积">部分积</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#33位扩展与dsp拆分" data-h="33位扩展与dsp拆分">33位扩展与DSP拆分</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#两级流水" data-h="两级流水">两级流水</a></div></li></ul></li><li class="p2 has" data-sec="除法器"><div class="prow"><button class="ptog" type="button" aria-label="展开或收起"></button><a href="#除法器" data-h="除法器">除法器</a></div><ul class="ptree3"><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#恢复余数法" data-h="恢复余数法">恢复余数法</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#迭代结构" data-h="迭代结构">迭代结构</a></div></li></ul></li><li class="p2 has" data-sec="接入流水线"><div class="prow"><button class="ptog" type="button" aria-label="展开或收起"></button><a href="#接入流水线" data-h="接入流水线">接入流水线</a></div><ul class="ptree3"><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#译码与例化" data-h="译码与例化">译码与例化：decoder、exu、rv32_core</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#乘法结果等待1拍" data-h="乘法结果等待1拍">乘法结果等待1拍：hazard_ctrl</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#除法冻结ex" data-h="除法冻结ex">除法冻结EX：div_hold与issue</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#top-down计数" data-h="top-down计数">Top-Down计数：新增乘除两项原因</a></div></li></ul></li><li class="p2 has" data-sec="验证与性能"><div class="prow"><button class="ptog" type="button" aria-label="展开或收起"></button><a href="#验证与性能" data-h="验证与性能">验证与性能</a></div><ul class="ptree3"><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#功能验证" data-h="功能验证">功能验证</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#性能与三方校准" data-h="性能与三方校准">性能与三方校准</a></div></li></ul></li><li class="p2 has" data-sec="时序收敛"><div class="prow"><button class="ptog" type="button" aria-label="展开或收起"></button><a href="#时序收敛" data-h="时序收敛">时序收敛</a></div><ul class="ptree3"><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#ooc实现与最差路径" data-h="ooc实现与最差路径">OOC实现与最差路径</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#整片实现" data-h="整片实现">整片实现</a></div></li></ul></li><li class="p2" data-sec="小结"><div class="prow"><span class="ptog none"></span><a href="#小结" data-h="小结">小结</a></div></li></ul><a href="ch1.04.html"><em>1.04</em>分支预测</a><span class="todo"><em>1.05</em>S/U 特权级与 PMP</span><span class="todo"><em>1.06</em>Sv32 地址转换</span><span class="todo"><em>1.07</em>L1 Cache 与 AXI</span><span class="todo"><em>1.08</em>总线接口 BIU</span><span class="todo"><em>1.09</em>A 扩展：原子指令</span><span class="todo"><em>1.10</em>顺序双发射</span><span class="todo"><em>1.11</em>性能优化</span></details><details class="nav-group" data-g="02"><summary><span>02</span>SoC 集成与外设<i class="chev"></i></summary><span class="todo"><em>2.01</em>最小 SoC 与仿真平台</span><span class="todo"><em>2.02</em>地址映射与 AXI crossbar</span><span class="todo"><em>2.03</em>APB 总线、SYSCON 与 GPIO</span><span class="todo"><em>2.04</em>UART 串口</span><span class="todo"><em>2.05</em>中断：CLINT 与 PLIC</span><span class="todo"><em>2.06</em>跨时钟域与 DDR3</span><span class="todo"><em>2.07</em>SPI：QSPI Flash 与 SD 卡</span></details><details class="nav-group" data-g="03"><summary><span>03</span>软件栈与Linux移植<i class="chev"></i></summary><span class="todo"><em>3.01</em>BootROM</span><span class="todo"><em>3.02</em>OpenSBI 与设备树</span><span class="todo"><em>3.03</em>内核与根文件系统</span><span class="todo"><em>3.04</em>RTL 仿真启动 Linux</span><span class="todo"><em>3.05</em>JTAG 加载</span><span class="todo"><em>3.06</em>从 QSPI Flash 启动</span><span class="todo"><em>3.07</em>SD 卡驱动、关机与重启</span></details><details class="nav-group" data-g="04"><summary><span>04</span>Tiny-GPU<i class="chev"></i></summary><span class="todo"><em>4.01</em>SIMT 核与指令集</span><span class="todo"><em>4.02</em>GPU 访存</span><span class="todo"><em>4.03</em>GPU 接入 SoC</span><span class="todo"><em>4.04</em>GPU 驱动与用户程序</span></details></nav>
+  <nav><details class="nav-group" data-g="导览"><summary>导览<i class="chev"></i></summary><a href="ch0.html">开始之前</a></details><details class="nav-group" data-g="00"><summary><span>00</span>前置<i class="chev"></i></summary><a href="ch0.1.html"><em>0.1</em>数字电路与Verilog基础</a><a href="ch0.2.html"><em>0.2</em>RISC-V指令集基础</a></details><details class="nav-group" data-g="01" open><summary><span>01</span>CPU<i class="chev"></i></summary><a href="ch1.00a.html"><em>1.00a</em>CPU微架构基础</a><a href="ch1.00b.html"><em>1.00b</em>CPU微架构设计流程</a><a href="ch1.01.html"><em>1.01</em>最小可运行CPU</a><a href="ch1.02.html"><em>1.02</em>M模式CSR、中断与性能计数器</a><a href="ch1.03.html" class="active"><em>1.03</em>M扩展：硬件乘除法</a><ul class="ptree"><li class="p2 has" data-sec="乘除法指令"><div class="prow"><button class="ptog" type="button" aria-label="展开或收起"></button><a href="#乘除法指令" data-h="乘除法指令">乘除法指令</a></div><ul class="ptree3"><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#为什么需要硬件乘除法" data-h="为什么需要硬件乘除法">为什么需要硬件乘除法</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#本节补齐的指令" data-h="本节补齐的指令">本节补齐的指令</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#改动文件清单" data-h="改动文件清单">改动文件清单</a></div></li></ul></li><li class="p2 has" data-sec="乘法器"><div class="prow"><button class="ptog" type="button" aria-label="展开或收起"></button><a href="#乘法器" data-h="乘法器">乘法器</a></div><ul class="ptree3"><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#部分积" data-h="部分积">部分积</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#33位扩展与dsp拆分" data-h="33位扩展与dsp拆分">33位扩展与DSP拆分</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#两级流水" data-h="两级流水">两级流水</a></div></li></ul></li><li class="p2 has" data-sec="除法器"><div class="prow"><button class="ptog" type="button" aria-label="展开或收起"></button><a href="#除法器" data-h="除法器">除法器</a></div><ul class="ptree3"><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#恢复余数法" data-h="恢复余数法">恢复余数法</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#迭代结构" data-h="迭代结构">迭代结构</a></div></li></ul></li><li class="p2 has" data-sec="接入流水线"><div class="prow"><button class="ptog" type="button" aria-label="展开或收起"></button><a href="#接入流水线" data-h="接入流水线">接入流水线</a></div><ul class="ptree3"><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#译码与例化" data-h="译码与例化">译码与例化：decoder、exu、rv32_core</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#乘法结果等待1拍" data-h="乘法结果等待1拍">乘法结果等待1拍：hazard_ctrl</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#除法冻结ex" data-h="除法冻结ex">除法冻结EX：div_hold与issue</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#top-down计数" data-h="top-down计数">Top-Down计数：新增乘除两项原因</a></div></li></ul></li><li class="p2 has" data-sec="验证与性能"><div class="prow"><button class="ptog" type="button" aria-label="展开或收起"></button><a href="#验证与性能" data-h="验证与性能">验证与性能</a></div><ul class="ptree3"><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#功能验证" data-h="功能验证">功能验证</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#性能与三方校准" data-h="性能与三方校准">性能与三方校准</a></div></li></ul></li><li class="p2" data-sec="时序收敛"><div class="prow"><span class="ptog none"></span><a href="#时序收敛" data-h="时序收敛">时序收敛</a></div></li><li class="p2" data-sec="小结"><div class="prow"><span class="ptog none"></span><a href="#小结" data-h="小结">小结</a></div></li></ul><a href="ch1.04.html"><em>1.04</em>分支预测</a><span class="todo"><em>1.05</em>S/U 特权级与 PMP</span><span class="todo"><em>1.06</em>Sv32 地址转换</span><span class="todo"><em>1.07</em>L1 Cache 与 AXI</span><span class="todo"><em>1.08</em>总线接口 BIU</span><span class="todo"><em>1.09</em>A 扩展：原子指令</span><span class="todo"><em>1.10</em>顺序双发射</span><span class="todo"><em>1.11</em>性能优化</span></details><details class="nav-group" data-g="02"><summary><span>02</span>SoC 集成与外设<i class="chev"></i></summary><span class="todo"><em>2.01</em>最小 SoC 与仿真平台</span><span class="todo"><em>2.02</em>地址映射与 AXI crossbar</span><span class="todo"><em>2.03</em>APB 总线、SYSCON 与 GPIO</span><span class="todo"><em>2.04</em>UART 串口</span><span class="todo"><em>2.05</em>中断：CLINT 与 PLIC</span><span class="todo"><em>2.06</em>跨时钟域与 DDR3</span><span class="todo"><em>2.07</em>SPI：QSPI Flash 与 SD 卡</span></details><details class="nav-group" data-g="03"><summary><span>03</span>软件栈与Linux移植<i class="chev"></i></summary><span class="todo"><em>3.01</em>BootROM</span><span class="todo"><em>3.02</em>OpenSBI 与设备树</span><span class="todo"><em>3.03</em>内核与根文件系统</span><span class="todo"><em>3.04</em>RTL 仿真启动 Linux</span><span class="todo"><em>3.05</em>JTAG 加载</span><span class="todo"><em>3.06</em>从 QSPI Flash 启动</span><span class="todo"><em>3.07</em>SD 卡驱动、关机与重启</span></details><details class="nav-group" data-g="04"><summary><span>04</span>Tiny-GPU<i class="chev"></i></summary><span class="todo"><em>4.01</em>SIMT 核与指令集</span><span class="todo"><em>4.02</em>GPU 访存</span><span class="todo"><em>4.03</em>GPU 接入 SoC</span><span class="todo"><em>4.04</em>GPU 驱动与用户程序</span></details></nav>
   <div class="side-foot">
     <a href="../index.html">↗ 项目首页</a>
     <a href="https://github.com/mingshun-zhou" target="_blank" rel="noreferrer">↗ GitHub</a>
@@ -593,95 +593,7 @@ make model-cmp</code></pre></figure>
 </ol>
 <p>按<span class="gloss" tabindex="0" role="button" data-t="Top-Down">Top-Down</span>第一层归类，板上3000次迭代的拍数分布为：Retiring 68.1%、Bad Speculation 20.5%（全为<code>br_mispred</code>）、Frontend Bound 0%、Backend Bound 11.5%（全为<code>core_bound</code>）。</p>
 <h2 id="时序收敛"><a class="anchor" href="#时序收敛">#</a>时序收敛</h2>
-<p>时序结果由<span class="gloss" tabindex="0" role="button" data-t="Vivado">Vivado</span> 2025.2.1综合、布局布线得到（器件XC7A100T-2，100MHz约束，<span class="gloss" tabindex="0" role="button" data-t="TCM">TCM</span> 128KiB）。本节只跑了一次<span class="gloss" tabindex="0" role="button" data-t="OOC实现">OOC实现</span>，<span class="gloss" tabindex="0" role="button" data-t="时序余量">时序余量</span>为+1.136ns。</p>
-<p>这个余量比ch1.02少了0.253ns，离整核OOC留1.5ns余量的目标也还差0.364ns。本节不为此再改：因为最差路径仍是上一节的<span class="gloss" tabindex="0" role="button" data-t="TCM">TCM</span>连接路径，与本节的乘除法单元无关。</p>
-<h3 id="ooc实现与最差路径"><a class="anchor" href="#ooc实现与最差路径">#</a>OOC实现与最差路径</h3>
-<p>最差的20条路径按起点、终点分成三族：</p>
-<ul>
-<li><strong><span class="gloss" tabindex="0" role="button" data-t="TCM">TCM</span>访存地址族（14条，+1.136<del>+1.386ns，4</del>7级，布线82~85%）</strong>：<code>ex_mem_q.result</code>、<code>mem2_q.wdata</code>、<code>mem1_q.result</code>经<span class="gloss" tabindex="0" role="button" data-t="前递">前递</span>、AGU，送到TCM访存阵列32块<span class="gloss" tabindex="0" role="button" data-t="BRAM">BRAM</span>的读地址。最差一条4级，数据路径8.154ns里布线6.956ns（85%），最后一段地址线扇出34、长4.678ns。</li>
-<li><strong><span class="gloss" tabindex="0" role="button" data-t="TCM">TCM</span>读使能族（2条，+1.289~+1.300ns，1级，布线93%）</strong>：<code>id_ex_q.dec.mem_op</code>到TCM <span class="gloss" tabindex="0" role="button" data-t="BRAM">BRAM</span>的读使能。</li>
-<li><strong><code>mem1_q.ld_word</code>时钟使能族（4条，+1.302ns，2级，布线91%）</strong>：<code>m2_v_q</code>到<code>mem1_q.ld_word</code>的时钟使能。</li>
-</ul>
-<p>这几条路径的逻辑本节没有改，余量变化来自布局变化。乘除单元的各条路径余量都高于1.5ns</p>
-<table>
-<thead>
-<tr class="tcap"><th colspan="3">乘除单元关键路径（OOC，100MHz）</th></tr>
-<tr>
-<th><strong>路径</strong></th>
-<th><strong>余量</strong></th>
-<th><strong>级数</strong></th>
-</tr>
-</thead>
-<tbody><tr>
-<td>部分积 → <span class="st-mem">MEM1</span>求和 → <code>mem1_q.result</code></td>
-<td>+4.015ns</td>
-<td>11</td>
-</tr>
-<tr>
-<td><span class="gloss" tabindex="0" role="button" data-t="前递">前递</span> → 操作数扩展 → DSP A口</td>
-<td>+2.121ns</td>
-<td>2</td>
-</tr>
-<tr>
-<td><code>quo_q</code> → 商取负 → 结果mux → <code>ex_mem_q.result</code></td>
-<td>+3.517ns</td>
-<td>13</td>
-</tr>
-<tr>
-<td><code>quo_q</code> → 迭代减法 → <code>rem_q</code></td>
-<td>+5.667ns</td>
-<td>11</td>
-</tr>
-<tr>
-<td><span class="gloss" tabindex="0" role="button" data-t="前递">前递</span> → 取绝对值 → <code>dvsr_q</code></td>
-<td>+4.756ns</td>
-<td>11</td>
-</tr>
-</tbody></table>
-<h3 id="整片实现"><a class="anchor" href="#整片实现">#</a>整片实现</h3>
-<p>整片实现<code>fpga_top_mini</code>用<span class="gloss" tabindex="0" role="button" data-t="CoreMark">CoreMark</span> 3000次迭代的比特流（100MHz），<span class="gloss" tabindex="0" role="button" data-t="时序余量">时序余量</span>+1.112ns（<span class="gloss" tabindex="0" role="button" data-t="Fmax">Fmax</span> 112.5MHz），比ch1.02的+1.192ns少0.080ns。</p>
-<table>
-<thead>
-<tr class="tcap"><th colspan="5">整片实现最差20条路径族（100MHz）</th></tr>
-<tr>
-<th><strong>族</strong></th>
-<th><strong>起点 → 终点</strong></th>
-<th><strong>余量</strong></th>
-<th><strong>级数</strong></th>
-<th><strong>布线延迟占比</strong></th>
-</tr>
-</thead>
-<tbody><tr>
-<td>W1</td>
-<td><code>ex_redirect_q</code>/<code>flush_q</code> → 取指阵列imem <span class="gloss" tabindex="0" role="button" data-t="BRAM">BRAM</span>读地址</td>
-<td>+1.112~+1.555ns</td>
-<td>1</td>
-<td>92~94%</td>
-</tr>
-<tr>
-<td>W2</td>
-<td><code>mem2_q.wdata</code> → <span class="gloss" tabindex="0" role="button" data-t="前递">前递</span> → AGU → <span class="gloss" tabindex="0" role="button" data-t="TCM">TCM</span>访存阵列<span class="gloss" tabindex="0" role="button" data-t="BRAM">BRAM</span>读地址</td>
-<td>+1.514~+1.694ns</td>
-<td>4~7</td>
-<td>78~83%</td>
-</tr>
-<tr>
-<td>W3</td>
-<td><code>mem1_q.csr_addr</code> → <span class="gloss" tabindex="0" role="button" data-t="CSR">CSR</span>写 → <code>mepc_q</code></td>
-<td>+1.431~+1.692ns</td>
-<td>7</td>
-<td>80~84%</td>
-</tr>
-<tr>
-<td>W4</td>
-<td><code>if2_pc_q</code> → <span class="gloss" tabindex="0" role="button" data-t="取指队列">取指队列</span>LUTRAM写数据</td>
-<td>+1.583~+1.662ns</td>
-<td>1</td>
-<td>93%</td>
-</tr>
-</tbody></table>
-<p>整片最差的W1是<span class="gloss" tabindex="0" role="button" data-t="重定向">重定向</span>寄存器经1级LUT（选下一PC）直接驱动取指阵列32块<span class="gloss" tabindex="0" role="button" data-t="BRAM">BRAM</span>的读地址，数据路径8.097ns里布线占7.507ns。逻辑只有1级，满足寄存器后最多2级的规范，慢在布线长：重定向信号要送到分布在芯片各处的BRAM列。</p>
-<p>这一族在ch1.01整片里也是最差，属于布局随机性。OOC里最差的W2在整片里是+1.514ns，比OOC多0.38ns。</p>
+<p>时序结果由<span class="gloss" tabindex="0" role="button" data-t="Vivado">Vivado</span> 2025.2.1综合、布局布线得到（器件XC7A100T-2，100MHz约束，<span class="gloss" tabindex="0" role="button" data-t="TCM">TCM</span> 128KiB）。OOC余量+1.136ns，整片+1.112ns，都满足100MHz。OOC余量比ch1.02少0.253ns，离整核1.5ns的目标还差0.364ns，本节不为此再改：最差路径仍是上一节的TCM连接路径，与乘除单元无关。</p>
 <table>
 <thead>
 <tr class="tcap"><th colspan="3">OOC与整片时序对比（100MHz约束）</th></tr>
@@ -727,6 +639,14 @@ make model-cmp</code></pre></figure>
 <td>4312 / 3366 / 4</td>
 </tr>
 </tbody></table>
+<p>乘除单元自己的路径余量都在1.5ns以上，最紧的一条是<span class="gloss" tabindex="0" role="button" data-t="前递">前递</span>到DSP操作数口（+2.121ns）。<span class="st-mem">MEM1</span>的64位求和是三个加法串联，余量+4.015ns，所以求和不用再拆到<span class="st-mem">MEM2</span>，乘法结果仍是等1拍就能用。</p>
+<p>OOC最差的20条路径分成三族，逻辑本节都没改，余量变化来自布局：</p>
+<ul>
+<li><strong><span class="gloss" tabindex="0" role="button" data-t="TCM">TCM</span>访存地址族</strong>（14条，+1.136ns起）：<span class="gloss" tabindex="0" role="button" data-t="前递">前递</span>、AGU后送到TCM访存阵列32块<span class="gloss" tabindex="0" role="button" data-t="BRAM">BRAM</span>的读地址，最差一条4级，布线占85%。</li>
+<li><strong><span class="gloss" tabindex="0" role="button" data-t="TCM">TCM</span>读使能族</strong>（2条，+1.289ns起）：<code>id_ex_q.dec.mem_op</code>到<span class="gloss" tabindex="0" role="button" data-t="BRAM">BRAM</span>读使能，1级。</li>
+<li><strong><code>mem1_q.ld_word</code>时钟使能族</strong>（4条，+1.302ns）：<code>m2_v_q</code>到<code>mem1_q.ld_word</code>，2级。</li>
+</ul>
+<p>整片最差的是<span class="gloss" tabindex="0" role="button" data-t="重定向">重定向</span>寄存器到取指阵列<span class="gloss" tabindex="0" role="button" data-t="BRAM">BRAM</span>读地址这一族（+1.112ns），只有1级逻辑，慢在布线：信号要送到分布在芯片各处的BRAM列。这一族在ch1.01整片里也是最差，属于布局随机性。乘除单元的路径不在整片最差20条里。</p>
 <h2 id="小结"><a class="anchor" href="#小结">#</a>小结</h2>
 <table>
 <thead>
@@ -767,7 +687,7 @@ make model-cmp</code></pre></figure>
     </main>
     <aside class="toc" aria-label="本页内容">
       <div class="toc-h">本页内容</div>
-      <ul><li class="d2"><a href="#乘除法指令">乘除法指令</a></li><li class="d3"><a href="#为什么需要硬件乘除法">为什么需要硬件乘除法</a></li><li class="d3"><a href="#本节补齐的指令">本节补齐的指令</a></li><li class="d3"><a href="#改动文件清单">改动文件清单</a></li><li class="d2"><a href="#乘法器">乘法器</a></li><li class="d3"><a href="#部分积">部分积</a></li><li class="d3"><a href="#33位扩展与dsp拆分">33位扩展与DSP拆分</a></li><li class="d3"><a href="#两级流水">两级流水</a></li><li class="d2"><a href="#除法器">除法器</a></li><li class="d3"><a href="#恢复余数法">恢复余数法</a></li><li class="d3"><a href="#迭代结构">迭代结构</a></li><li class="d2"><a href="#接入流水线">接入流水线</a></li><li class="d3"><a href="#译码与例化">译码与例化：decoder、exu、rv32_core</a></li><li class="d3"><a href="#乘法结果等待1拍">乘法结果等待1拍：hazard_ctrl</a></li><li class="d3"><a href="#除法冻结ex">除法冻结EX：div_hold与issue</a></li><li class="d3"><a href="#top-down计数">Top-Down计数：新增乘除两项原因</a></li><li class="d2"><a href="#验证与性能">验证与性能</a></li><li class="d3"><a href="#功能验证">功能验证</a></li><li class="d3"><a href="#性能与三方校准">性能与三方校准</a></li><li class="d2"><a href="#时序收敛">时序收敛</a></li><li class="d3"><a href="#ooc实现与最差路径">OOC实现与最差路径</a></li><li class="d3"><a href="#整片实现">整片实现</a></li><li class="d2"><a href="#小结">小结</a></li></ul>
+      <ul><li class="d2"><a href="#乘除法指令">乘除法指令</a></li><li class="d3"><a href="#为什么需要硬件乘除法">为什么需要硬件乘除法</a></li><li class="d3"><a href="#本节补齐的指令">本节补齐的指令</a></li><li class="d3"><a href="#改动文件清单">改动文件清单</a></li><li class="d2"><a href="#乘法器">乘法器</a></li><li class="d3"><a href="#部分积">部分积</a></li><li class="d3"><a href="#33位扩展与dsp拆分">33位扩展与DSP拆分</a></li><li class="d3"><a href="#两级流水">两级流水</a></li><li class="d2"><a href="#除法器">除法器</a></li><li class="d3"><a href="#恢复余数法">恢复余数法</a></li><li class="d3"><a href="#迭代结构">迭代结构</a></li><li class="d2"><a href="#接入流水线">接入流水线</a></li><li class="d3"><a href="#译码与例化">译码与例化：decoder、exu、rv32_core</a></li><li class="d3"><a href="#乘法结果等待1拍">乘法结果等待1拍：hazard_ctrl</a></li><li class="d3"><a href="#除法冻结ex">除法冻结EX：div_hold与issue</a></li><li class="d3"><a href="#top-down计数">Top-Down计数：新增乘除两项原因</a></li><li class="d2"><a href="#验证与性能">验证与性能</a></li><li class="d3"><a href="#功能验证">功能验证</a></li><li class="d3"><a href="#性能与三方校准">性能与三方校准</a></li><li class="d2"><a href="#时序收敛">时序收敛</a></li><li class="d2"><a href="#小结">小结</a></li></ul>
       <div class="toc-note">每节对应一个 Git 标签，<br>checkout 后即可复现本页输出。</div>
     </aside>
   </div>
