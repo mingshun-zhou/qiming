@@ -177,11 +177,11 @@ hw/ip/rv_cpu/filelist.f     加 mul_div.sv</code></pre></figure>
 <h2 id="乘法器"><a class="anchor" href="#乘法器">#</a>乘法器</h2>
 <h3 id="部分积"><a class="anchor" href="#部分积">#</a>部分积</h3>
 <p>二进制乘法的拆分原理和十进制两位数相乘一样，比如算23×45，把每个数拆成“十位 + 个位”，就能展开成4个一位数乘法：</p>
-<p><code>23×45=(2×10+3)×(4×10+5)=(2×4)×100 + (2×5+3×4)×10 +(3×5) = 1035</code></p>
+<p><code>23×45=(2×10+3)×(4×10+5)=(<strong>2×4</strong>)×100 + (<strong>2×5</strong>+<strong>3×4</strong>)×10 +(<strong>3×5</strong>) = 1035</code></p>
 <p>这里每次一位数乘一位数的结果就是<strong>部分积，部分积移位求和</strong>就是乘法最终结果，32位二进制乘法也是同样做法：</p>
 <ul>
 <li>软件模拟：把其中一个乘数拆成32个1位，另一个被乘数作为一个整体跟着每轮左移1位，乘数当前位是<code>1</code>就加上去，是<code>0</code>就跳过，循环32步；</li>
-<li>硬件乘法单元：把两个32位数<code>a</code>、<code>b</code>都拆成高16位和低16位两段，一次32×32乘法就展开成4个16×16小乘法：<code>a×b =(ah&lt;&lt;16 + al)×(bh&lt;&lt;16 + bl)= (ah×bh)&lt;&lt;32 + (ah×bl+ al×bh)&lt;&lt;16 + al×bl</code>。</li>
+<li>硬件乘法单元：把两个32位数<code>a</code>、<code>b</code>都拆成高16位和低16位两段，一次32×32乘法就展开成4个16×16小乘法：<code>a×b =(<strong>ah</strong>&lt;&lt;16 + <strong>al</strong>)×(<strong>bh</strong>&lt;&lt;16 + <strong>bl</strong>)= (<strong>ah×bh</strong>)&lt;&lt;32 + (<strong>ah×bl</strong>+ <strong>al×bh</strong>)&lt;&lt;16 + <strong>al×bl</strong></code>。</li>
 </ul>
 <p>之所以按16位来拆，是因为Artix-7 FPGA上的DSP48E1原语内置了一个25×18位有符号硬件乘法器，正好能一拍算完一个不超过17×17的部分积。</p>
 <h3 id="33位扩展与dsp拆分"><a class="anchor" href="#33位扩展与dsp拆分">#</a>33位扩展与DSP拆分</h3>
@@ -594,7 +594,7 @@ make model-cmp</code></pre></figure>
 <p>按<span class="gloss" tabindex="0" role="button" data-t="Top-Down">Top-Down</span>第一层归类，板上3000次迭代的拍数分布为：Retiring 68.1%、Bad Speculation 20.5%（全为<code>br_mispred</code>）、Frontend Bound 0%、Backend Bound 11.5%（全为<code>core_bound</code>）。</p>
 <h2 id="时序收敛"><a class="anchor" href="#时序收敛">#</a>时序收敛</h2>
 <p>时序结果由<span class="gloss" tabindex="0" role="button" data-t="Vivado">Vivado</span> 2025.2.1综合、布局布线得到（器件XC7A100T-2，100MHz约束，<span class="gloss" tabindex="0" role="button" data-t="TCM">TCM</span> 128KiB）。本节只跑了一次<span class="gloss" tabindex="0" role="button" data-t="OOC实现">OOC实现</span>，<span class="gloss" tabindex="0" role="button" data-t="时序余量">时序余量</span>为+1.136ns。</p>
-<p>这个余量比ch1.02少0.253ns，离整核OOC留1.5ns余量的目标还差0.364ns。本节不为此再改：最差路径仍是ch1.02那一族<span class="gloss" tabindex="0" role="button" data-t="TCM">TCM</span>连接路径，与乘除单元无关。</p>
+<p>这个余量比ch1.02少了0.253ns，离整核OOC留1.5ns余量的目标也还差0.364ns。本节不为此再改：因为最差路径仍是上一节的<span class="gloss" tabindex="0" role="button" data-t="TCM">TCM</span>连接路径，与本节的乘除法单元无关。</p>
 <h3 id="ooc实现与最差路径"><a class="anchor" href="#ooc实现与最差路径">#</a>OOC实现与最差路径</h3>
 <p>最差的20条路径按起点、终点分成三族：</p>
 <ul>
