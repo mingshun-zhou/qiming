@@ -60,7 +60,6 @@
 <p>寄存器和组合逻辑交替连接，构成<strong>同步电路</strong>：这一拍寄存器里存的是上一步的结果，经过组合逻辑算出下一步的值，在下一个时钟上升沿写回寄存器。CPU的每一级<span class="gloss" tabindex="0" role="button" data-t="流水线">流水线</span>、计数器、状态机等等，都是由同步电路一拍一拍推进的。</p>
 <p>信号从源寄存器出发，穿过组合逻辑，到达目的寄存器需要一段时间。时钟上升沿到来之前，数据必须在目的寄存器输入端稳定一小段时间，这叫<strong>建立时间</strong>；上升沿之后还要保持一小段时间，这叫<strong>保持时间</strong>。一个时钟周期内的组合逻辑延迟加上寄存器自身的开销，不能超过时钟周期。电路里最长的一条从寄存器到寄存器的路径叫<strong><span class="gloss" tabindex="0" role="button" data-t="关键路径">关键路径</span></strong>，它决定时钟周期最短能到多少，也就是最高频率<span class="gloss" tabindex="0" role="button" data-t="Fmax">Fmax</span>。</p>
 <figure class="fig"><img src="img/ch0.1/sync.jpg" alt="图3：同步电路：组合逻辑夹在两级寄存器之间"><figcaption>图3：同步电路：组合逻辑夹在两级寄存器之间</figcaption></figure>
-<figure class="fig"><img src="img/ch0.1/timing.jpg" alt="图4：建立时间和保持时间"><figcaption>图4：建立时间和保持时间</figcaption></figure>
 <h3 id="example"><a class="anchor" href="#example">#</a>example ：4bit计数器</h3>
 <p>下面是一个4位计数器的完整写法，后面读RTL时最常遇到的模块结构就是这种：</p>
 <figure class="code" data-lang="systemverilog"><div class="code-bar"><button class="code-toggle" type="button" aria-expanded="true" aria-label="折叠代码" title="折叠代码"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="code-title">计数器</span><span class="code-tools"><span class="code-lang">SystemVerilog</span><button class="copy" type="button" aria-label="复制代码" title="复制代码">复制</button></span></div><pre><code><span class="line"><span style="color:var(--shiki-token-keyword)">module</span><span style="color:var(--shiki-token-function)"> counter</span><span style="color:var(--shiki-foreground)"> (</span></span>
@@ -74,7 +73,7 @@
 <span class="line"><span style="color:var(--shiki-token-keyword)">        else</span><span style="color:var(--shiki-token-keyword)"> if</span><span style="color:var(--shiki-foreground)"> (en_i)  cnt_o </span><span style="color:var(--shiki-token-keyword)">&#x3C;=</span><span style="color:var(--shiki-foreground)"> cnt_o </span><span style="color:var(--shiki-token-keyword)">+</span><span style="color:var(--shiki-token-constant)"> 4'd1</span><span style="color:var(--shiki-foreground)">;  </span><span style="color:var(--shiki-token-comment)">// 使能时加 1</span></span>
 <span class="line"><span style="color:var(--shiki-token-keyword)">    end</span></span>
 <span class="line"><span style="color:var(--shiki-token-keyword)">endmodule</span></span></code></pre></figure>
-<p>这段代码描述一个4位计数器：<code>cnt_o</code>是4个触发器，<code>clk_i</code>的上升沿到来时，如果<code>rst_n_i</code>为0就清零，否则<code>en_i</code>为1就加1。加1是组合逻辑，寄存器是时序逻辑，两者在时钟沿的配合就是上面说的同步电路。</p>
+<p>这段代码描述了一个4位计数器：<code>cnt_o</code>是4个触发器，<code>clk_i</code>的上升沿到来时，如果<code>rst_n_i</code>为0就清零，否则<code>en_i</code>为1就加1。加1是组合逻辑，寄存器是时序逻辑，两者在时钟沿的配合就是上面说的同步电路。</p>
 <figure class="fig"><img src="img/ch0.1/counter.jpg" alt="图5：4位计数器"><figcaption>图5：4位计数器</figcaption></figure>
 <h2 id="systemverilog"><a class="anchor" href="#systemverilog">#</a>SystemVerilog</h2>
 <p>SystemVerilog是Verilog的扩展，用来对数字电路进行行为级描述。一段SystemVerilog代码可以交给仿真器逐拍运行，也可以交给综合工具变成真实的电路。本教程使用的只是其中可综合的一个子集：模块、<code>assign</code>、<code>always_comb</code>、<code>always_ff</code>。</p>

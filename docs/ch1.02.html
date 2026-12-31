@@ -59,7 +59,7 @@
 <tr>
 <td><span class="gloss" tabindex="0" role="button" data-t="trap">trap</span></td>
 <td>只支持<span class="gloss" tabindex="0" role="button" data-t="同步异常">同步异常</span></td>
-<td>M模式外部中断MEI、软件中断MSI和定时器中断MTI；都在<span class="st-mem">MEM2</span>精确响应</td>
+<td>M模式外部中断MEI、软件中断MSI和定时器中断MTI；<br>都在<span class="st-mem">MEM2</span>精确响应</td>
 </tr>
 <tr>
 <td>性能统计</td>
@@ -69,7 +69,7 @@
 <tr>
 <td>功能验证手段</td>
 <td><span class="gloss" tabindex="0" role="button" data-t="riscv-tests">riscv-tests</span>分别在<span class="gloss" tabindex="0" role="button" data-t="Spike">Spike</span>和RTL仿真上运行并提交，<span class="gloss" tabindex="0" role="button" data-t="Difftest">Difftest</span>逐条比对两个平台的<span class="gloss" tabindex="0" role="button" data-t="提交记录">提交记录</span></td>
-<td><code>spike_lockstep</code>，根据RTL仿真的<span class="gloss" tabindex="0" role="button" data-t="提交记录">提交记录</span><strong>锁步</strong>（lockstep）运行<span class="gloss" tabindex="0" role="button" data-t="Spike">Spike</span>；开发板/仿真/模型三方校准</td>
+<td><code>spike_lockstep</code>，根据RTL仿真的<span class="gloss" tabindex="0" role="button" data-t="提交记录">提交记录</span><strong>锁步</strong>（lockstep）运行<span class="gloss" tabindex="0" role="button" data-t="Spike">Spike</span>；<br>开发板/仿真/模型三方校准</td>
 </tr>
 </tbody></table>
 <h2 id="m模式csr与中断设计"><a class="anchor" href="#m模式csr与中断设计">#</a>M模式CSR与中断设计</h2>
@@ -87,17 +87,17 @@
 <tbody><tr>
 <td>中断控制</td>
 <td><code>mie</code>（0x304）、<code>mip</code>（0x344）、<code>mtve</code>（0x305）</td>
-<td><code>mie</code>可写MEIE、MTIE、MSIE使能对应中断；<code>mip</code>直接映射外部引脚<code>irq_meip_i</code>/<code>irq_mtip_i</code>/<code>irq_msip_i</code>，软件写忽略；<code><span class="gloss" tabindex="0" role="button" data-t="mtvec">mtvec</span></code>的MODE位支持bit0（0为Direct，1为Vectored，bit1恒0），<span class="gloss" tabindex="0" role="button" data-t="向量模式">向量模式</span>下中断跳到<code>BASE+ 4×原因码</code>，<span class="gloss" tabindex="0" role="button" data-t="同步异常">同步异常</span>仍跳到<code>BASE</code></td>
+<td><code>mie</code>可写MEIE、MTIE、MSIE使能对应中断；<br><code>mip</code>直接映射外部引脚<code>irq_meip_i</code>/<code>irq_mtip_i</code>/<code>irq_msip_i</code>，软件写忽略；<br><code><span class="gloss" tabindex="0" role="button" data-t="mtvec">mtvec</span></code>的MODE位支持bit0（0为Direct，1为Vectored，bit1恒0），<span class="gloss" tabindex="0" role="button" data-t="向量模式">向量模式</span>下中断跳到<code>BASE+ 4×原因码</code>，<span class="gloss" tabindex="0" role="button" data-t="同步异常">同步异常</span>仍跳到<code>BASE</code></td>
 </tr>
 <tr>
 <td>标准计数器与权限</td>
 <td><code>mcycle(h)</code>、<code>minstret(h)</code>、<code>cycle(h)</code>、<code>time(h)</code>、<code>instret(h)</code>、<code>mcounteren</code>（0x306）、<code>mcountinhibit</code>（0x320）</td>
-<td><code>mcycle</code>与<code>minstret</code>为64位可读写；<code>cycle</code>/<code>instret</code>/<code>time</code>为只读映射，<code>time</code>取外部<code>mtime_i</code>；U模式读<code>cycle</code>/<code>time</code>/<code>instret</code>时，<code>mcounteren</code>对应位（CY/TM/IR）必须为1，否则报非法指令；<code>mcountinhibit</code>可写CY、IR与HPM3-9，TM位恒0</td>
+<td><code>mcycle</code>与<code>minstret</code>为64位可读写；<br><code>cycle</code>/<code>instret</code>/<code>time</code>为只读映射，<code>time</code>取外部<code>mtime_i</code>；<br>U模式读<code>cycle</code>/<code>time</code>/<code>instret</code>时，<code>mcounteren</code>对应位（CY/TM/IR）必须为1，否则报非法指令；<br><code>mcountinhibit</code>可写CY、IR与HPM3-9，TM位恒0</td>
 </tr>
 <tr>
 <td><strong><span class="gloss" tabindex="0" role="button" data-t="硬件性能计数器">硬件性能计数器</span></strong>（hardware performance counter，缩写HPM）</td>
 <td><code>mhpmcounter3-9(h)</code>（0xB03-0xB09、0xB83-0xB89）</td>
-<td>固定统计<span class="gloss" tabindex="0" role="button" data-t="Top-Down">Top-Down</span>第二层的7类<span class="gloss" tabindex="0" role="button" data-t="发射槽位">发射槽位</span>，可读写；未使用的<code>mhpmcounter10-31(h)</code>与<code>mhpmevent3-31</code>读0写忽略；不实现<code>Zihpm</code>（用户态性能计数器只读扩展），用户态访问<code>hpmcounter3-31</code>报非法指令</td>
+<td>固定统计<span class="gloss" tabindex="0" role="button" data-t="Top-Down">Top-Down</span>第二层的7类<span class="gloss" tabindex="0" role="button" data-t="发射槽位">发射槽位</span>，可读写；<br>未使用的<code>mhpmcounter10-31(h)</code>与<code>mhpmevent3-31</code>读0写忽略；<br>不实现<code>Zihpm</code>（用户态性能计数器只读扩展），用户态访问<code>hpmcounter3-31</code>报非法指令</td>
 </tr>
 </tbody></table>
 <p>没有S模式与<span class="gloss" tabindex="0" role="button" data-t="PMP">PMP</span>，访问<code>satp</code>、<code>medeleg</code>、<code>mideleg</code>和<code>pmpcfg</code>/<code>pmpaddr</code>一律报非法指令。</p>
@@ -377,7 +377,7 @@
 <tr>
 <td><span class="gloss" tabindex="0" role="button" data-t="riscv-tests">riscv-tests</span> rv32mi</td>
 <td>15/16</td>
-<td><code>zicntr</code>、<code>instret_overflow</code>本节起通过；仅剩<code>pmpaddr</code>属本节未实现，其余均通过<span class="gloss" tabindex="0" role="button" data-t="Difftest">Difftest</span></td>
+<td><code>zicntr</code>、<code>instret_overflow</code>本节起通过；<br>仅剩<code>pmpaddr</code>属本节未实现，其余均通过<span class="gloss" tabindex="0" role="button" data-t="Difftest">Difftest</span></td>
 </tr>
 <tr>
 <td>裸机程序</td>
