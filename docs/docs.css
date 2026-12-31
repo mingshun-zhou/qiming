@@ -312,6 +312,10 @@ body.side-off .page>main{min-width:0;width:100%;max-width:900px;margin:0 auto}
   .pager{gap:12px}
   /* 窄屏宽表格在自身内部横向滚动，不把整页撑出横向滚动条 */
   .prose table{display:block;max-width:100%;overflow-x:auto}
+  /* 单元格不被压成一列一字：代码不折行，文字列至少 5 个汉字宽，放不下就横向滚动 */
+  .prose th,.prose td{padding:6px 8px;min-width:5em}
+  .prose td code,.prose th code{white-space:nowrap}
+  .prose tr.tcap th{min-width:0}
   .footer{padding:20px;flex-direction:column;gap:8px}
   /* 窄屏：左栏是抽屉，抽屉没打开就算收起；抽屉打开时按钮让位。层次面板当抽屉用，不挤正文 */
   .outline-fab{display:flex}

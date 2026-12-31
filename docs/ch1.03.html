@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>1.03 M扩展：乘除法 · QIMING 教程</title>
+<title>1.03 M扩展：硬件乘除法 · QIMING 教程</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230c0b0a'/%3E%3Ccircle cx='16' cy='12' r='4' fill='%23e07a2b'/%3E%3Cline x1='6' y1='20' x2='26' y2='20' stroke='%23f4f1ea' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
 <script>try{if(localStorage.getItem('qm-theme')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}</script>
-<link rel="stylesheet" href="docs.css?v=535d5ab3">
+<link rel="stylesheet" href="docs.css?v=229c592a">
 </head>
 <body>
 
@@ -18,7 +18,7 @@
     </svg>
     <span><b>QIMING</b><small>从零手搓 RISC-V SoC</small></span>
   </a>
-  <nav><details class="nav-group" data-g="导览"><summary>导览<i class="chev"></i></summary><a href="ch0.html">开始之前</a></details><details class="nav-group" data-g="00"><summary><span>00</span>前置<i class="chev"></i></summary><a href="ch0.1.html"><em>0.1</em>数字电路与Verilog基础</a><a href="ch0.2.html"><em>0.2</em>RISC-V指令集基础</a></details><details class="nav-group" data-g="01" open><summary><span>01</span>CPU<i class="chev"></i></summary><a href="ch1.00a.html"><em>1.00a</em>CPU微架构基础</a><a href="ch1.00b.html"><em>1.00b</em>CPU微架构设计流程</a><a href="ch1.01.html"><em>1.01</em>最小可运行CPU</a><a href="ch1.02.html"><em>1.02</em>M模式CSR、中断与性能计数器</a><a href="ch1.03.html" class="active"><em>1.03</em>M扩展：乘除法</a><ul class="ptree"><li class="p2 has" data-sec="乘除法设计"><div class="prow"><button class="ptog" type="button" aria-label="展开或收起"></button><a href="#乘除法设计" data-h="乘除法设计">乘除法设计</a></div><ul class="ptree3"><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#为什么需要硬件乘除法" data-h="为什么需要硬件乘除法">为什么需要硬件乘除法</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#本节补齐的指令" data-h="本节补齐的指令">本节补齐的指令</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#乘法" data-h="乘法">乘法：EX和MEM1两级</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#除法" data-h="除法">除法：EX里迭代34拍</a></div></li></ul></li><li class="p2 has" data-sec="rtl实现"><div class="prow"><button class="ptog" type="button" aria-label="展开或收起"></button><a href="#rtl实现" data-h="rtl实现">RTL实现</a></div><ul class="ptree3"><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#改动文件清单" data-h="改动文件清单">改动文件清单</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#乘除法单元" data-h="乘除法单元">乘除法单元：mul_div</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#译码与结果选择" data-h="译码与结果选择">译码与结果选择：decoder、exu</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#顶层接入" data-h="顶层接入">顶层接入：rv32_core、hazard_ctrl与issue</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#top-down计数" data-h="top-down计数">Top-Down计数：新增乘除两项原因</a></div></li></ul></li><li class="p2 has" data-sec="验证与性能"><div class="prow"><button class="ptog" type="button" aria-label="展开或收起"></button><a href="#验证与性能" data-h="验证与性能">验证与性能</a></div><ul class="ptree3"><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#功能验证" data-h="功能验证">功能验证</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#性能与三方校准" data-h="性能与三方校准">性能与三方校准</a></div></li></ul></li><li class="p2 has" data-sec="时序收敛"><div class="prow"><button class="ptog" type="button" aria-label="展开或收起"></button><a href="#时序收敛" data-h="时序收敛">时序收敛</a></div><ul class="ptree3"><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#ooc实现与最差路径" data-h="ooc实现与最差路径">OOC实现与最差路径</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#整片实现" data-h="整片实现">整片实现</a></div></li></ul></li><li class="p2" data-sec="小结"><div class="prow"><span class="ptog none"></span><a href="#小结" data-h="小结">小结</a></div></li></ul><a href="ch1.04.html"><em>1.04</em>分支预测</a><span class="todo"><em>1.05</em>S/U 特权级与 PMP</span><span class="todo"><em>1.06</em>Sv32 地址转换</span><span class="todo"><em>1.07</em>L1 Cache 与 AXI</span><span class="todo"><em>1.08</em>总线接口 BIU</span><span class="todo"><em>1.09</em>A 扩展：原子指令</span><span class="todo"><em>1.10</em>顺序双发射</span><span class="todo"><em>1.11</em>性能优化</span></details><details class="nav-group" data-g="02"><summary><span>02</span>SoC 集成与外设<i class="chev"></i></summary><span class="todo"><em>2.01</em>最小 SoC 与仿真平台</span><span class="todo"><em>2.02</em>地址映射与 AXI crossbar</span><span class="todo"><em>2.03</em>APB 总线、SYSCON 与 GPIO</span><span class="todo"><em>2.04</em>UART 串口</span><span class="todo"><em>2.05</em>中断：CLINT 与 PLIC</span><span class="todo"><em>2.06</em>跨时钟域与 DDR3</span><span class="todo"><em>2.07</em>SPI：QSPI Flash 与 SD 卡</span></details><details class="nav-group" data-g="03"><summary><span>03</span>软件栈与Linux移植<i class="chev"></i></summary><span class="todo"><em>3.01</em>BootROM</span><span class="todo"><em>3.02</em>OpenSBI 与设备树</span><span class="todo"><em>3.03</em>内核与根文件系统</span><span class="todo"><em>3.04</em>RTL 仿真启动 Linux</span><span class="todo"><em>3.05</em>JTAG 加载</span><span class="todo"><em>3.06</em>从 QSPI Flash 启动</span><span class="todo"><em>3.07</em>SD 卡驱动、关机与重启</span></details><details class="nav-group" data-g="04"><summary><span>04</span>Tiny-GPU<i class="chev"></i></summary><span class="todo"><em>4.01</em>SIMT 核与指令集</span><span class="todo"><em>4.02</em>GPU 访存</span><span class="todo"><em>4.03</em>GPU 接入 SoC</span><span class="todo"><em>4.04</em>GPU 驱动与用户程序</span></details></nav>
+  <nav><details class="nav-group" data-g="导览"><summary>导览<i class="chev"></i></summary><a href="ch0.html">开始之前</a></details><details class="nav-group" data-g="00"><summary><span>00</span>前置<i class="chev"></i></summary><a href="ch0.1.html"><em>0.1</em>数字电路与Verilog基础</a><a href="ch0.2.html"><em>0.2</em>RISC-V指令集基础</a></details><details class="nav-group" data-g="01" open><summary><span>01</span>CPU<i class="chev"></i></summary><a href="ch1.00a.html"><em>1.00a</em>CPU微架构基础</a><a href="ch1.00b.html"><em>1.00b</em>CPU微架构设计流程</a><a href="ch1.01.html"><em>1.01</em>最小可运行CPU</a><a href="ch1.02.html"><em>1.02</em>M模式CSR、中断与性能计数器</a><a href="ch1.03.html" class="active"><em>1.03</em>M扩展：硬件乘除法</a><ul class="ptree"><li class="p2 has" data-sec="乘除法设计"><div class="prow"><button class="ptog" type="button" aria-label="展开或收起"></button><a href="#乘除法设计" data-h="乘除法设计">乘除法设计</a></div><ul class="ptree3"><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#为什么需要硬件乘除法" data-h="为什么需要硬件乘除法">为什么需要硬件乘除法</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#本节补齐的指令" data-h="本节补齐的指令">本节补齐的指令</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#乘法" data-h="乘法">乘法：EX和MEM1两级</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#除法" data-h="除法">除法：EX里迭代34拍</a></div></li></ul></li><li class="p2 has" data-sec="rtl实现"><div class="prow"><button class="ptog" type="button" aria-label="展开或收起"></button><a href="#rtl实现" data-h="rtl实现">RTL实现</a></div><ul class="ptree3"><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#改动文件清单" data-h="改动文件清单">改动文件清单</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#乘除法单元" data-h="乘除法单元">乘除法单元：mul_div</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#译码与结果选择" data-h="译码与结果选择">译码与结果选择：decoder、exu</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#顶层接入" data-h="顶层接入">顶层接入：rv32_core、hazard_ctrl与issue</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#top-down计数" data-h="top-down计数">Top-Down计数：新增乘除两项原因</a></div></li></ul></li><li class="p2 has" data-sec="验证与性能"><div class="prow"><button class="ptog" type="button" aria-label="展开或收起"></button><a href="#验证与性能" data-h="验证与性能">验证与性能</a></div><ul class="ptree3"><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#功能验证" data-h="功能验证">功能验证</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#性能与三方校准" data-h="性能与三方校准">性能与三方校准</a></div></li></ul></li><li class="p2 has" data-sec="时序收敛"><div class="prow"><button class="ptog" type="button" aria-label="展开或收起"></button><a href="#时序收敛" data-h="时序收敛">时序收敛</a></div><ul class="ptree3"><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#ooc实现与最差路径" data-h="ooc实现与最差路径">OOC实现与最差路径</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#整片实现" data-h="整片实现">整片实现</a></div></li></ul></li><li class="p2" data-sec="小结"><div class="prow"><span class="ptog none"></span><a href="#小结" data-h="小结">小结</a></div></li></ul><a href="ch1.04.html"><em>1.04</em>分支预测</a><span class="todo"><em>1.05</em>S/U 特权级与 PMP</span><span class="todo"><em>1.06</em>Sv32 地址转换</span><span class="todo"><em>1.07</em>L1 Cache 与 AXI</span><span class="todo"><em>1.08</em>总线接口 BIU</span><span class="todo"><em>1.09</em>A 扩展：原子指令</span><span class="todo"><em>1.10</em>顺序双发射</span><span class="todo"><em>1.11</em>性能优化</span></details><details class="nav-group" data-g="02"><summary><span>02</span>SoC 集成与外设<i class="chev"></i></summary><span class="todo"><em>2.01</em>最小 SoC 与仿真平台</span><span class="todo"><em>2.02</em>地址映射与 AXI crossbar</span><span class="todo"><em>2.03</em>APB 总线、SYSCON 与 GPIO</span><span class="todo"><em>2.04</em>UART 串口</span><span class="todo"><em>2.05</em>中断：CLINT 与 PLIC</span><span class="todo"><em>2.06</em>跨时钟域与 DDR3</span><span class="todo"><em>2.07</em>SPI：QSPI Flash 与 SD 卡</span></details><details class="nav-group" data-g="03"><summary><span>03</span>软件栈与Linux移植<i class="chev"></i></summary><span class="todo"><em>3.01</em>BootROM</span><span class="todo"><em>3.02</em>OpenSBI 与设备树</span><span class="todo"><em>3.03</em>内核与根文件系统</span><span class="todo"><em>3.04</em>RTL 仿真启动 Linux</span><span class="todo"><em>3.05</em>JTAG 加载</span><span class="todo"><em>3.06</em>从 QSPI Flash 启动</span><span class="todo"><em>3.07</em>SD 卡驱动、关机与重启</span></details><details class="nav-group" data-g="04"><summary><span>04</span>Tiny-GPU<i class="chev"></i></summary><span class="todo"><em>4.01</em>SIMT 核与指令集</span><span class="todo"><em>4.02</em>GPU 访存</span><span class="todo"><em>4.03</em>GPU 接入 SoC</span><span class="todo"><em>4.04</em>GPU 驱动与用户程序</span></details></nav>
   <div class="side-foot">
     <a href="../index.html">↗ 项目首页</a>
     <a href="https://github.com/mingshun-zhou" target="_blank" rel="noreferrer">↗ GitHub</a>
@@ -38,7 +38,7 @@
   <div class="page">
     <main>
       <div class="eyebrow">CHAPTER 01<i>/</i><b>1.03</b></div>
-      <h1>1.03 M扩展：乘除法</h1>
+      <h1>1.03 M扩展：硬件乘除法</h1>
       <div class="meta-row"><div><span>tag <code>ch1.03</code></span><span>Verilator + Spike</span></div><a href="https://github.com/mingshun-zhou" target="_blank" rel="noreferrer">查看本节代码 ↗</a></div>
       <article class="prose">
 <p>上一节补齐了M模式<span class="gloss" tabindex="0" role="button" data-t="CSR">CSR</span>和中断，但CPU核目前只支持<span class="gloss" tabindex="0" role="button" data-t="RV32I">RV32I</span>基础整数指令集，还没有硬件乘除法指令。程序里遇到乘除法时，只能靠编译器调用软件库函数，将一条乘除法指令等效成几百条移位和加减循环指令，软件开销大。本节加入RISC-V的M扩展，在硬件上实现8条乘除法指令。</p>
@@ -143,80 +143,19 @@
 <table>
 <thead>
 <tr class="tcap"><th colspan="6">M扩展的8条指令（R型编码）</th></tr>
-<tr>
-<th><strong>指令</strong></th>
-<th><strong><span class="gloss" tabindex="0" role="button" data-t="opcode">opcode</span></strong></th>
-<th><strong><span class="gloss" tabindex="0" role="button" data-t="funct7">funct7</span></strong></th>
-<th><strong><span class="gloss" tabindex="0" role="button" data-t="funct3">funct3</span></strong></th>
-<th><strong>结果</strong></th>
-<th><strong>符号</strong></th>
-</tr>
-</thead>
-<tbody><tr>
-<td><code>mul</code></td>
-<td><code>0110011</code></td>
-<td><code>0000001</code></td>
-<td><code>000</code></td>
-<td>乘积低32位</td>
-<td>有符号、无符号解释下低32位相同</td>
-</tr>
-<tr>
-<td><code>mulh</code></td>
-<td><code>001</code></td>
-<td>乘积高32位</td>
-<td>rs1、rs2都有符号</td>
-<td></td>
-<td></td>
-</tr>
-<tr>
-<td><code>mulhsu</code></td>
-<td><code>010</code></td>
-<td>乘积高32位</td>
-<td>rs1有符号，rs2无符号</td>
-<td></td>
-<td></td>
-</tr>
-<tr>
-<td><code>mulhu</code></td>
-<td><code>011</code></td>
-<td>乘积高32位</td>
-<td>rs1、rs2都无符号</td>
-<td></td>
-<td></td>
-</tr>
-<tr>
-<td><code>div</code></td>
-<td><code>100</code></td>
-<td>商</td>
-<td>有符号</td>
-<td></td>
-<td></td>
-</tr>
-<tr>
-<td><code>divu</code></td>
-<td><code>101</code></td>
-<td>商</td>
-<td>无符号</td>
-<td></td>
-<td></td>
-</tr>
-<tr>
-<td><code>rem</code></td>
-<td><code>110</code></td>
-<td>余数</td>
-<td>有符号</td>
-<td></td>
-<td></td>
-</tr>
-<tr>
-<td><code>remu</code></td>
-<td><code>111</code></td>
-<td>余数</td>
-<td>无符号</td>
-<td></td>
-<td></td>
-</tr>
-</tbody></table>
+<tr><th><strong>指令</strong></th><th><strong><span class="gloss" tabindex="0" role="button" data-t="opcode">opcode</span></strong></th><th><strong><span class="gloss" tabindex="0" role="button" data-t="funct7">funct7</span></strong></th><th><strong><span class="gloss" tabindex="0" role="button" data-t="funct3">funct3</span></strong></th><th><strong>结果</strong></th><th><strong>符号</strong></th></tr></thead>
+<tbody>
+<tr><td><code>mul</code></td><td rowspan="8"><code>0110011</code></td><td rowspan="8"><code>0000001</code></td><td><code>000</code></td><td>乘积低32位</td><td>有符号、无符号解释下低32位相同</td></tr>
+<tr><td><code>mulh</code></td><td><code>001</code></td><td>乘积高32位</td><td>rs1、rs2都有符号</td></tr>
+<tr><td><code>mulhsu</code></td><td><code>010</code></td><td>乘积高32位</td><td>rs1有符号，rs2无符号</td></tr>
+<tr><td><code>mulhu</code></td><td><code>011</code></td><td>乘积高32位</td><td>rs1、rs2都无符号</td></tr>
+<tr><td><code>div</code></td><td><code>100</code></td><td>商</td><td>有符号</td></tr>
+<tr><td><code>divu</code></td><td><code>101</code></td><td>商</td><td>无符号</td></tr>
+<tr><td><code>rem</code></td><td><code>110</code></td><td>余数</td><td>有符号</td></tr>
+<tr><td><code>remu</code></td><td><code>111</code></td><td>余数</td><td>无符号</td></tr>
+</tbody>
+</table>
+
 <p>这8条指令都采用R型编码，和<code>add</code>、<code>sub</code>等普通寄存器算术指令共用同一个<code><span class="gloss" tabindex="0" role="button" data-t="opcode">opcode</span></code>（二进制<code>0110011</code>，在RISC-V规范中归为OP类指令），靠<code><span class="gloss" tabindex="0" role="button" data-t="funct7">funct7</span>=0000001</code>与普通算术指令区分，再由<code><span class="gloss" tabindex="0" role="button" data-t="funct3">funct3</span></code>位段区分具体是哪一条。乘除法单元<code>mul_div</code>由<code>rv32_core</code>例化：乘法跨<span class="st-ex">EX</span>、<span class="st-mem">MEM1</span>两级，除法在<span class="st-ex">EX</span>里迭代。</p>
 <h3 id="乘法"><a class="anchor" href="#乘法">#</a>乘法：EX和MEM1两级</h3>
 <p>二进制乘法的拆分原理和十进制两位数相乘一样，比如算23×45，把每个数拆成“十位 + 个位”，就能展开成4个一位数乘法：</p>
@@ -224,7 +163,7 @@
 <p>这里每次一位数乘一位数的结果就是<strong>部分积</strong>，部分积移位求和就是乘法最终结果，32位二进制乘法也是同样做法：</p>
 <ul>
 <li>软件模拟：把其中一个乘数拆成32个1位，另一个被乘数作为一个整体跟着每轮左移1位，乘数当前位是<code>1</code>就加上去，是<code>0</code>就跳过，循环32步；</li>
-<li>硬件乘法单元：把两个32位数<code>a</code>、<code>b</code>都拆成高16位和低16位两段，一次32×32乘法就展开成4个16×16小乘法：<code>a*b =(ah&lt;&lt;16`` ``+`` ``al)*(bh&lt;&lt;16 + bl``)``= (</code><strong><code>ah*bh</code></strong><code>)&lt;&lt;32`` ``+ (</code><strong><code>ah*bl</code></strong><code>+ </code><strong><code>al*bh</code></strong><code>)&lt;&lt;16`` ``+ </code><strong><code>al*bl</code></strong>。</li>
+<li>硬件乘法单元：把两个32位数<code>a</code>、<code>b</code>都拆成高16位和低16位两段，一次32×32乘法就展开成4个16×16小乘法：<code>a*b =(ah&lt;&lt;16 + al)*(bh&lt;&lt;16 + bl)= (ah*bh)&lt;&lt;32 + (ah*bl+ al*bh)&lt;&lt;16 + al*bl</code>。</li>
 </ul>
 <p>之所以按16位来拆，是因为Artix-7 FPGA上的DSP48E1原语内置了一个25×18位有符号硬件乘法器，正好能一拍算完一个不超过17×17的部分积。如果把4个DSP48级联起来，再把后面的3次64位加法全塞在<span class="st-ex">EX</span>一拍里，前面还要串上<span class="gloss" tabindex="0" role="button" data-t="前递">前递</span>mux，100MHz下路径太长放不下。所以这里把乘法拆成两级流水：<span class="st-ex">EX</span>拍只算4个部分积并寄存进DSP48内部的M寄存器，<span class="st-mem">MEM1</span>再把4个部分积移位相加得到64位乘积。</p>
 <p>具体拆法：把两个32位操作数各扩成33位，有符号数进行符号扩展，无符号数高位补0；再拆成高17位有符号数和低16位无符号数（低半前面补0，当作17位有符号数）。这样33×33的乘积就是4个17×17的有符号部分积，每个都正好放进一个DSP48运算。</p>
@@ -288,7 +227,7 @@
 </tbody></table>
 <p>4拍结束后，被除数4位全部移出，<code>quo_q</code>里刚好是商<code>0100</code>（4），<code>rem_q</code>里是余数<code>0001</code>（1）。<code>quo_q</code>同时承担「高位待移出被除数」和「低位已算出商」两份角色，因此不需要额外寄存器。下图给出32位恢复余数法除法器的完整结构：</p>
 <figure class="fig"><img src="img/ch1.03/div-iter.jpg" alt="图2：恢复余数法除法器结构"><figcaption>图2：恢复余数法除法器结构</figcaption></figure>
-<figure class="fig"><img src="img/ch1.03/div-timing-stage.jpg" alt="图3：除法器接入流水线的时空图"><figcaption>图3：除法器接入流水线的时空图</figcaption></figure>
+<figure class="fig"><img src="img/ch1.03/div-timing.svg" alt="图3：除法器接入流水线的时空图"><figcaption>图3：除法器接入流水线的时空图</figcaption></figure>
 <p>这套除法器固定占用<span class="st-ex">EX</span> 34拍：第0拍装载取绝对值，第1~32拍逐位迭代，第33拍修正输出。迭代期间前端和<span class="st-ex">EX</span><span class="gloss" tabindex="0" role="button" data-t="冻结">冻结</span>（<code>div_hold</code>），已经进入后端（<span class="st-mem">MEM1</span>、<span class="st-mem">MEM2</span>、<span class="st-wb">WB</span>）的其他指令则照常推进并提交，之后每拍从<span class="st-mem">MEM1</span>开始插入<span class="gloss" tabindex="0" role="button" data-t="气泡">气泡</span>；算完后结果在<span class="st-ex">EX</span>末写进<strong>[EX/MEM1]</strong>，直接<span class="gloss" tabindex="0" role="button" data-t="前递">前递</span>到下一条进入<span class="st-ex">EX</span>级的指令。</p>
 <h2 id="rtl实现"><a class="anchor" href="#rtl实现">#</a>RTL实现</h2>
 <h3 id="改动文件清单"><a class="anchor" href="#改动文件清单">#</a>改动文件清单</h3>
