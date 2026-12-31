@@ -6,7 +6,7 @@
 <title>开始之前 · QIMING 教程</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230c0b0a'/%3E%3Ccircle cx='16' cy='12' r='4' fill='%23e07a2b'/%3E%3Cline x1='6' y1='20' x2='26' y2='20' stroke='%23f4f1ea' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
 <script>try{if(localStorage.getItem('qm-theme')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}</script>
-<link rel="stylesheet" href="docs.css?v=d503dc4d">
+<link rel="stylesheet" href="docs.css?v=535d5ab3">
 </head>
 <body>
 
@@ -18,7 +18,7 @@
     </svg>
     <span><b>QIMING</b><small>从零手搓 RISC-V SoC</small></span>
   </a>
-  <nav><details class="nav-group" data-g="导览" open><summary>导览<i class="chev"></i></summary><a href="ch0.html" class="active">开始之前</a><ul class="ptree"><li class="p2" data-sec="项目介绍"><div class="prow"><span class="ptog none"></span><a href="#项目介绍" data-h="项目介绍">项目介绍</a></div></li><li class="p2" data-sec="适合谁"><div class="prow"><span class="ptog none"></span><a href="#适合谁" data-h="适合谁">适合谁</a></div></li><li class="p2" data-sec="前置基础"><div class="prow"><span class="ptog none"></span><a href="#前置基础" data-h="前置基础">前置基础</a></div></li><li class="p2 has" data-sec="开发环境"><div class="prow"><button class="ptog" type="button" aria-label="展开或收起"></button><a href="#开发环境" data-h="开发环境">开发环境</a></div><ul class="ptree3"><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#前置条件" data-h="前置条件">前置条件</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#获取代码" data-h="获取代码">获取代码</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#构建镜像" data-h="构建镜像">构建镜像</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#运行与验证" data-h="运行与验证">运行与验证</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#vivado-与开发板" data-h="vivado-与开发板">Vivado 与开发板</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#参考" data-h="参考">参考</a></div></li></ul></li></ul></details><details class="nav-group" data-g="00"><summary><span>00</span>前置<i class="chev"></i></summary><a href="ch0.1.html"><em>0.1</em>数字电路与Verilog基础</a><a href="ch0.2.html"><em>0.2</em>RISC-V指令集基础</a></details><details class="nav-group" data-g="01"><summary><span>01</span>CPU<i class="chev"></i></summary><a href="ch1.00a.html"><em>1.00a</em>CPU微架构基础</a><a href="ch1.00b.html"><em>1.00b</em>CPU微架构设计流程</a><a href="ch1.01.html"><em>1.01</em>最小可运行CPU</a><a href="ch1.02.html"><em>1.02</em>M模式CSR、中断与性能计数器</a><span class="todo"><em>1.03</em>M 扩展：乘除法</span><a href="ch1.04.html"><em>1.04</em>分支预测</a><span class="todo"><em>1.05</em>S/U 特权级与 PMP</span><span class="todo"><em>1.06</em>Sv32 地址转换</span><span class="todo"><em>1.07</em>L1 Cache 与 AXI</span><span class="todo"><em>1.08</em>总线接口 BIU</span><span class="todo"><em>1.09</em>A 扩展：原子指令</span><span class="todo"><em>1.10</em>顺序双发射</span><span class="todo"><em>1.11</em>性能优化</span></details><details class="nav-group" data-g="02"><summary><span>02</span>SoC 集成与外设<i class="chev"></i></summary><span class="todo"><em>2.01</em>最小 SoC 与仿真平台</span><span class="todo"><em>2.02</em>地址映射与 AXI crossbar</span><span class="todo"><em>2.03</em>APB 总线、SYSCON 与 GPIO</span><span class="todo"><em>2.04</em>UART 串口</span><span class="todo"><em>2.05</em>中断：CLINT 与 PLIC</span><span class="todo"><em>2.06</em>跨时钟域与 DDR3</span><span class="todo"><em>2.07</em>SPI：QSPI Flash 与 SD 卡</span></details><details class="nav-group" data-g="03"><summary><span>03</span>软件栈与Linux移植<i class="chev"></i></summary><span class="todo"><em>3.01</em>BootROM</span><span class="todo"><em>3.02</em>OpenSBI 与设备树</span><span class="todo"><em>3.03</em>内核与根文件系统</span><span class="todo"><em>3.04</em>RTL 仿真启动 Linux</span><span class="todo"><em>3.05</em>JTAG 加载</span><span class="todo"><em>3.06</em>从 QSPI Flash 启动</span><span class="todo"><em>3.07</em>SD 卡驱动、关机与重启</span></details><details class="nav-group" data-g="04"><summary><span>04</span>Tiny-GPU<i class="chev"></i></summary><span class="todo"><em>4.01</em>SIMT 核与指令集</span><span class="todo"><em>4.02</em>GPU 访存</span><span class="todo"><em>4.03</em>GPU 接入 SoC</span><span class="todo"><em>4.04</em>GPU 驱动与用户程序</span></details></nav>
+  <nav><details class="nav-group" data-g="导览" open><summary>导览<i class="chev"></i></summary><a href="ch0.html" class="active">开始之前</a><ul class="ptree"><li class="p2" data-sec="项目介绍"><div class="prow"><span class="ptog none"></span><a href="#项目介绍" data-h="项目介绍">项目介绍</a></div></li><li class="p2" data-sec="适合谁"><div class="prow"><span class="ptog none"></span><a href="#适合谁" data-h="适合谁">适合谁</a></div></li><li class="p2" data-sec="前置基础"><div class="prow"><span class="ptog none"></span><a href="#前置基础" data-h="前置基础">前置基础</a></div></li><li class="p2 has" data-sec="开发环境"><div class="prow"><button class="ptog" type="button" aria-label="展开或收起"></button><a href="#开发环境" data-h="开发环境">开发环境</a></div><ul class="ptree3"><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#前置条件" data-h="前置条件">前置条件</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#获取代码" data-h="获取代码">获取代码</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#构建镜像" data-h="构建镜像">构建镜像</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#运行与验证" data-h="运行与验证">运行与验证</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#vivado-与开发板" data-h="vivado-与开发板">Vivado 与开发板</a></div></li><li class="p3"><div class="prow"><span class="ptog none"></span><a href="#参考" data-h="参考">参考</a></div></li></ul></li></ul></details><details class="nav-group" data-g="00"><summary><span>00</span>前置<i class="chev"></i></summary><a href="ch0.1.html"><em>0.1</em>数字电路与Verilog基础</a><a href="ch0.2.html"><em>0.2</em>RISC-V指令集基础</a></details><details class="nav-group" data-g="01"><summary><span>01</span>CPU<i class="chev"></i></summary><a href="ch1.00a.html"><em>1.00a</em>CPU微架构基础</a><a href="ch1.00b.html"><em>1.00b</em>CPU微架构设计流程</a><a href="ch1.01.html"><em>1.01</em>最小可运行CPU</a><a href="ch1.02.html"><em>1.02</em>M模式CSR、中断与性能计数器</a><a href="ch1.03.html"><em>1.03</em>M扩展：乘除法</a><a href="ch1.04.html"><em>1.04</em>分支预测</a><span class="todo"><em>1.05</em>S/U 特权级与 PMP</span><span class="todo"><em>1.06</em>Sv32 地址转换</span><span class="todo"><em>1.07</em>L1 Cache 与 AXI</span><span class="todo"><em>1.08</em>总线接口 BIU</span><span class="todo"><em>1.09</em>A 扩展：原子指令</span><span class="todo"><em>1.10</em>顺序双发射</span><span class="todo"><em>1.11</em>性能优化</span></details><details class="nav-group" data-g="02"><summary><span>02</span>SoC 集成与外设<i class="chev"></i></summary><span class="todo"><em>2.01</em>最小 SoC 与仿真平台</span><span class="todo"><em>2.02</em>地址映射与 AXI crossbar</span><span class="todo"><em>2.03</em>APB 总线、SYSCON 与 GPIO</span><span class="todo"><em>2.04</em>UART 串口</span><span class="todo"><em>2.05</em>中断：CLINT 与 PLIC</span><span class="todo"><em>2.06</em>跨时钟域与 DDR3</span><span class="todo"><em>2.07</em>SPI：QSPI Flash 与 SD 卡</span></details><details class="nav-group" data-g="03"><summary><span>03</span>软件栈与Linux移植<i class="chev"></i></summary><span class="todo"><em>3.01</em>BootROM</span><span class="todo"><em>3.02</em>OpenSBI 与设备树</span><span class="todo"><em>3.03</em>内核与根文件系统</span><span class="todo"><em>3.04</em>RTL 仿真启动 Linux</span><span class="todo"><em>3.05</em>JTAG 加载</span><span class="todo"><em>3.06</em>从 QSPI Flash 启动</span><span class="todo"><em>3.07</em>SD 卡驱动、关机与重启</span></details><details class="nav-group" data-g="04"><summary><span>04</span>Tiny-GPU<i class="chev"></i></summary><span class="todo"><em>4.01</em>SIMT 核与指令集</span><span class="todo"><em>4.02</em>GPU 访存</span><span class="todo"><em>4.03</em>GPU 接入 SoC</span><span class="todo"><em>4.04</em>GPU 驱动与用户程序</span></details></nav>
   <div class="side-foot">
     <a href="../index.html">↗ 项目首页</a>
     <a href="https://github.com/mingshun-zhou" target="_blank" rel="noreferrer">↗ GitHub</a>
@@ -44,22 +44,23 @@
 <p>本节说明这个项目是什么、面向哪些读者、需要什么基础，最后给出开发环境的配置方法。</p>
 <h2 id="项目介绍"><a class="anchor" href="#项目介绍">#</a>项目介绍</h2>
 <p>Qiming-SoC是从零实现的RISC-V SoC，使用SystemVerilog编写，在正点原子达芬奇Pro（XC7A100T）开发板上以100MHz运行。</p>
-<p>按tag：</p>
+<p>各章节主要内容：</p>
 <ol>
-<li>ch1是CPU设计，从七级<span class="gloss" tabindex="0" role="button" data-t="流水线">流水线</span>开始，依次加入异常与中断、乘除法、分支预测、<span class="gloss" tabindex="0" role="button" data-t="特权级">特权级</span>与<span class="gloss" tabindex="0" role="button" data-t="PMP">PMP</span>、虚拟地址转换、Cache与AXI、原子指令、双<span class="gloss" tabindex="0" role="button" data-t="发射">发射</span>和性能优化；</li>
-<li>ch2是SoC集成与外设，包括AXI/APB总线、UART、中断控制器、DDR3、QSPI和SD卡；</li>
-<li>ch3是软件栈与Linux移植：从BootROM、OpenSBI、设备树做到在仿真与开发板上启动Linux，包含JTAG加载、QSPI Flash固化启动和SD卡根文件系统；</li>
-<li>ch4是Tiny-GPU：实现SIMT计算核与AXI接口，接入SoC，并编写Linux驱动与用户程序。</li>
+<li>ch1 ：CPU设计，从七级<span class="gloss" tabindex="0" role="button" data-t="流水线">流水线</span>开始，依次加入异常与中断、乘除法、分支预测、<span class="gloss" tabindex="0" role="button" data-t="特权级">特权级</span>与<span class="gloss" tabindex="0" role="button" data-t="PMP">PMP</span>、虚拟地址转换、Cache与AXI、原子指令、双<span class="gloss" tabindex="0" role="button" data-t="发射">发射</span>和性能优化；</li>
+<li>ch2 ： SoC集成，包括AXI/APB总线、UART、中断控制器、DDR3、QSPI和SD卡；</li>
+<li>ch3 ：软件栈与Linux移植：从BootROM、OpenSBI、设备树做到在仿真与开发板上启动Linux，包含JTAG加载、QSPI Flash启动和SD卡根文件系统；</li>
+<li>ch4 ： Tiny-GPU集成，实现SIMT计算核与AXI接口，接入SoC，并编写Linux驱动与用户程序。</li>
 </ol>
-<p>正文里的验证结果、性能和时序数据都在对应tag上测得，可以按「开发环境」一节的步骤复现。</p>
-<p>在AI时代，RTL和C代码的批量生成变得十分廉价，Coding已不再是工程师的主要工作。但在以前，初级工程师正是靠自己写代码、踩各种低级错误，一步步建立起技术判断力，才进阶到资深；这些Coding和Bug原本是一条进阶的梯子，而AI的批量生成把这条梯子撤掉了。一旦少了这个过程，遇到问题时就很难判断一个设计是否符合规范、性能瓶颈在哪里、时序能否收敛。这个项目就是想把这条梯子重新搭起来：不教孤立的工具技巧，而是通过亲手把一套完整的系统跑通、把该踩的坑踩一遍，夯实基础，培养技术判断力。</p>
-<p>同时由于行业分工，做数字IC的很少接触软件，做嵌入式软件的也很少看RTL和时序，软硬件互为黑盒。但是实际工程上遇到的问题，往往在软硬件的接口和边界上，没法只靠单边视角定位。本项目把CPU、总线、外设、GPU和Linux软件栈放在一起，希望能打破这个黑盒。读者既能把自己方向上的知识串起来复盘，也能直接看到另一侧的约束。</p>
+<p>正文里的验证结果、性能和时序数据都是在对应tag上测得，可以按「开发环境」一节的步骤复现。</p>
+<div class="blank"></div>
+
+<p>在AI时代，批量生成RTL和C代码正变得十分廉价，敲代码不再是工程师的核心壁垒。但初级工程师原本正是靠写代码、踩坑、改Bug，在实践中建立起技术判断力，才一步步进阶为资深；这些活原本是一条进阶的梯子，而AI把梯子撤掉了。少了这个过程，面对复杂系统时，我们很难判断设计是否合规、瓶颈在哪里、问题怎么定位、时序能否收敛。这个项目想做的，就是把这条梯子重新搭起来——通过亲手跑通一套完整系统、把该踩的坑踩一遍，夯实基础，培养技术判断力。</p>
+<p>与此同时，细化的行业分工让做数字IC的很少碰软件，做嵌入式的也很少看RTL和时序，软硬件互为黑盒。但实际工程中的难题，往往就藏在软硬件的接口和边界上，只靠单边视角根本无法定位。本项目自下而上将CPU、总线、外设、GPU与Linux软件栈打通，也旨在帮助读者建立完整的软硬件系统观。</p>
 <h2 id="适合谁"><a class="anchor" href="#适合谁">#</a>适合谁</h2>
-<p>这一节面向具备下列基础、希望完整实现一套系统的读者，不要求有资深经验，也不限专业。</p>
+<p>这一节面向具备下列基础、希望完整实现一套系统的读者。</p>
 <ul>
-<li><strong>数字IC / SoC方向</strong>：从事CPU设计、SoC集成、验证、FPGA原型开发。技术栈包括SystemVerilog RTL、<span class="gloss" tabindex="0" role="button" data-t="Verilator">Verilator</span>仿真、<span class="gloss" tabindex="0" role="button" data-t="Spike">Spike</span>逐条比对、AXI/APB总线、DDR3、<span class="gloss" tabindex="0" role="button" data-t="Vivado">Vivado</span>综合与实现。项目覆盖从CPU、总线、外设到上板的完整实现链，也包含软件侧的BootROM、OpenSBI、设备树、驱动和Linux启动。</li>
-<li><strong>嵌入式软件方向</strong>：从事固件、底层软件、BSP、驱动、启动链开发。技术栈包括C、启动代码、BootROM、OpenSBI、设备树、Linux驱动。项目完整实现启动链和驱动，也包含对应的RTL结构，即<span class="gloss" tabindex="0" role="button" data-t="流水线">流水线</span>、总线、外设、中断和时序约束。</li>
-<li><strong>GPU驱动方向</strong>：从事GPU驱动（KMD）和用户程序开发。技术栈包括Tiny-GPU的SIMT核、AXI主口、中断和Linux驱动。项目中的GPU和驱动面向教学用途，不涉及商用KMD的调度、显存管理和虚拟化。</li>
+<li><strong>数字IC方向</strong>：从事CPU设计、SoC集成、验证、FPGA原型开发。技术栈包括SystemVerilog RTL、<span class="gloss" tabindex="0" role="button" data-t="Verilator">Verilator</span>仿真、<span class="gloss" tabindex="0" role="button" data-t="Spike">Spike</span>逐条比对、AXI/APB总线、DDR3、<span class="gloss" tabindex="0" role="button" data-t="Vivado">Vivado</span>综合与实现。项目覆盖从CPU、总线、外设到上板的完整实现链，也包含软件侧的BootROM、OpenSBI、设备树、驱动和Linux启动。</li>
+<li><strong>嵌入式软件方向</strong>：从事固件、底层软件、BSP驱动开发。技术栈包括C、启动代码、BootROM、OpenSBI、Linux驱动。项目完整实现启动链和驱动，也包含对应的RTL结构，即<span class="gloss" tabindex="0" role="button" data-t="流水线">流水线</span>、总线、外设、中断和时序约束。</li>
 <li><strong>想入行、转行或刚入行</strong>：不限专业，只要满足前置基础即可按章节从零完成整个系统。</li>
 </ul>
 <h2 id="前置基础"><a class="anchor" href="#前置基础">#</a>前置基础</h2>
@@ -81,11 +82,10 @@
 <td>能读写简单模块；本教程使用SystemVerilog</td>
 </tr>
 <tr>
-<td>计算机体系结构</td>
-<td>指令执行过程、<span class="gloss" tabindex="0" role="button" data-t="流水线">流水线</span>、存储层次、虚拟内存和<span class="gloss" tabindex="0" role="button" data-t="特权级">特权级</span>的基本概念</td>
+<td>计算机体系结构/组成原理</td>
+<td>了解冯诺依曼架构：CPU，总线，IO等</td>
 </tr>
 </tbody></table>
-<p>另外需要会C语言，会基本的Linux命令行和Git。不需要提前用过Docker、<span class="gloss" tabindex="0" role="button" data-t="Verilator">Verilator</span>、<span class="gloss" tabindex="0" role="button" data-t="Spike">Spike</span>和<span class="gloss" tabindex="0" role="button" data-t="Vivado">Vivado</span>。</p>
 <p>0.1节介绍数字电路和SystemVerilog的基础，0.2节介绍RISC-V指令集的基础，可以当作复习或补课。</p>
 <h2 id="开发环境"><a class="anchor" href="#开发环境">#</a>开发环境</h2>
 <p>本仓库的仿真、编译和回归在Docker镜像<code>riscv-dev</code>中执行。主机上运行<code>make</code>，Makefile经<code>./dev.sh</code>调用容器内的命令。</p>

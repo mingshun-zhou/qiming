@@ -110,6 +110,13 @@ body.side-off .page{max-width:1440px;grid-template-columns:minmax(0,1fr);margin:
 .prose .anchor{position:absolute;left:-20px;color:var(--faint);opacity:0;font-weight:400}
 .prose h2:hover .anchor,.prose h3:hover .anchor,.prose h4:hover .anchor{opacity:1;text-decoration:none}
 .prose p{margin:16px 0}
+/* 小节之间空一行：标题上方 = 段间距16px + 一行28px；标题紧跟标题时不加 */
+.prose h2,.prose h3,.prose h4{margin-top:44px}
+.prose :is(h2,h3,h4)+h3{margin-top:28px}
+.prose :is(h2,h3,h4)+h4{margin-top:20px}
+/* 飞书里手动敲的空行：高度为0，上下外边距穿过它合并，下一块上方留44px（空一行） */
+.prose .blank{height:0}
+.prose .blank+*{margin-top:44px!important}
 .prose strong{font-weight:650}
 .prose .st-if{color:var(--st-fe)}
 .prose .st-id{color:var(--st-id)}
