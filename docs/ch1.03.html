@@ -433,8 +433,7 @@ hw/ip/rv_cpu/filelist.f     加 mul_div.sv</code></pre></figure>
 <span class="line"><span style="color:var(--shiki-token-keyword)">assign</span><span style="color:var(--shiki-foreground)"> td3_div     </span><span style="color:var(--shiki-token-keyword)">=</span><span style="color:var(--shiki-token-constant)"> 2</span><span style="color:var(--shiki-token-keyword)">'</span><span style="color:var(--shiki-foreground)">(td_out </span><span style="color:var(--shiki-token-keyword)">==</span><span style="color:var(--shiki-foreground)"> TD_DIV);</span></span></code></pre></figure>
 <h2 id="验证与性能"><a class="anchor" href="#验证与性能">#</a>验证与性能</h2>
 <h3 id="功能验证"><a class="anchor" href="#功能验证">#</a>功能验证</h3>
-<p>参考模型和编译ISA按本节配置改成rv32im：<span class="gloss" tabindex="0" role="button" data-t="Spike">Spike</span>的<code>--isa</code>加<code>m</code>，回归测试套件加<code>rv32um</code>，裸机程序、<span class="gloss" tabindex="0" role="button" data-t="CoreMark">CoreMark</span>和Embench都按rv32im编译。<code>sw/bench</code>在<code>BENCH_ARCH</code>含<code>m</code>时自动构建三个乘除<span class="gloss" tabindex="0" role="button" data-t="微基准">微基准</span><code>mul_lat</code>、<code>mul_tput</code>、<code>div_lat</code>。</p>
-<p><span class="gloss" tabindex="0" role="button" data-t="定向测试">定向测试</span>新增<code>mdu.S</code>，覆盖乘除结果<span class="gloss" tabindex="0" role="button" data-t="前递">前递</span>、操作数来自前递或load-use、背靠背与链式依赖、高位乘法的符号、除零与-2^31/-1、<code>rd=<span class="gloss" tabindex="0" role="button" data-t="x0">x0</span></code>、<span class="gloss" tabindex="0" role="button" data-t="错误路径">错误路径</span>上的乘除、除法迭代中<code>ecall</code>进<span class="gloss" tabindex="0" role="button" data-t="trap">trap</span>；每个用例自检，并与<span class="gloss" tabindex="0" role="button" data-t="Spike">Spike</span>逐条比对。<code>hpm_test</code>新增用例25-27，验证乘法结果使用等1拍、除法多停33拍、除零不提前结束的<span class="gloss" tabindex="0" role="button" data-t="Top-Down">Top-Down</span>计数。</p>
+<p>参考模型和编译ISA按本节配置改成rv32im：<span class="gloss" tabindex="0" role="button" data-t="Spike">Spike</span>的<code>--isa</code>加<code>m</code>，回归测试加入<code>rv32um</code>，裸机程序、<span class="gloss" tabindex="0" role="button" data-t="CoreMark">CoreMark</span>和Embench都按rv32im编译。<code>sw/bench</code>在<code>BENCH_ARCH</code>含<code>m</code>时自动构建三个乘除<span class="gloss" tabindex="0" role="button" data-t="微基准">微基准</span><code>mul_lat</code>、<code>mul_tput</code>、<code>div_lat</code>。</p>
 <table>
 <thead>
 <tr class="tcap"><th colspan="3">功能测试结果</th></tr>
@@ -476,7 +475,7 @@ hw/ip/rv_cpu/filelist.f     加 mul_div.sv</code></pre></figure>
 </tr>
 </tbody></table>
 <p>以下命令在仓库根目录执行：</p>
-<figure class="code term" data-lang="bash"><div class="code-bar"><button class="code-toggle" type="button" aria-expanded="true" aria-label="折叠代码" title="折叠代码"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="code-title">验证命令</span><span class="code-tools"><span class="code-lang">终端</span><button class="copy" type="button" aria-label="复制代码" title="复制代码">复制</button></span></div><pre><code><span class="line"><span class="prompt">$ </span><span style="color:var(--shiki-token-comment)"># 静态检查（rv_cpu_top 与 sim_top）</span></span>
+<figure class="code term" data-lang="bash"><div class="code-bar"><button class="code-toggle" type="button" aria-expanded="true" aria-label="折叠代码" title="折叠代码"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="code-title">验证命令</span><span class="code-tools"><span class="code-lang">Bash</span><button class="copy" type="button" aria-label="复制代码" title="复制代码">复制</button></span></div><pre><code><span class="line"><span class="prompt">$ </span><span style="color:var(--shiki-token-comment)"># 静态检查（rv_cpu_top 与 sim_top）</span></span>
 <span class="line"><span class="prompt">$ </span><span style="color:var(--shiki-token-function)">make</span><span style="color:var(--shiki-token-string)"> lint</span></span>
 <span class="line"><span class="prompt">$ </span><span style="color:var(--shiki-token-comment)"># riscv-tests 回归（含 rv32um 与 Spike 逐条比对，结果在 build/regress/）</span></span>
 <span class="line"><span class="prompt">$ </span><span style="color:var(--shiki-token-function)">make</span><span style="color:var(--shiki-token-string)"> regress</span></span>
@@ -593,14 +592,14 @@ make model-cmp</code></pre></figure>
 </ol>
 <p>按<span class="gloss" tabindex="0" role="button" data-t="Top-Down">Top-Down</span>第一层归类，板上3000次迭代的拍数分布为：Retiring 68.1%、Bad Speculation 20.5%（全为<code>br_mispred</code>）、Frontend Bound 0%、Backend Bound 11.5%（全为<code>core_bound</code>）。</p>
 <h2 id="时序收敛"><a class="anchor" href="#时序收敛">#</a>时序收敛</h2>
-<p>时序结果由<span class="gloss" tabindex="0" role="button" data-t="Vivado">Vivado</span> 2025.2.1综合、布局布线得到（器件XC7A100T-2，100MHz约束，<span class="gloss" tabindex="0" role="button" data-t="TCM">TCM</span> 128KiB）。OOC余量+1.136ns，整片+1.112ns，都满足100MHz。OOC余量比ch1.02少0.253ns，离整核1.5ns的目标还差0.364ns，本节不为此再改：最差路径仍是上一节的TCM连接路径，与乘除单元无关。</p>
+<p>时序结果由<span class="gloss" tabindex="0" role="button" data-t="Vivado">Vivado</span> 2025.2.1综合、布局布线得到（器件XC7A100T-2，100MHz约束，<span class="gloss" tabindex="0" role="button" data-t="TCM">TCM</span> 128KiB）。OOC余量+1.136ns，整片+1.112ns。OOC余量比上一节少0.253ns，离整核1.5ns的目标还差0.364ns，但本节不为此再改电路，因为最差路径仍是上一节的TCM连接路径，与本节的乘除单元无关。</p>
 <table>
 <thead>
 <tr class="tcap"><th colspan="3">OOC与整片时序对比（100MHz约束）</th></tr>
 <tr>
 <th><strong>指标</strong></th>
 <th><strong>ch1.02</strong></th>
-<th><strong>ch1.03</strong></th>
+<th><strong>本节</strong></th>
 </tr>
 </thead>
 <tbody><tr>
@@ -639,7 +638,7 @@ make model-cmp</code></pre></figure>
 <td>4312 / 3366 / 4</td>
 </tr>
 </tbody></table>
-<p>乘除单元自己的路径余量都在1.5ns以上，最紧的一条是<span class="gloss" tabindex="0" role="button" data-t="前递">前递</span>到DSP操作数口（+2.121ns）。<span class="st-mem">MEM1</span>的64位求和是三个加法串联，余量+4.015ns，所以求和不用再拆到<span class="st-mem">MEM2</span>，乘法结果仍是等1拍就能用。</p>
+<p>乘除单元自己的路径余量都在1.5ns以上，最紧的一条是<span class="gloss" tabindex="0" role="button" data-t="前递">前递</span>到DSP操作数口（+2.121ns）。<span class="st-mem">MEM1</span>的64位求和是三个加法串联，余量+4.015ns。</p>
 <p>OOC最差的20条路径分成三族，逻辑本节都没改，余量变化来自布局：</p>
 <ul>
 <li><strong><span class="gloss" tabindex="0" role="button" data-t="TCM">TCM</span>访存地址族</strong>（14条，+1.136ns起）：<span class="gloss" tabindex="0" role="button" data-t="前递">前递</span>、AGU后送到TCM访存阵列32块<span class="gloss" tabindex="0" role="button" data-t="BRAM">BRAM</span>的读地址，最差一条4级，布线占85%。</li>

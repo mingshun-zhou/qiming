@@ -170,6 +170,71 @@ sim/verilator/
 <td><span class="st-mem">MEM2</span>做<span class="gloss" tabindex="0" role="button" data-t="trap">trap</span>判定、选写回值；<br><span class="st-wb">WB</span>写寄存器堆</td>
 </tr>
 </tbody></table>
+<table>
+<thead>
+<tr class="tcap"><th colspan="8">各类指令在七级流水线上的分工</th></tr>
+<tr>
+<th><strong>指令类型</strong></th>
+<th><strong>IF1</strong></th>
+<th><strong>IF2</strong></th>
+<th><strong>ID</strong></th>
+<th><strong>EX</strong></th>
+<th><strong>MEM1</strong></th>
+<th><strong>MEM2</strong></th>
+<th><strong>WB</strong></th>
+</tr>
+</thead>
+<tbody><tr>
+<td>ALU</td>
+<td>发取指信号</td>
+<td>指令入队</td>
+<td>译码/读寄存器/算<span class="gloss" tabindex="0" role="button" data-t="前递">前递</span>sel</td>
+<td>运算出结果</td>
+<td>透传</td>
+<td>透传</td>
+<td>写<code>rd</code></td>
+</tr>
+<tr>
+<td>Branch/Jump</td>
+<td>发取指信号</td>
+<td>指令入队</td>
+<td>译码/读寄存器/算<span class="gloss" tabindex="0" role="button" data-t="前递">前递</span>sel</td>
+<td>判跳/算目标并寄存</td>
+<td>空过</td>
+<td>空过（<code>jal</code>/<code>jalr</code>写回）</td>
+<td><code>jal</code>/<code>jalr</code>写<code>rd</code></td>
+</tr>
+<tr>
+<td>Load</td>
+<td>发取指信号</td>
+<td>指令入队</td>
+<td>译码/读寄存器/算<span class="gloss" tabindex="0" role="button" data-t="前递">前递</span>sel</td>
+<td>算地址、发<span class="gloss" tabindex="0" role="button" data-t="TCM">TCM</span>读</td>
+<td>收32位读字</td>
+<td>裁剪/符号扩展（或走<span class="gloss" tabindex="0" role="button" data-t="MMIO">MMIO</span>）</td>
+<td>写<code>rd</code></td>
+</tr>
+<tr>
+<td>Store</td>
+<td>发取指信号</td>
+<td>指令入队</td>
+<td>译码/读寄存器/算<span class="gloss" tabindex="0" role="button" data-t="前递">前递</span>sel</td>
+<td>算地址</td>
+<td>字节对齐、算<code>be</code></td>
+<td>写<span class="gloss" tabindex="0" role="button" data-t="TCM">TCM</span>（或走<span class="gloss" tabindex="0" role="button" data-t="MMIO">MMIO</span>）</td>
+<td>空</td>
+</tr>
+<tr>
+<td><span class="gloss" tabindex="0" role="button" data-t="CSR">CSR</span></td>
+<td>发取指信号</td>
+<td>指令入队</td>
+<td>译码/读寄存器</td>
+<td>透传<code>rs1</code>/<span class="gloss" tabindex="0" role="button" data-t="立即数">立即数</span></td>
+<td>透传</td>
+<td>读改写<span class="gloss" tabindex="0" role="button" data-t="CSR">CSR</span>、判非法</td>
+<td>写<code>rd</code></td>
+</tr>
+</tbody></table>
 <p><code>rv32_core</code>做例化和连线，连接流水级模块和<span class="gloss" tabindex="0" role="button" data-t="级间寄存器">级间寄存器</span>。级间寄存器<strong>[ID/EX]</strong>、<strong>[EX/MEM1]</strong>、<strong>[MEM1/MEM2]</strong>、<strong>[MEM2/WB]</strong>，分别对应RTL里的<code>id_ex_q</code>、<code>ex_mem_q</code>、<code>mem1_q</code>、<code>mem2_q</code>，每个流水级都带有效位：<code>ex_v_q</code>、<code>m1_v_q</code>、<code>m2_v_q</code>、<code>wb_v_q</code>，有效位为0的项，下一拍就是<span class="gloss" tabindex="0" role="button" data-t="气泡">气泡</span>，有效位为1，表示本流水级有指令。</p>
 <p>寄存器里存的<code>ex_v_q</code>、<code>m1_v_q</code>、<code>m2_v_q</code>只表示这一级有没有指令，指令是否真正有效，是否能正常提交还要考虑<span class="gloss" tabindex="0" role="button" data-t="冲刷">冲刷</span>：</p>
 <ul>
@@ -1063,7 +1128,7 @@ sim/verilator/
 
 <p><code>make regress</code>先跑RTL仿真，再由脚本调用<span class="gloss" tabindex="0" role="button" data-t="Spike">Spike</span>执行同一个ELF，把Spike与RTL的<span class="gloss" tabindex="0" role="button" data-t="提交记录">提交记录</span>逐条比对，结果在<code>build/regress/</code>。</p>
 <p>在仓库根目录执行以下命令（环境准备见仓库README的「运行」一节）：</p>
-<figure class="code term" data-lang="bash"><div class="code-bar"><button class="code-toggle" type="button" aria-expanded="true" aria-label="折叠代码" title="折叠代码"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="code-title">验证命令</span><span class="code-tools"><span class="code-lang">终端</span><button class="copy" type="button" aria-label="复制代码" title="复制代码">复制</button></span></div><pre><code><span class="line"><span class="prompt">$ </span><span style="color:var(--shiki-token-comment)"># 执行Verilator lint静态检查</span></span>
+<figure class="code term" data-lang="bash"><div class="code-bar"><button class="code-toggle" type="button" aria-expanded="true" aria-label="折叠代码" title="折叠代码"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="code-title">验证命令</span><span class="code-tools"><span class="code-lang">Bash</span><button class="copy" type="button" aria-label="复制代码" title="复制代码">复制</button></span></div><pre><code><span class="line"><span class="prompt">$ </span><span style="color:var(--shiki-token-comment)"># 执行Verilator lint静态检查</span></span>
 <span class="line"><span class="prompt">$ </span><span style="color:var(--shiki-token-function)">make</span><span style="color:var(--shiki-token-string)"> lint</span></span>
 <span class="line"><span class="prompt">$ </span><span style="color:var(--shiki-token-comment)"># riscv-tests回归测试：用例自检+Spike逐条比对，结果在build/regress/</span></span>
 <span class="line"><span class="prompt">$ </span><span style="color:var(--shiki-token-function)">make</span><span style="color:var(--shiki-token-string)"> regress</span></span></code></pre></figure>
@@ -1075,7 +1140,7 @@ sim/verilator/
 <div class="blank"></div>
 
 <p><code><span class="gloss" tabindex="0" role="button" data-t="qmodel">qmodel</span></code>按本节配置跑同一个程序，得到<span class="gloss" tabindex="0" role="button" data-t="计分区段">计分区段</span>35948442拍，比RTL的35948448拍少6拍（0.00002%）。</p>
-<figure class="code term" data-lang="bash"><div class="code-bar"><button class="code-toggle" type="button" aria-expanded="true" aria-label="折叠代码" title="折叠代码"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="code-title">性能</span><span class="code-tools"><span class="code-lang">终端</span><button class="copy" type="button" aria-label="复制代码" title="复制代码">复制</button></span></div><pre><code><span class="line"><span class="prompt">$ </span><span style="color:var(--shiki-token-comment)"># 跑hello和coremark_short；日志build/sw/soc/coremark_short.rtl.log，[perf]是拍数和CPI，[topdown]是各类占比</span></span>
+<figure class="code term" data-lang="bash"><div class="code-bar"><button class="code-toggle" type="button" aria-expanded="true" aria-label="折叠代码" title="折叠代码"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="code-title">性能</span><span class="code-tools"><span class="code-lang">Bash</span><button class="copy" type="button" aria-label="复制代码" title="复制代码">复制</button></span></div><pre><code><span class="line"><span class="prompt">$ </span><span style="color:var(--shiki-token-comment)"># 跑hello和coremark_short；日志build/sw/soc/coremark_short.rtl.log，[perf]是拍数和CPI，[topdown]是各类占比</span></span>
 <span class="line"><span class="prompt">$ </span><span style="color:var(--shiki-token-function)">make</span><span style="color:var(--shiki-token-string)"> sw-sim</span></span>
 <span class="line"></span>
 <span class="line"><span class="prompt">$ </span><span style="color:var(--shiki-token-comment)"># 编译qmodel，按本节微架构配置跑coremark_short；ID_FIX_BUBBLES=3对应本节没有ID级重定向</span></span>

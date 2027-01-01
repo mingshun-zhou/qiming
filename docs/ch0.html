@@ -43,7 +43,7 @@
       <article class="prose">
 <p>本节说明这个项目是什么、面向哪些读者、需要什么基础，最后给出开发环境的配置方法。</p>
 <h2 id="项目介绍"><a class="anchor" href="#项目介绍">#</a>项目介绍</h2>
-<p>Qiming-SoC是从零实现的RISC-V SoC，使用SystemVerilog编写，在正点原子达芬奇Pro（XC7A100T）开发板上以100MHz运行。</p>
+<p>Qiming-SoC是一个用SystemVerilog从零实现的RISC-V SoC，覆盖从CPU设计、总线与外设集成、GPU集成等完整的数字系统设计，到软件启动与Linux系统移植的全过程。</p>
 <p>各章节主要内容：</p>
 <ol>
 <li>ch1 ：CPU设计，从七级<span class="gloss" tabindex="0" role="button" data-t="流水线">流水线</span>开始，依次加入异常与中断、乘除法、分支预测、<span class="gloss" tabindex="0" role="button" data-t="特权级">特权级</span>与<span class="gloss" tabindex="0" role="button" data-t="PMP">PMP</span>、虚拟地址转换、Cache与AXI、原子指令、双<span class="gloss" tabindex="0" role="button" data-t="发射">发射</span>和性能优化；</li>
@@ -54,14 +54,14 @@
 <p>正文里的验证结果、性能和时序数据都是在对应tag上测得，可以按「开发环境」一节的步骤复现。</p>
 <div class="blank"></div>
 
-<p>在AI时代，批量生成RTL和C代码正变得十分廉价，敲代码不再是工程师的核心壁垒。但初级工程师原本正是靠写代码、踩坑、改Bug，在实践中建立起技术判断力，才一步步进阶为资深；这些活原本是一条进阶的梯子，而AI把梯子撤掉了。少了这个过程，面对复杂系统时，我们很难判断设计是否合规、瓶颈在哪里、问题怎么定位、时序能否收敛。这个项目想做的，就是把这条梯子重新搭起来——通过亲手跑通一套完整系统、把该踩的坑踩一遍，夯实基础，培养技术判断力。</p>
-<p>与此同时，细化的行业分工让做数字IC的很少碰软件，做嵌入式的也很少看RTL和时序，软硬件互为黑盒。但实际工程中的难题，往往就藏在软硬件的接口和边界上，只靠单边视角根本无法定位。本项目自下而上将CPU、总线、外设、GPU与Linux软件栈打通，也旨在帮助读者建立完整的软硬件系统观。</p>
+<p>AI让写RTL和C代码变得很便宜，敲代码不再是工程师的门槛。但技术判断力，本来就是靠写代码、踩坑、改Bug一点点攒出来的，这是从初级走到资深的必经之路。AI把这条路上的练习省掉了，代价却是我们在面对复杂系统时，很难判断设计合不合规、瓶颈在哪、问题怎么定位、时序能不能收敛。Qiming-SoC想补上缺失的这一环：亲手跑通一套完整系统，把该踩的坑自己踩一遍，夯实基础，培养技术判断力。</p>
+<p>与此同时，细化的行业分工让做数字IC的很少接触软件，做嵌入式的也很少看RTL和时序，软硬件互为黑盒。但实际工程中的难题，往往就藏在软硬件的接口和边界上，只靠单边视角根本无法定位。Qiming-SoC自下而上将CPU、总线、外设、GPU与Linux软件栈打通，也旨在帮助读者建立完整的软硬件系统观。</p>
 <h2 id="适合谁"><a class="anchor" href="#适合谁">#</a>适合谁</h2>
 <p>这一节面向具备下列基础、希望完整实现一套系统的读者。</p>
 <ul>
-<li><strong>数字IC方向</strong>：从事CPU设计、SoC集成、验证、FPGA原型开发。技术栈包括SystemVerilog RTL、<span class="gloss" tabindex="0" role="button" data-t="Verilator">Verilator</span>仿真、<span class="gloss" tabindex="0" role="button" data-t="Spike">Spike</span>逐条比对、AXI/APB总线、DDR3、<span class="gloss" tabindex="0" role="button" data-t="Vivado">Vivado</span>综合与实现。项目覆盖从CPU、总线、外设到上板的完整实现链，也包含软件侧的BootROM、OpenSBI、设备树、驱动和Linux启动。</li>
-<li><strong>嵌入式软件方向</strong>：从事固件、底层软件、BSP驱动开发。技术栈包括C、启动代码、BootROM、OpenSBI、Linux驱动。项目完整实现启动链和驱动，也包含对应的RTL结构，即<span class="gloss" tabindex="0" role="button" data-t="流水线">流水线</span>、总线、外设、中断和时序约束。</li>
-<li><strong>想入行、转行或刚入行</strong>：不限专业，只要满足前置基础即可按章节从零完成整个系统。</li>
+<li><strong>数字IC方向</strong>：从事CPU设计、SoC设计/集成、验证、FPGA原型开发。技术栈包括CPU微架构设计，SystemVerilog RTL、<span class="gloss" tabindex="0" role="button" data-t="Verilator">Verilator</span> RTL仿真、<span class="gloss" tabindex="0" role="button" data-t="Spike">Spike</span>功能验证、AXI/APB总线、DDR3、<span class="gloss" tabindex="0" role="button" data-t="Vivado">Vivado</span>综合与实现。项目覆盖从CPU、总线、外设到上板的完整实现链，也包含软件侧的BootROM、OpenSBI、设备树、驱动和Linux启动。</li>
+<li><strong>嵌入式软件方向</strong>：从事固件、底层软件、系统软件开发。技术栈包括C/Rust、启动代码、BootROM、OpenSBI、Linux驱动。项目完整实现启动链和驱动，也包含对应的RTL逻辑，即<span class="gloss" tabindex="0" role="button" data-t="流水线">流水线</span>、总线、外设、中断和时序约束。</li>
+<li><strong>转行或刚入行</strong>：不限专业，只要满足前置基础即可按章节从零完成整个系统。</li>
 </ul>
 <h2 id="前置基础"><a class="anchor" href="#前置基础">#</a>前置基础</h2>
 <p>需要下列基础：</p>
@@ -83,7 +83,7 @@
 </tr>
 <tr>
 <td>计算机体系结构/组成原理</td>
-<td>了解冯诺依曼架构：CPU，总线，IO等</td>
+<td>熟悉冯诺依曼架构：CPU，总线，IO等</td>
 </tr>
 </tbody></table>
 <p>0.1节介绍数字电路和SystemVerilog的基础，0.2节介绍RISC-V指令集的基础，可以当作复习或补课。</p>
@@ -94,13 +94,13 @@
 <p><span class="gloss" tabindex="0" role="button" data-t="Vivado">Vivado</span>和开发板不在镜像内，只有时序检查和上板相关的命令需要，见后面「Vivado与开发板」。</p>
 <h3 id="获取代码"><a class="anchor" href="#获取代码">#</a>获取代码</h3>
 <p>克隆仓库并初始化子模块：</p>
-<figure class="code term" data-lang="bash"><div class="code-bar"><button class="code-toggle" type="button" aria-expanded="true" aria-label="折叠代码" title="折叠代码"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="code-tools"><span class="code-lang">终端</span><button class="copy" type="button" aria-label="复制代码" title="复制代码">复制</button></span></div><pre><code><span class="line"><span class="prompt">$ </span><span style="color:var(--shiki-token-function)">git</span><span style="color:var(--shiki-token-string)"> clone</span><span style="color:var(--shiki-token-keyword)"> &#x3C;</span><span style="color:var(--shiki-token-string)">仓库地</span><span style="color:var(--shiki-foreground)">址</span><span style="color:var(--shiki-token-keyword)">></span><span style="color:var(--shiki-token-string)"> qiming-soc2</span></span>
+<figure class="code term" data-lang="bash"><div class="code-bar"><button class="code-toggle" type="button" aria-expanded="true" aria-label="折叠代码" title="折叠代码"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="code-tools"><span class="code-lang">Bash</span><button class="copy" type="button" aria-label="复制代码" title="复制代码">复制</button></span></div><pre><code><span class="line"><span class="prompt">$ </span><span style="color:var(--shiki-token-function)">git</span><span style="color:var(--shiki-token-string)"> clone</span><span style="color:var(--shiki-token-keyword)"> &#x3C;</span><span style="color:var(--shiki-token-string)">仓库地</span><span style="color:var(--shiki-foreground)">址</span><span style="color:var(--shiki-token-keyword)">></span><span style="color:var(--shiki-token-string)"> qiming-soc2</span></span>
 <span class="line"><span class="prompt">$ </span><span style="color:var(--shiki-token-function)">cd</span><span style="color:var(--shiki-token-string)"> qiming-soc2</span></span>
 <span class="line"><span class="prompt">$ </span><span style="color:var(--shiki-token-function)">git</span><span style="color:var(--shiki-token-string)"> submodule</span><span style="color:var(--shiki-token-string)"> update</span><span style="color:var(--shiki-token-string)"> --init</span><span style="color:var(--shiki-token-string)"> --recursive</span></span></code></pre></figure>
 <p>子模块有三个：<code>sw/tests/<span class="gloss" tabindex="0" role="button" data-t="riscv-tests">riscv-tests</span></code>（含嵌套的<code>env</code>）、<code>sw/third_party/coremark</code>和<code>sw/bench/embench</code>。来源与许可证见<code>THIRD_PARTY.md</code>。</p>
 <h3 id="构建镜像"><a class="anchor" href="#构建镜像">#</a>构建镜像</h3>
 <p>在仓库根目录执行：</p>
-<figure class="code term" data-lang="bash"><div class="code-bar"><button class="code-toggle" type="button" aria-expanded="true" aria-label="折叠代码" title="折叠代码"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="code-tools"><span class="code-lang">终端</span><button class="copy" type="button" aria-label="复制代码" title="复制代码">复制</button></span></div><pre><code><span class="line"><span class="prompt">$ </span><span style="color:var(--shiki-token-function)">docker</span><span style="color:var(--shiki-token-string)"> build</span><span style="color:var(--shiki-token-string)"> -t</span><span style="color:var(--shiki-token-string)"> riscv-dev:latest</span><span style="color:var(--shiki-token-string)"> docker/</span></span></code></pre></figure>
+<figure class="code term" data-lang="bash"><div class="code-bar"><button class="code-toggle" type="button" aria-expanded="true" aria-label="折叠代码" title="折叠代码"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="code-tools"><span class="code-lang">Bash</span><button class="copy" type="button" aria-label="复制代码" title="复制代码">复制</button></span></div><pre><code><span class="line"><span class="prompt">$ </span><span style="color:var(--shiki-token-function)">docker</span><span style="color:var(--shiki-token-string)"> build</span><span style="color:var(--shiki-token-string)"> -t</span><span style="color:var(--shiki-token-string)"> riscv-dev:latest</span><span style="color:var(--shiki-token-string)"> docker/</span></span></code></pre></figure>
 <p><code>docker/Dockerfile</code>分两阶段构建：第一阶段在Ubuntu 24.04中从源码编译<span class="gloss" tabindex="0" role="button" data-t="Spike">Spike</span>（固定提交<code>6e18887</code>），安装到<code>/opt/spike</code>；第二阶段安装<span class="gloss" tabindex="0" role="button" data-t="Verilator">Verilator</span>、RISC-V工具链等软件包，复制<code>/opt/spike</code>，并创建与宿主同UID（默认1000）的用户<code>dev</code>。</p>
 <p>镜像内主要工具：</p>
 <table>
@@ -131,11 +131,11 @@
 <p>其他软件包有dtc、gdb-multiarch、gtkwave、libboost-regex、libboost-system。<span class="gloss" tabindex="0" role="button" data-t="Verilator">Verilator</span>换版本后lint警告和仿真速度可能变化，<span class="gloss" tabindex="0" role="button" data-t="Spike">Spike</span>换提交后<span class="gloss" tabindex="0" role="button" data-t="CSR">CSR</span>的WARL行为也可能不同，复现仓库中的数字请使用上述版本。</p>
 <h3 id="运行与验证"><a class="anchor" href="#运行与验证">#</a>运行与验证</h3>
 <p>全部命令在仓库根目录执行。主机上执行<code>make &lt;目标&gt;</code>时，Makefile经<code>./dev.sh</code>在容器内执行；<code>./dev.sh &lt;命令&gt;</code>也可以直接在容器内运行命令，不带参数时进入交互shell：</p>
-<figure class="code term" data-lang="bash"><div class="code-bar"><button class="code-toggle" type="button" aria-expanded="true" aria-label="折叠代码" title="折叠代码"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="code-tools"><span class="code-lang">终端</span><button class="copy" type="button" aria-label="复制代码" title="复制代码">复制</button></span></div><pre><code><span class="line"><span class="prompt">$ </span><span style="color:var(--shiki-token-function)">./dev.sh</span><span style="color:var(--shiki-token-string)"> verilator</span><span style="color:var(--shiki-token-string)"> --version</span></span>
+<figure class="code term" data-lang="bash"><div class="code-bar"><button class="code-toggle" type="button" aria-expanded="true" aria-label="折叠代码" title="折叠代码"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="code-tools"><span class="code-lang">Bash</span><button class="copy" type="button" aria-label="复制代码" title="复制代码">复制</button></span></div><pre><code><span class="line"><span class="prompt">$ </span><span style="color:var(--shiki-token-function)">./dev.sh</span><span style="color:var(--shiki-token-string)"> verilator</span><span style="color:var(--shiki-token-string)"> --version</span></span>
 <span class="line"><span class="prompt">$ </span><span style="color:var(--shiki-token-function)">./dev.sh</span><span style="color:var(--shiki-token-string)"> make</span><span style="color:var(--shiki-token-string)"> help</span></span></code></pre></figure>
 <p>不同章节（git标签）的make目标名不完全相同：ch1.01、ch1.02使用<code>make regress</code>、<code>make sw-sim</code>等旧名；ch1.03起统一为<code>make sim-regress</code>、<code>make sim-sw</code>等。当前标签的全部目标与参数用<code>make help</code>查看。</p>
 <p>检出某一节的标签后，用<code>make lint</code>和回归测试检查环境：</p>
-<figure class="code term" data-lang="bash"><div class="code-bar"><button class="code-toggle" type="button" aria-expanded="true" aria-label="折叠代码" title="折叠代码"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="code-tools"><span class="code-lang">终端</span><button class="copy" type="button" aria-label="复制代码" title="复制代码">复制</button></span></div><pre><code><span class="line"><span class="prompt">$ </span><span style="color:var(--shiki-token-function)">make</span><span style="color:var(--shiki-token-string)"> lint</span></span>
+<figure class="code term" data-lang="bash"><div class="code-bar"><button class="code-toggle" type="button" aria-expanded="true" aria-label="折叠代码" title="折叠代码"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="code-tools"><span class="code-lang">Bash</span><button class="copy" type="button" aria-label="复制代码" title="复制代码">复制</button></span></div><pre><code><span class="line"><span class="prompt">$ </span><span style="color:var(--shiki-token-function)">make</span><span style="color:var(--shiki-token-string)"> lint</span></span>
 <span class="line"><span class="prompt">$ </span><span style="color:var(--shiki-token-function)">make</span><span style="color:var(--shiki-token-string)"> sim-regress</span><span style="color:var(--shiki-token-comment)">      # ch1.01、ch1.02 上为 make regress</span></span></code></pre></figure>
 <p><code>make lint</code>对<code>rv_cpu_top</code>和<code>sim_top</code>两个顶层各做一次<span class="gloss" tabindex="0" role="button" data-t="Verilator">Verilator</span> lint静态检查（<code>-Wall</code>），要求无警告，输出两行<code>[lint] PASS</code>。</p>
 <p><code>make sim-regress</code>在RTL上运行<span class="gloss" tabindex="0" role="button" data-t="riscv-tests">riscv-tests</span>，每个用例与<span class="gloss" tabindex="0" role="button" data-t="Spike">Spike</span>逐条比对，每个套件输出一行汇总。以ch1.01标签为例：</p>
